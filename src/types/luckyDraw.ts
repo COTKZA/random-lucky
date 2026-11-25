@@ -4,6 +4,8 @@ export type AnimationSpeed = "slow" | "normal" | "fast";
 
 export type CapsuleShakeCount = 0 | 3 | 5;
 
+export type BackgroundTheme = "aurora-village" | "royal-gala" | "winter-minimal";
+
 export interface DrawSequenceOptions {
   shakeCount: CapsuleShakeCount;
   speed: AnimationSpeed;
@@ -39,6 +41,7 @@ export interface LuckyDrawSettings {
   autoAdvancePrize: boolean;
   capsuleShakeCount: CapsuleShakeCount;
   animationSpeed: AnimationSpeed;
+  backgroundTheme: BackgroundTheme;
 }
 
 export interface PersistedLuckyDrawState {

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { DRAW_COUNT_OPTIONS } from "@/constants/brand";
-import type { DrawCount, LuckyDrawSettings } from "@/types/luckyDraw";
+import { BACKGROUND_THEME_OPTIONS } from "@/constants/brand";
+import type { BackgroundTheme, LuckyDrawSettings } from "@/types/luckyDraw";
 import {
   CheckIcon,
   CloseIcon,
@@ -215,29 +215,26 @@ export function SettingsTab({
             return (
               <div
                 key={`${index}-${preset.name}`}
-                className={`flex items-center gap-1.5 rounded-xl border p-1 transition ${
-                  active
+                className={`flex items-center gap-1.5 rounded-xl border p-1 transition ${active
                     ? "border-[#D4C39A] bg-[#B39F71]/22"
                     : "border-white/10 bg-white/5 hover:border-[#B39F71]/40"
-                }`}
+                  }`}
               >
                 <button
                   type="button"
                   disabled={isDrawing}
                   onClick={() => onUpdateSettings({ prizeName: preset.name })}
-                  className={`flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${
-                    active
+                  className={`flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${active
                       ? "font-semibold text-[#EFE6CE]"
                       : "text-[#E0E0E3]/85 hover:text-white"
-                  } disabled:opacity-50`}
+                    } disabled:opacity-50`}
                 >
                   <span className="truncate">{preset.name}</span>
                   <span
-                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
-                      remaining === 0
+                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${remaining === 0
                         ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
                         : "border-[#B39F71]/45 bg-[#191C2C]/75 text-[#D4C39A]"
-                    }`}
+                      }`}
                   >
                     {remaining === 0
                       ? `ครบแล้ว ${awarded}/${preset.quantity}`
@@ -309,27 +306,62 @@ export function SettingsTab({
         </form>
       </div>
 
-      {/* Draw Count */}
+
+
+      {/* Stage Background Theme Switcher */}
       <div>
-        <span className="block text-sm font-semibold text-[#EFE6CE]">
-          จำนวนผู้โชคดีต่อการสุ่ม 1 ครั้ง
-        </span>
-        <div className="mt-2 grid grid-cols-4 gap-2">
-          {DRAW_COUNT_OPTIONS.map((count: DrawCount) => {
-            const active = settings.drawCount === count;
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-semibold text-[#EFE6CE]">
+            ธีมพื้นหลังเวทีคริสต์มาส
+          </span>
+          <span className="text-[11px] text-[#E0E0E3]/60">
+            เปลี่ยนได้ทันที
+          </span>
+        </div>
+
+        <div className="mt-2 space-y-2">
+          {BACKGROUND_THEME_OPTIONS.map((option) => {
+            const active = settings.backgroundTheme === option.value;
             return (
               <button
-                key={count}
+                key={option.value}
                 type="button"
                 disabled={isDrawing}
-                onClick={() => onUpdateSettings({ drawCount: count })}
-                className={`rounded-xl border py-2.5 text-sm font-semibold transition ${
+                onClick={() =>
+                  onUpdateSettings({
+                    backgroundTheme: option.value as BackgroundTheme,
+                  })
+                }
+                className={`flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition ${
                   active
-                    ? "border-[#D4C39A] bg-gradient-to-r from-[#B39F71] to-[#D4C39A] text-[#191C2C] shadow"
-                    : "border-white/12 bg-white/5 text-[#E0E0E3] hover:bg-white/10"
+                    ? "border-[#D4C39A] bg-[#B39F71]/22 shadow"
+                    : "border-white/12 bg-white/5 hover:border-[#B39F71]/45 hover:bg-white/8"
                 } disabled:opacity-50`}
               >
-                {count} คน
+                <span
+                  aria-hidden="true"
+                  className="h-9 w-11 shrink-0 rounded-lg border border-white/20 shadow-inner"
+                  style={{
+                    background: `linear-gradient(135deg, ${option.previewColors[0]} 0%, ${option.previewColors[1]} 55%, ${option.previewColors[2]} 100%)`,
+                  }}
+                />
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={`block text-xs font-semibold ${
+                      active ? "text-[#EFE6CE]" : "text-white"
+                    }`}
+                  >
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] text-[#E0E0E3]/65">
+                    {option.description}
+                  </span>
+                </span>
+                {active ? (
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#B39F71] to-[#D4C39A] text-[#191C2C]">
+                    <CheckIcon className="h-3.5 w-3.5" />
+                  </span>
+                ) : null}
               </button>
             );
           })}
@@ -353,14 +385,12 @@ export function SettingsTab({
           aria-checked={settings.noRepeat}
           disabled={isDrawing}
           onClick={() => onUpdateSettings({ noRepeat: !settings.noRepeat })}
-          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${
-            settings.noRepeat ? "bg-[#B39F71]" : "bg-white/20"
-          } disabled:opacity-50`}
+          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${settings.noRepeat ? "bg-[#B39F71]" : "bg-white/20"
+            } disabled:opacity-50`}
         >
           <span
-            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-              settings.noRepeat ? "translate-x-6" : "translate-x-1"
-            }`}
+            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${settings.noRepeat ? "translate-x-6" : "translate-x-1"
+              }`}
           />
         </button>
       </div>

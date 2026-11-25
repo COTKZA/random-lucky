@@ -830,6 +830,220 @@ export class GachaScene3D {
 
       this.scene.add(giftGroup);
     }
+
+    this.setupChristmasArchway();
+  }
+
+  /**
+   * Adds a 3D Golden Christmas Archway behind the Gacha machine (z = -2.75)
+   * with illuminated star crest and instanced pine garland, ornaments, and lights.
+   */
+  private setupChristmasArchway(): void {
+    const archGroup = new THREE.Group();
+    archGroup.position.set(0, 0, -2.75);
+
+    const archSpanX = 2.25;
+    const pillarTopY = 3.05;
+
+    const plinthMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.navyDark,
+        metalness: 0.35,
+        roughness: 0.42,
+      }),
+    );
+    const archGoldMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.goldPrimary,
+        metalness: 0.85,
+        roughness: 0.24,
+      }),
+    );
+    const champagneTrimMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.goldChampagne,
+        emissive: BRAND_COLORS.hex.goldPrimary,
+        emissiveIntensity: 0.35,
+        metalness: 0.88,
+        roughness: 0.18,
+      }),
+    );
+    const archPineMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.christmasPine,
+        roughness: 0.72,
+        metalness: 0.05,
+      }),
+    );
+    const archRedOrnMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.christmasRedBright,
+        emissive: BRAND_COLORS.hex.christmasRed,
+        emissiveIntensity: 0.28,
+        metalness: 0.65,
+        roughness: 0.22,
+      }),
+    );
+    const archStarMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.goldChampagne,
+        emissive: BRAND_COLORS.hex.goldPrimary,
+        emissiveIntensity: 1.55,
+        metalness: 0.85,
+        roughness: 0.15,
+      }),
+    );
+
+    // Twin Pillars with Tiered Plinths
+    const plinthBaseGeo = this.track(new RoundedBoxGeometry(0.48, 0.24, 0.48, 2, 0.04));
+    const plinthCapGeo = this.track(new RoundedBoxGeometry(0.38, 0.16, 0.38, 2, 0.03));
+    const pillarGeo = this.track(new THREE.CylinderGeometry(0.11, 0.13, 2.65, 18));
+    const collarGeo = this.track(new THREE.TorusGeometry(0.15, 0.035, 10, 24));
+
+    for (const dir of [-1, 1]) {
+      const px = dir * archSpanX;
+
+      const plinthBase = new THREE.Mesh(plinthBaseGeo, plinthMat);
+      plinthBase.position.set(px, 0.12, 0);
+      plinthBase.castShadow = true;
+      plinthBase.receiveShadow = true;
+      archGroup.add(plinthBase);
+
+      const plinthCap = new THREE.Mesh(plinthCapGeo, archGoldMat);
+      plinthCap.position.set(px, 0.32, 0);
+      plinthCap.castShadow = true;
+      archGroup.add(plinthCap);
+
+      const pillar = new THREE.Mesh(pillarGeo, archGoldMat);
+      pillar.position.set(px, 1.725, 0);
+      pillar.castShadow = true;
+      archGroup.add(pillar);
+
+      const collar = new THREE.Mesh(collarGeo, champagneTrimMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(px, pillarTopY, 0);
+      archGroup.add(collar);
+    }
+
+    // Semicircular Golden Arch Rings
+    const mainArchGeo = this.track(
+      new THREE.TorusGeometry(archSpanX, 0.088, 14, 56, Math.PI),
+    );
+    const mainArch = new THREE.Mesh(mainArchGeo, archGoldMat);
+    mainArch.position.set(0, pillarTopY, 0);
+    mainArch.castShadow = true;
+    archGroup.add(mainArch);
+
+    const innerArchGeo = this.track(
+      new THREE.TorusGeometry(2.04, 0.032, 10, 56, Math.PI),
+    );
+    const innerArch = new THREE.Mesh(innerArchGeo, champagneTrimMat);
+    innerArch.position.set(0, pillarTopY, 0);
+    archGroup.add(innerArch);
+
+    const outerArchGeo = this.track(
+      new THREE.TorusGeometry(2.39, 0.022, 10, 56, Math.PI),
+    );
+    const outerArch = new THREE.Mesh(outerArchGeo, champagneTrimMat);
+    outerArch.position.set(0, pillarTopY, 0);
+    archGroup.add(outerArch);
+
+    // Apex Illuminated 3D Christmas Star Crest
+    const crestGroup = new THREE.Group();
+    crestGroup.position.set(0, pillarTopY + archSpanX + 0.22, 0.03);
+
+    const crestRingGeo = this.track(new THREE.TorusGeometry(0.24, 0.018, 10, 28));
+    crestGroup.add(new THREE.Mesh(crestRingGeo, champagneTrimMat));
+
+    const starOctGeo = this.track(new THREE.OctahedronGeometry(0.18, 0));
+    const starVertical = new THREE.Mesh(starOctGeo, archStarMat);
+    starVertical.scale.set(1, 1.35, 0.42);
+    crestGroup.add(starVertical);
+
+    const starHorizontal = new THREE.Mesh(starOctGeo, archStarMat);
+    starHorizontal.scale.set(1.35, 1, 0.42);
+    crestGroup.add(starHorizontal);
+    archGroup.add(crestGroup);
+
+    // Instanced Pine Garland Tufts along the Golden Arch
+    const tuftCount = 34;
+    const tuftGeo = this.track(new THREE.DodecahedronGeometry(0.11, 0));
+    const tuftInst = this.track(
+      new THREE.InstancedMesh(tuftGeo, archPineMat, tuftCount),
+    );
+    for (let i = 0; i < tuftCount; i += 1) {
+      const t = i / (tuftCount - 1);
+      const theta = Math.PI * (0.09 + t * 0.82);
+      const gx = Math.cos(theta) * archSpanX;
+      const gy = pillarTopY + Math.sin(theta) * archSpanX;
+      const gz = (i % 2 === 0 ? 0.045 : -0.02) + 0.02;
+      const archCrownBoost = 0.88 + Math.sin(theta) * 0.24;
+      this.tempQuat.setFromEuler(
+        new THREE.Euler(i * 0.5, i * 0.8, theta - Math.PI / 2),
+      );
+      this.tempScale.setScalar(archCrownBoost);
+      this.tempMatrix.compose(
+        new THREE.Vector3(gx, gy, gz),
+        this.tempQuat,
+        this.tempScale,
+      );
+      tuftInst.setMatrixAt(i, this.tempMatrix);
+    }
+    this.tempScale.set(1, 1, 1);
+    tuftInst.instanceMatrix.needsUpdate = true;
+    archGroup.add(tuftInst);
+
+    // Instanced Warm Twinkling Fairy Bulbs (sharing this.garlandWarmLightMat)
+    const bulbCount = 25;
+    const archBulbGeo = this.track(new THREE.SphereGeometry(0.044, 10, 8));
+    const archBulbInst = this.track(
+      new THREE.InstancedMesh(archBulbGeo, this.garlandWarmLightMat, bulbCount),
+    );
+    for (let i = 0; i < bulbCount; i += 1) {
+      const t = i / (bulbCount - 1);
+      const theta = Math.PI * (0.08 + t * 0.84);
+      const lx = Math.cos(theta) * 2.16;
+      const ly = pillarTopY + Math.sin(theta) * 2.16;
+      this.tempMatrix.makeTranslation(lx, ly, 0.09);
+      archBulbInst.setMatrixAt(i, this.tempMatrix);
+    }
+    archBulbInst.instanceMatrix.needsUpdate = true;
+    archGroup.add(archBulbInst);
+
+    // Instanced Festive Red & Gold Ornaments along the Arch
+    const ornCount = 14;
+    const ornRedInst = this.track(
+      new THREE.InstancedMesh(
+        this.track(new THREE.SphereGeometry(0.072, 12, 10)),
+        archRedOrnMat,
+        7,
+      ),
+    );
+    const ornGoldInst = this.track(
+      new THREE.InstancedMesh(
+        this.track(new THREE.SphereGeometry(0.068, 12, 10)),
+        champagneTrimMat,
+        7,
+      ),
+    );
+    for (let i = 0; i < ornCount; i += 1) {
+      const t = i / (ornCount - 1);
+      const theta = Math.PI * (0.12 + t * 0.76);
+      const ox = Math.cos(theta) * archSpanX;
+      const oy = pillarTopY + Math.sin(theta) * archSpanX;
+      this.tempMatrix.makeTranslation(ox, oy, 0.115);
+      if (i % 2 === 0) {
+        ornRedInst.setMatrixAt(i / 2, this.tempMatrix);
+      } else {
+        ornGoldInst.setMatrixAt((i - 1) / 2, this.tempMatrix);
+      }
+    }
+    ornRedInst.instanceMatrix.needsUpdate = true;
+    ornGoldInst.instanceMatrix.needsUpdate = true;
+    archGroup.add(ornRedInst);
+    archGroup.add(ornGoldInst);
+
+    this.scene.add(archGroup);
   }
 
   private createSnowField(): THREE.Points {

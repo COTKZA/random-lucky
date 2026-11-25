@@ -40,6 +40,7 @@ function createInitialState(): PersistedLuckyDrawState {
       autoAdvancePrize: false,
       capsuleShakeCount: 3,
       animationSpeed: "normal",
+      backgroundTheme: "aurora-village",
     },
   };
 }

@@ -1,5 +1,6 @@
 import type {
   AnimationSpeed,
+  BackgroundTheme,
   CapsuleShakeCount,
   PrizeItem,
 } from "@/types/luckyDraw";
@@ -92,6 +93,32 @@ export const ANIMATION_SPEED_OPTIONS: ReadonlyArray<{
   { value: "slow", label: "ช้า", multiplier: 1.35 },
   { value: "normal", label: "ปกติ", multiplier: 1.0 },
   { value: "fast", label: "เร็ว", multiplier: 0.58 },
+];
+
+export const BACKGROUND_THEME_OPTIONS: ReadonlyArray<{
+  value: BackgroundTheme;
+  label: string;
+  description: string;
+  previewColors: readonly [string, string, string];
+}> = [
+  {
+    value: "aurora-village",
+    label: "แสงเหนือและหมู่บ้านหิมะ",
+    description: "ท้องฟ้าแสงเหนือ หมู่บ้านคริสต์มาส สายไฟราว และเลื่อนซานต้า",
+    previewColors: ["#0D1B2A", "#2A7359", "#D4C39A"],
+  },
+  {
+    value: "royal-gala",
+    label: "เวทีกาล่าม่านกำมะหยี่",
+    description: "ม่านกำมะหยี่สีแดงเบอร์กันดี ม่านไฟทอง และโบเก้หรู",
+    previewColors: ["#5A1220", "#24283D", "#FFE29A"],
+  },
+  {
+    value: "winter-minimal",
+    label: "ค่ำคืนฤดูหนาว (มินิมอล)",
+    description: "พื้นหลังเรียบหรู ประหยัดพลังงานสำหรับโปรเจกเตอร์ทั่วไป",
+    previewColors: ["#131726", "#2B3049", "#B39F71"],
+  },
 ];
 export const UNASSIGNED_DEPARTMENT_LABEL = "ไม่ระบุแผนก";
 export const DEFAULT_SAMPLE_COUNT = 600;

@@ -67,6 +67,7 @@ describe("storage utilities", () => {
         autoAdvancePrize: true,
         capsuleShakeCount: 5,
         animationSpeed: "fast",
+        backgroundTheme: "royal-gala",
       },
     });
 
@@ -80,6 +81,7 @@ describe("storage utilities", () => {
     expect(loaded?.settings.autoAdvancePrize).toBe(true);
     expect(loaded?.settings.capsuleShakeCount).toBe(5);
     expect(loaded?.settings.animationSpeed).toBe("fast");
+    expect(loaded?.settings.backgroundTheme).toBe("royal-gala");
     expect(loaded?.settings.prizePresets).toEqual([
       { name: "รางวัลใหญ่", quantity: 2 },
       { name: "รางวัลเสริม", quantity: 15 },
@@ -113,6 +115,7 @@ describe("storage utilities", () => {
     ]);
     expect(migrated?.settings.capsuleShakeCount).toBe(3);
     expect(migrated?.settings.animationSpeed).toBe("normal");
+    expect(migrated?.settings.backgroundTheme).toBe("aurora-village");
     expect(migrated?.settings.selectedDepartments).toEqual([]);
     expect(migrated?.settings.autoAdvancePrize).toBe(false);
     expect(migrated?.excludedParticipants).toEqual([]);
@@ -129,6 +132,7 @@ describe("storage utilities", () => {
           drawCount: 999,
           capsuleShakeCount: 99,
           animationSpeed: "turbo",
+          backgroundTheme: "neon-disco",
           noRepeat: true,
           soundEnabled: true,
         },
@@ -141,6 +145,7 @@ describe("storage utilities", () => {
     expect(clamped?.settings.drawCount).toBe(50);
     expect(clamped?.settings.capsuleShakeCount).toBe(3);
     expect(clamped?.settings.animationSpeed).toBe("normal");
+    expect(clamped?.settings.backgroundTheme).toBe("aurora-village");
 
     window.localStorage.setItem(
       STORAGE_KEY,

@@ -6,6 +6,7 @@ import {
 } from "@/constants/brand";
 import type {
   AnimationSpeed,
+  BackgroundTheme,
   CapsuleShakeCount,
   DrawCount,
   DrawRecord,
@@ -62,6 +63,17 @@ function normalizeAnimationSpeed(value: unknown): AnimationSpeed {
     return value;
   }
   return "normal";
+}
+
+function normalizeBackgroundTheme(value: unknown): BackgroundTheme {
+  if (
+    value === "aurora-village" ||
+    value === "royal-gala" ||
+    value === "winter-minimal"
+  ) {
+    return value;
+  }
+  return "aurora-village";
 }
 
 function normalizeWinner(input: unknown): Participant | null {
@@ -175,6 +187,7 @@ function normalizeSettings(input: unknown): LuckyDrawSettings {
       typeof obj.autoAdvancePrize === "boolean" ? obj.autoAdvancePrize : false,
     capsuleShakeCount: normalizeShakeCount(obj.capsuleShakeCount),
     animationSpeed: normalizeAnimationSpeed(obj.animationSpeed),
+    backgroundTheme: normalizeBackgroundTheme(obj.backgroundTheme),
   };
 }
 

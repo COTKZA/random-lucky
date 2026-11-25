@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ChristmasBackdrop } from "@/components/ChristmasBackdrop";
 import {
   ConfettiCanvas,
   type ConfettiCanvasHandle,
@@ -481,6 +482,9 @@ export default function Home() {
 
   return (
     <main className="relative h-dvh w-screen overflow-hidden select-none">
+      {/* 2D Atmospheric Christmas Backdrop */}
+      <ChristmasBackdrop theme={settings.backgroundTheme} />
+
       {/* 3D Interactive Gacha Stage */}
       <Scene3DCanvas
         ref={sceneRef}
