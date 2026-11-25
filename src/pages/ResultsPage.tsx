@@ -1,12 +1,4 @@
-import {
-  CheckCircle2,
-  Crown,
-  Download,
-  History,
-  RotateCcw,
-  Sparkles,
-  Trophy,
-} from "lucide-react";
+import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLottery } from "@/context/LotteryContext";
 import {
@@ -27,7 +19,6 @@ export function ResultsPage() {
       { prizeName: string; tier: WinnerRecord["prizeTier"]; items: WinnerRecord[] }
     >();
 
-    // Seed with configured prize order first
     for (const p of state.prizes) {
       groups.set(p.id, { prizeName: p.name, tier: p.tier, items: [] });
     }
@@ -63,16 +54,15 @@ export function ResultsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] flex-1 space-y-5 px-5 py-6">
-      {/* Header & Export Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto w-full max-w-[1520px] flex-1 space-y-6 px-6 py-7">
+      {/* Header & Export Actions */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-thai flex items-center gap-2.5 text-2xl font-bold text-[var(--wl-accent-light)]">
-            <Trophy className="h-6 w-6" />
-            <span>สรุปผลรางวัลและประวัติการสุ่ม (Audit Log)</span>
+          <h1 className="font-thai text-2xl font-semibold tracking-tight text-[var(--wl-text)]">
+            สรุปผลรางวัลและประวัติการสุ่ม
           </h1>
-          <p className="mt-0.5 text-xs text-[var(--wl-text-muted)]">
-            บันทึกการจับรางวัลทุกครั้งพร้อมเวลาและสถานะ รองรับ Export CSV ภาษาไทยเปิดใน Excel ได้ทันที
+          <p className="mt-1 text-xs text-[var(--wl-text-muted)]">
+            บันทึกการจับรางวัลทุกครั้งพร้อมเวลาและสถานะ รองรับ Export CSV (UTF-8 BOM) เปิดใน Excel ภาษาไทยได้ทันที
           </p>
         </div>
 
@@ -81,147 +71,153 @@ export function ResultsPage() {
             type="button"
             disabled={state.winners.length === 0}
             onClick={handleExportWinners}
-            className="gold-metallic flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-[#1E1B18] shadow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+            className="btn-atelier-primary flex cursor-pointer items-center gap-2 px-4 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Download className="h-4 w-4" />
-            <span>Export CSV ผู้ได้รับรางวัล ({state.winners.length})</span>
+            <Download className="h-3.5 w-3.5" />
+            <span>Export CSV ผู้โชคดี ({state.winners.length})</span>
           </button>
 
           <button
             type="button"
             disabled={state.logs.length === 0}
             onClick={handleExportLogs}
-            className="flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--wl-border-strong)] bg-[var(--wl-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--wl-accent-light)] transition hover:bg-[var(--wl-accent)] hover:text-[#1E1B18] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex cursor-pointer items-center gap-2 border border-[var(--wl-border-strong)] bg-[var(--wl-surface)] px-4 py-2.5 text-xs font-medium text-[var(--wl-text)] transition-colors hover:border-[var(--wl-accent)] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             <span>Export CSV ประวัติทั้งหมด ({state.logs.length})</span>
           </button>
         </div>
       </div>
 
-      {/* Summary KPIs */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+      {/* Compact Horizontal Summary Strip */}
+      <div className="grid grid-cols-2 divide-y divide-[var(--wl-border)] border border-[var(--wl-border)] bg-[var(--wl-surface)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             ผู้ได้รับรางวัล (ยืนยันแล้ว)
           </div>
-          <div className="font-thai mt-1 text-2xl font-bold text-[var(--wl-accent-light)]">
-            {state.winners.length} / {totalPrizeQuota}
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-text)]">
+            {state.winners.length}{" "}
+            <span className="text-sm font-normal text-[var(--wl-text-muted)]">
+              / {totalPrizeQuota}
+            </span>
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">รางวัลคงเหลือ</div>
-          <div className="font-thai mt-1 text-2xl font-bold text-[var(--wl-text)]">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-text)]">
             {Math.max(0, totalPrizeQuota - state.winners.length)} รางวัล
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             สุ่มใหม่ (ไม่อยู่ในงาน)
           </div>
-          <div className="font-thai mt-1 text-2xl font-bold text-rose-400">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-rose-400 [html[data-theme='light']_&]:text-rose-700">
             {redrawnCount} ครั้ง
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             ผู้โชคดีจากลูกบอลสีทอง
           </div>
-          <div className="font-thai mt-1 text-2xl font-bold text-[#F5D984]">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-accent-light)]">
             {goldWonCount} คน
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/75 p-1.5">
+      {/* Underline Tab Switcher */}
+      <div className="flex gap-7 border-b border-[var(--wl-border)]">
         <button
           type="button"
           onClick={() => setActiveTab("winners")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 font-thai text-sm font-semibold transition ${
+          className={`cursor-pointer border-b-2 px-1 pb-3 font-thai text-sm font-medium transition-colors ${
             activeTab === "winners"
-              ? "gold-metallic text-[#1E1B18]"
-              : "text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+              ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#363a55]"
+              : "border-transparent text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
           }`}
         >
-          <Trophy className="h-4 w-4" />
-          <span>แยกตามรางวัล ({state.winners.length})</span>
+          แยกตามรางวัล{" "}
+          <span className="tabular-nums ml-1 text-xs text-[var(--wl-text-muted)]">
+            {state.winners.length}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("logs")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 font-thai text-sm font-semibold transition ${
+          className={`cursor-pointer border-b-2 px-1 pb-3 font-thai text-sm font-medium transition-colors ${
             activeTab === "logs"
-              ? "gold-metallic text-[#1E1B18]"
-              : "text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+              ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#363a55]"
+              : "border-transparent text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
           }`}
         >
-          <History className="h-4 w-4" />
-          <span>ประวัติการสุ่มทั้งหมด / Log ({state.logs.length})</span>
+          ประวัติการสุ่มทั้งหมด (Audit Log){" "}
+          <span className="tabular-nums ml-1 text-xs text-[var(--wl-text-muted)]">
+            {state.logs.length}
+          </span>
         </button>
       </div>
 
       {/* Tab 1: Winners Grouped by Prize */}
       {activeTab === "winners" && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {winnersByPrize.map(([prizeId, group]) => (
             <section
               key={prizeId}
-              className={`overflow-hidden rounded-2xl border ${
-                group.tier === "grand"
-                  ? "border-[#dfd2b2]/65 bg-gradient-to-br from-[#af9c71]/18 to-[var(--wl-surface)]/90"
-                  : "border-[var(--wl-border)] bg-[var(--wl-surface)]/85"
-              }`}
+              className="border border-[var(--wl-border)] bg-[var(--wl-surface)]"
             >
-              <div className="flex items-center justify-between border-b border-[var(--wl-border)] px-5 py-3.5">
-                <div className="flex items-center gap-2.5">
-                  {group.tier === "grand" ? (
-                    <Crown className="h-5 w-5 text-[#FFE182]" />
-                  ) : (
-                    <Trophy className="h-4 w-4 text-[var(--wl-accent)]" />
-                  )}
-                  <h2 className="font-thai text-lg font-bold text-[var(--wl-text)]">
+              <div
+                className={`flex items-center justify-between border-b border-[var(--wl-border)] px-5 py-3.5 ${
+                  group.tier === "grand" ? "bg-[var(--wl-accent)]/[0.1]" : ""
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <h2 className="font-thai text-base font-semibold text-[var(--wl-text)]">
                     {group.prizeName}
                   </h2>
+                  {group.tier === "grand" && (
+                    <span className="border border-[var(--wl-accent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--wl-accent-light)]">
+                      Grand Prize
+                    </span>
+                  )}
                 </div>
-                <span className="rounded-full bg-[var(--wl-bg)]/80 px-3 py-1 text-xs font-semibold text-[var(--wl-accent-light)]">
-                  ผู้โชคดี {group.items.length} คน
+                <span className="tabular-nums text-xs text-[var(--wl-text-muted)]">
+                  {group.items.length} คน
                 </span>
               </div>
 
               {group.items.length === 0 ? (
-                <div className="px-5 py-6 text-center text-xs text-[var(--wl-text-muted)]">
+                <div className="px-5 py-7 text-center text-xs text-[var(--wl-text-muted)]">
                   ยังไม่มีการจับรางวัลในหมวดนี้
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-px bg-[var(--wl-border)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {group.items.map((w, idx) => (
                     <div
                       key={w.recordId}
-                      className="rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)]/65 p-3.5"
+                      className="bg-[var(--wl-surface)] p-4"
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono font-bold text-[var(--wl-accent-light)]">
-                          #{w.ballLabel} ({w.participantId})
+                        <span className="tabular-nums font-mono font-semibold text-[var(--wl-accent)]">
+                          {w.participantId}
                         </span>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           {w.isGoldBall && (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C9A24D]/25 px-2 py-0.5 text-[10px] font-bold text-[#FFE390]">
-                              <Sparkles className="h-2.5 w-2.5" />
+                            <span className="border border-[var(--wl-accent)] px-1.5 py-0.2 text-[10px] font-medium text-[var(--wl-accent-light)]">
                               ลูกทอง
                             </span>
                           )}
-                          <span className="text-[var(--wl-text-muted)]">
-                            ลำดับ {group.items.length - idx}
+                          <span className="tabular-nums text-[var(--wl-text-muted)]">
+                            #{group.items.length - idx}
                           </span>
                         </div>
                       </div>
-                      <div className="font-thai mt-2 text-lg font-bold text-[var(--wl-text)]">
+                      <div className="font-thai mt-1.5 text-base font-semibold text-[var(--wl-text)]">
                         {w.participantName}
                       </div>
                       <div className="mt-1 flex items-center justify-between text-xs text-[var(--wl-text-muted)]">
                         <span className="truncate">{w.department || "—"}</span>
-                        <span className="shrink-0 font-mono text-[11px]">
+                        <span className="tabular-nums shrink-0 font-mono text-[11px]">
                           {formatThaiDateTime(w.drawnAt).slice(-8)}
                         </span>
                       </div>
@@ -234,12 +230,12 @@ export function ResultsPage() {
         </div>
       )}
 
-      {/* Tab 2: Full Audit Log Table */}
+      {/* Tab 2: Audit Log Table */}
       {activeTab === "logs" && (
-        <div className="overflow-hidden rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85">
+        <div className="border border-[var(--wl-border)] bg-[var(--wl-surface)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--wl-border)] bg-[var(--wl-bg)]/65 text-xs uppercase tracking-wider text-[var(--wl-text-muted)]">
+              <thead className="border-b border-[var(--wl-border)] bg-[var(--wl-bg-secondary)]/55 text-xs font-medium text-[var(--wl-text-muted)]">
                 <tr>
                   <th className="px-4 py-3">เวลาที่สุ่ม</th>
                   <th className="px-4 py-3">รางวัล</th>
@@ -249,26 +245,29 @@ export function ResultsPage() {
                   <th className="px-4 py-3">สถานะ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--wl-border)]/50">
+              <tbody className="divide-y divide-[var(--wl-border)]">
                 {state.logs.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-10 text-center text-sm text-[var(--wl-text-muted)]"
+                      className="px-4 py-12 text-center text-sm text-[var(--wl-text-muted)]"
                     >
                       ยังไม่มีประวัติการสุ่มรางวัล
                     </td>
                   </tr>
                 ) : (
                   state.logs.map((entry) => (
-                    <tr key={entry.logId} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-2.5 font-mono text-xs text-[var(--wl-text-muted)]">
+                    <tr
+                      key={entry.logId}
+                      className="transition-colors hover:bg-[var(--wl-accent)]/[0.06]"
+                    >
+                      <td className="tabular-nums px-4 py-2.5 font-mono text-xs text-[var(--wl-text-muted)]">
                         {formatThaiDateTime(entry.timestamp)}
                       </td>
-                      <td className="font-thai px-4 py-2.5 font-semibold text-[var(--wl-accent-light)]">
+                      <td className="font-thai px-4 py-2.5 font-medium text-[var(--wl-text)]">
                         {entry.prizeName}
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-xs">
+                      <td className="tabular-nums px-4 py-2.5 font-mono text-xs text-[var(--wl-accent)]">
                         {entry.participantId}
                       </td>
                       <td className="font-thai px-4 py-2.5 font-medium text-[var(--wl-text)]">
@@ -279,14 +278,14 @@ export function ResultsPage() {
                       </td>
                       <td className="px-4 py-2.5 text-xs">
                         {entry.status === "confirmed" ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-semibold text-emerald-300 [html[data-theme='light']_&]:text-emerald-800">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>ยืนยันผู้โชคดี</span>
+                          <span className="inline-flex items-center gap-2 text-emerald-300 [html[data-theme='light']_&]:text-emerald-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                            ยืนยันผู้โชคดี
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2.5 py-0.5 font-semibold text-rose-300 [html[data-theme='light']_&]:text-rose-800">
-                            <RotateCcw className="h-3.5 w-3.5" />
-                            <span>สุ่มใหม่ (ไม่อยู่ในงาน)</span>
+                          <span className="inline-flex items-center gap-2 text-rose-300 [html[data-theme='light']_&]:text-rose-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+                            สุ่มใหม่ (ไม่อยู่ในงาน)
                           </span>
                         )}
                       </td>

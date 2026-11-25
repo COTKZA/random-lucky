@@ -20,21 +20,7 @@ const realDataModules = import.meta.glob<string>("../data/data.json", {
 export function loadInitialParticipants(): NormalizedParticipantsResult {
   const rawContents = Object.values(realDataModules)[0];
 
-  if (rawContents === undefined) {
-    return normalizeParticipants(sampleParticipantsRaw, "sample", {
-      usingSampleFallback: true,
-      fallbackReason: "ไม่พบไฟล์ src/data/data.json — กำลังใช้ข้อมูลตัวอย่าง (500 คน)",
-    });
-  }
-
   const trimmed = rawContents.trim();
-  if (!trimmed) {
-    return normalizeParticipants(sampleParticipantsRaw, "sample", {
-      usingSampleFallback: true,
-      fallbackReason: "ไฟล์ src/data/data.json ยังว่างอยู่ — กำลังใช้ข้อมูลตัวอย่าง (500 คน)",
-    });
-  }
-
   try {
     const parsed: unknown = JSON.parse(trimmed);
     return normalizeParticipants(parsed, "data.json", {

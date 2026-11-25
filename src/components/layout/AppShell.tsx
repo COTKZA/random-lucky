@@ -1,12 +1,8 @@
 import {
-  AlertTriangle,
   Maximize2,
   Minimize2,
   Moon,
-  Settings,
-  Sparkles,
   Sun,
-  Trophy,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -26,71 +22,76 @@ export function AppShell() {
   const isLight = state.settings.themeMode === "light";
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+    `relative flex h-14 items-center gap-2 px-4 text-sm font-medium transition-colors ${
       isActive
-        ? isLight
-          ? "bg-[#363a55] text-white shadow-[0_4px_16px_rgba(54,58,85,0.28)] ring-1 ring-[#af9c71]"
-          : "bg-[var(--wl-accent)] text-[#1f2235] shadow-[0_0_20px_rgba(175,156,113,0.4)]"
-        : "text-[var(--wl-text-muted)] hover:bg-[#af9c71]/15 hover:text-[var(--wl-text)]"
+        ? "text-[var(--wl-text)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--wl-accent)] [html[data-theme='light']_&]:after:bg-[#363a55]"
+        : "text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
     }`;
 
   return (
     <div className="relative flex min-h-screen flex-col text-[var(--wl-text)]">
       <CarpetBackground />
 
-      {/* Sample data warning bar */}
-      {state.loadReport.usingSampleFallback && !hideChrome && (
-        <div className="z-30 flex items-center justify-center gap-2 border-b border-amber-500/35 bg-amber-500/15 px-4 py-1.5 text-xs font-medium text-amber-200 backdrop-blur-md [html[data-theme='light']_&]:bg-amber-100/95 [html[data-theme='light']_&]:text-amber-900">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+      {/* Quiet architectural sample-data notice ribbon */}
+      {/* {state.loadReport.usingSampleFallback && !hideChrome && (
+        <div className="z-30 flex items-center justify-center gap-2 border-b border-[var(--wl-border)] bg-[var(--wl-bg-secondary)] px-4 py-1.5 text-xs text-[var(--wl-text-muted)]">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--wl-accent)]" />
           <span>
-            กำลังใช้ข้อมูลตัวอย่าง — {state.loadReport.fallbackReason}
+            <strong className="font-semibold text-[var(--wl-text)]">
+              กำลังใช้ข้อมูลตัวอย่าง
+            </strong>{" "}
+            — {state.loadReport.fallbackReason}
           </span>
         </div>
-      )}
+      )} */}
 
-      {/* Top navigation header (hidden in Welcome full-stage & Big Screen mode) */}
+      {/* Architectural top navigation bar */}
       {!isWelcome && !hideChrome && (
-        <header className="z-20 border-b border-[var(--wl-border)] bg-[var(--wl-surface)]/85 backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1860px] items-center justify-between gap-4 px-5 py-2.5">
-            <NavLink to="/" className="flex items-center gap-3 group">
+        <header className="z-20 border-b border-[var(--wl-border)] bg-[var(--wl-surface)]">
+          <div className="mx-auto flex h-14 max-w-[1880px] items-center justify-between gap-6 px-6">
+            <NavLink to="/" className="flex items-center gap-3.5">
               <img
                 src={THEME_CONFIG.logoUrl}
                 alt={THEME_CONFIG.companyName}
-                className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
+                className="h-8 w-auto object-contain"
               />
-              <div className="leading-tight">
-                <div className="font-display text-base font-bold tracking-wide text-[var(--wl-accent-light)]">
-                  {THEME_CONFIG.eventHeadline}
-                </div>
-                <div className="text-[11px] text-[var(--wl-text-muted)]">
-                  {THEME_CONFIG.companyName}
-                </div>
+              <span className="h-5 w-px bg-[var(--wl-border-strong)]" />
+              <div className="flex items-baseline gap-2 leading-none">
+                <span className="font-display text-base font-semibold tracking-tight text-[var(--wl-text)]">
+                  {THEME_CONFIG.projectName}
+                </span>
+                <span className="font-display text-sm italic text-[var(--wl-accent)]">
+                  {THEME_CONFIG.eventYear}
+                </span>
               </div>
             </NavLink>
 
-            <nav className="flex items-center gap-1.5 rounded-full border border-[var(--wl-border)] bg-[var(--wl-bg)]/60 p-1">
+            <nav className="flex h-full items-center gap-1" aria-label="เมนูหลัก">
               <NavLink to="/draw" className={navLinkClass}>
-                <Sparkles className="h-4 w-4" />
-                <span>จับรางวัล</span>
+                <span>เวทีจับรางวัล</span>
               </NavLink>
               <NavLink to="/setup" className={navLinkClass}>
-                <Settings className="h-4 w-4" />
-                <span>ตั้งค่า ({state.participants.length})</span>
+                <span>ตั้งค่า</span>
+                <span className="tabular-nums text-xs text-[var(--wl-text-muted)]">
+                  {state.participants.length}
+                </span>
               </NavLink>
               <NavLink to="/results" className={navLinkClass}>
-                <Trophy className="h-4 w-4" />
-                <span>ผลรางวัล ({state.winners.length})</span>
+                <span>ผลรางวัล</span>
+                <span className="tabular-nums text-xs text-[var(--wl-text-muted)]">
+                  {state.winners.length}
+                </span>
               </NavLink>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center divide-x divide-[var(--wl-border)] border border-[var(--wl-border)] bg-[var(--wl-bg)]/45">
               <button
                 type="button"
                 onClick={() =>
                   updateSettings({ themeMode: isLight ? "dark" : "light" })
                 }
-                title={isLight ? "สลับเป็นธีมเข้ม (#363a55)" : "สลับเป็นธีมสว่าง (#363a55 / #af9c71)"}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--wl-border)] bg-[var(--wl-bg)]/60 text-[var(--wl-text)] transition hover:border-[var(--wl-accent)] hover:text-[var(--wl-accent)]"
+                title={isLight ? "สลับเป็นธีมเข้ม" : "สลับเป็นธีมสว่าง"}
+                className="flex h-8 w-9 cursor-pointer items-center justify-center text-[var(--wl-text-muted)] transition-colors hover:bg-[var(--wl-accent)]/15 hover:text-[var(--wl-text)]"
               >
                 {isLight ? (
                   <Moon className="h-4 w-4" />
@@ -102,7 +103,7 @@ export function AppShell() {
                 type="button"
                 onClick={() => updateSettings({ muted: !state.settings.muted })}
                 title="เปิด/ปิดเสียง (M)"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--wl-border)] bg-[var(--wl-bg)]/60 text-[var(--wl-text)] transition hover:border-[var(--wl-accent)] hover:text-[var(--wl-accent)]"
+                className="flex h-8 w-9 cursor-pointer items-center justify-center text-[var(--wl-text-muted)] transition-colors hover:bg-[var(--wl-accent)]/15 hover:text-[var(--wl-text)]"
               >
                 {state.settings.muted ? (
                   <VolumeX className="h-4 w-4 text-rose-400" />
@@ -114,7 +115,7 @@ export function AppShell() {
                 type="button"
                 onClick={() => void toggleFullscreen()}
                 title="เต็มหน้าจอ (F)"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--wl-border)] bg-[var(--wl-bg)]/60 text-[var(--wl-text)] transition hover:border-[var(--wl-accent)] hover:text-[var(--wl-accent)]"
+                className="flex h-8 w-9 cursor-pointer items-center justify-center text-[var(--wl-text-muted)] transition-colors hover:bg-[var(--wl-accent)]/15 hover:text-[var(--wl-text)]"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />

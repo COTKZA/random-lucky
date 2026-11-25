@@ -1,4 +1,4 @@
-import { ArrowRight, Settings, ShieldCheck, Trophy, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { ParticipantManager } from "@/components/setup/ParticipantManager";
@@ -16,92 +16,97 @@ export function SetupPage() {
   const totalPrizes = state.prizes.reduce((sum, p) => sum + p.count, 0);
 
   const tabClass = (tab: SetupTab) =>
-    `flex items-center gap-2 rounded-xl px-4 py-2.5 font-thai text-sm font-semibold transition ${
+    `cursor-pointer border-b-2 px-1 pb-3 font-thai text-sm font-medium transition-colors ${
       activeTab === tab
-        ? "gold-metallic text-[#1E1B18] shadow"
-        : "text-[var(--wl-text-muted)] hover:bg-white/5 hover:text-[var(--wl-text)]"
+        ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#363a55]"
+        : "border-transparent text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
     }`;
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] flex-1 space-y-5 px-5 py-6">
-      {/* Header & Summary KPIs */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto w-full max-w-[1520px] flex-1 space-y-6 px-6 py-7">
+      {/* Page Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-thai flex items-center gap-2.5 text-2xl font-bold text-[var(--wl-accent-light)]">
-            <Settings className="h-6 w-6" />
-            <span>ตั้งค่ารายชื่อ รางวัล และกติกา</span>
+          <h1 className="font-thai text-2xl font-semibold tracking-tight text-[var(--wl-text)]">
+            ตั้งค่ารายชื่อ รางวัล และกติกา
           </h1>
-          <p className="mt-0.5 text-xs text-[var(--wl-text-muted)]">
-            จัดการผู้มาร่วมงาน ลำดับรางวัล และตรวจสอบรายงานการนำเข้าข้อมูลก่อนขึ้นเวที
+          <p className="mt-1 text-xs text-[var(--wl-text-muted)]">
+            จัดการรายชื่อผู้เข้าร่วมงาน ลำดับรางวัล และตรวจสอบรายงานข้อมูลก่อนเปิดเวที
           </p>
         </div>
 
         <Link
           to="/draw"
-          className="gold-metallic flex items-center gap-2 rounded-full px-6 py-2.5 font-thai text-sm font-bold text-[#1E1B18] shadow-[0_0_24px_rgba(201,162,77,0.4)] transition hover:scale-[1.02]"
+          className="btn-atelier-primary inline-flex items-center gap-2.5 px-5 py-2.5 font-thai text-sm font-semibold"
         >
-          <span>พร้อมแล้ว ไปหน้าจับรางวัล</span>
+          <span>ไปหน้าจับรางวัล</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+      {/* Compact Horizontal Summary Strip (replaces 4 detached KPI cards) */}
+      <div className="grid grid-cols-2 divide-y divide-[var(--wl-border)] border border-[var(--wl-border)] bg-[var(--wl-surface)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">รายชื่อทั้งหมด</div>
-          <div className="font-thai mt-1 text-2xl font-bold text-[var(--wl-text)]">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-text)]">
             {state.participants.length} คน
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
-            มาร่วมงาน / พร้อมสุ่มในตู้
+            มาร่วมงาน / พร้อมสุ่ม
           </div>
-          <div className="font-thai mt-1 text-2xl font-bold text-emerald-400 [html[data-theme='light']_&]:text-emerald-700">
-            {presentCount} / {eligibleParticipants.length} ลูก
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-text)]">
+            {presentCount}{" "}
+            <span className="text-sm font-normal text-[var(--wl-text-muted)]">
+              / {eligibleParticipants.length} ลูก
+            </span>
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             รางวัลทั้งหมด ({state.prizes.length} หมวด)
           </div>
-          <div className="font-thai mt-1 text-2xl font-bold text-[var(--wl-accent-light)]">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-text)]">
             {totalPrizes} รางวัล
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
+        <div className="px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">แจกไปแล้ว</div>
-          <div className="font-thai mt-1 text-2xl font-bold text-[var(--wl-text)]">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-accent-light)]">
             {state.winners.length} รางวัล
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/75 p-1.5">
+      {/* Underline Tab Navigation */}
+      <div className="flex gap-7 border-b border-[var(--wl-border)]">
         <button
           type="button"
           onClick={() => setActiveTab("participants")}
           className={tabClass("participants")}
         >
-          <Users className="h-4 w-4" />
-          <span>รายชื่อผู้ร่วมงาน ({state.participants.length})</span>
+          รายชื่อผู้ร่วมงาน{" "}
+          <span className="tabular-nums ml-1 text-xs text-[var(--wl-text-muted)]">
+            {state.participants.length}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("prizes")}
           className={tabClass("prizes")}
         >
-          <Trophy className="h-4 w-4" />
-          <span>รายการรางวัล ({state.prizes.length})</span>
+          รายการรางวัล{" "}
+          <span className="tabular-nums ml-1 text-xs text-[var(--wl-text-muted)]">
+            {state.prizes.length}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("rules")}
           className={tabClass("rules")}
         >
-          <ShieldCheck className="h-4 w-4" />
-          <span>กติกา ธีม และรีเซ็ต</span>
+          กติกา ธีม และรีเซ็ต
         </button>
       </div>
 

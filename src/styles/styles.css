@@ -2,20 +2,27 @@
 
 :root {
   --wl-bg: #363a55;
-  --wl-bg-secondary: #282b40;
-  --wl-surface: #3f4463;
-  --wl-surface-elevated: #4b5175;
+  --wl-bg-secondary: #2a2d43;
+  --wl-surface: #3d4260;
+  --wl-surface-elevated: #474d6e;
   --wl-text: #ffffff;
-  --wl-text-muted: #d5d8e8;
-  --wl-border: rgba(175, 156, 113, 0.32);
-  --wl-border-strong: rgba(175, 156, 113, 0.64);
+  --wl-text-muted: #c8cde0;
+  --wl-border: rgba(175, 156, 113, 0.28);
+  --wl-border-strong: rgba(175, 156, 113, 0.62);
   --wl-accent: #af9c71;
-  --wl-accent-light: #d4c59e;
+  --wl-accent-light: #dfd2b2;
   --wl-accent-dark: #7f6e4b;
-  --wl-accent-glow: rgba(175, 156, 113, 0.55);
+  --wl-accent-glow: rgba(175, 156, 113, 0.35);
   --wl-font-display: "Playfair Display", Georgia, serif;
   --wl-font-thai: "Kanit", "Prompt", system-ui, sans-serif;
   --wl-font-body: "Prompt", "Kanit", system-ui, sans-serif;
+  --wl-shadow-soft: 0 18px 44px -18px rgba(14, 16, 28, 0.52);
+  --wl-shadow-card: 0 10px 28px -16px rgba(14, 16, 28, 0.42);
+}
+
+html[data-theme="light"] {
+  --wl-shadow-soft: 0 18px 40px -22px rgba(54, 58, 85, 0.22);
+  --wl-shadow-card: 0 8px 24px -16px rgba(54, 58, 85, 0.16);
 }
 
 @layer base {
@@ -25,7 +32,24 @@
     color: var(--wl-text);
     font-family: var(--wl-font-body);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+    caret-color: var(--wl-accent);
+  }
+
+  ::selection {
+    background-color: #af9c71;
+    color: #1f2235;
+  }
+
+  html[data-theme="light"] ::selection {
+    background-color: #363a55;
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--wl-accent);
+    outline-offset: 2px;
   }
 }
 
@@ -37,154 +61,129 @@
   font-family: var(--wl-font-thai);
 }
 
-/* Luxury woven carpet SVG geometric lattice backdrop */
-.carpet-weave-backdrop {
-  background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23af9c71' stroke-width='0.95' opacity='0.44'%3E%3Cpath d='M48 4 L92 48 L48 92 L4 48 Z'/%3E%3Cpath d='M48 18 L78 48 L48 78 L18 48 Z' stroke-opacity='0.58'/%3E%3Cpath d='M0 0 L24 24 M96 0 L72 24 M0 96 L24 72 M96 96 L72 72' stroke-opacity='0.36'/%3E%3Ccircle cx='48' cy='48' r='5' stroke-opacity='0.72'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 96px 96px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Woven carpet runner pattern for the bottom base of the loom cabinet */
+/* Fine woven warp-and-weft linen texture — quiet tactile craft, never loud wallpaper */
+.atelier-weave-surface {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23af9c71' stroke-width='0.6' opacity='0.22'%3E%3Cpath d='M0 8 H32 M0 24 H32 M8 0 V32 M24 0 V32'/%3E%3Cpath d='M8 8 L16 16 L8 24 M24 8 L16 16 L24 24' opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 32px 32px;
+}
+
+/* Tailored woven carpet runner inside the bottom of the vitrine */
 .loom-carpet-base {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(175, 156, 113, 0.32) 0px,
-      rgba(175, 156, 113, 0.32) 3px,
-      transparent 3px,
-      transparent 16px
+      rgba(175, 156, 113, 0.28) 0px,
+      rgba(175, 156, 113, 0.28) 2px,
+      transparent 2px,
+      transparent 14px
     ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.08) 0px,
-      rgba(255, 255, 255, 0.08) 6px,
-      transparent 6px,
-      transparent 12px
-    ),
-    linear-gradient(180deg, #434869 0%, #30344d 52%, #23263a 100%);
+    linear-gradient(180deg, #3c4160 0%, #2d314a 60%, #24273c 100%);
 }
 
-/* Woven tapestry border texture on the unrolling winner carpet */
+/* Subtle fine woven texture on the unrolling winner carpet */
 .carpet-reveal-fabric {
   background-image:
-    radial-gradient(circle at 50% 0%, rgba(175, 156, 113, 0.25), transparent 62%),
     repeating-linear-gradient(
       90deg,
-      rgba(175, 156, 113, 0.08) 0px,
-      rgba(175, 156, 113, 0.08) 2px,
-      transparent 2px,
-      transparent 8px
+      rgba(175, 156, 113, 0.05) 0px,
+      rgba(175, 156, 113, 0.05) 1px,
+      transparent 1px,
+      transparent 7px
     ),
     repeating-linear-gradient(
       0deg,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(255, 255, 255, 0.03) 2px,
-      transparent 2px,
-      transparent 6px
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 1px,
+      transparent 1px,
+      transparent 5px
     );
 }
 
-/* Carpet tassel fringes on left and right edges */
+/* Refined woven brass carpet fringes on left and right edges of unfurled carpet */
 .carpet-fringe {
   background-image: repeating-linear-gradient(
     180deg,
-    #dfd2b2 0px,
-    #af9c71 3px,
-    transparent 3px,
-    transparent 8px
+    #d4c59e 0px,
+    #af9c71 2px,
+    transparent 2px,
+    transparent 7px
   );
 }
 
-/* Metallic champagne-brass gradient (#af9c71 family) */
-.gold-metallic {
-  background: linear-gradient(
-    135deg,
-    #857450 0%,
-    #af9c71 28%,
-    #e5d9bc 50%,
-    #af9c71 74%,
-    #7b6a47 100%
-  );
-}
-
-/* Light theme: Primary #363a55 CTA framed with Secondary #af9c71 gold */
-html[data-theme="light"] .gold-metallic {
-  background: linear-gradient(135deg, #363a55 0%, #464c6e 52%, #2c3048 100%);
-  color: #ffffff;
-  border: 1.5px solid #af9c71;
-  box-shadow: 0 8px 24px rgba(54, 58, 85, 0.28);
-}
-
-html[data-theme="light"] .gold-metallic kbd {
-  background-color: rgba(175, 156, 113, 0.28);
-  color: #ffffff;
-}
-
-/* Keep champagne-gold metallic CTA on the dark unrolling Reveal Carpet in both themes */
-html[data-theme="light"] .carpet-reveal-fabric .gold-metallic {
-  background: linear-gradient(
-    135deg,
-    #857450 0%,
-    #af9c71 28%,
-    #e5d9bc 50%,
-    #af9c71 74%,
-    #7b6a47 100%
-  );
+/* Architectural primary action button — solid brushed brass on dark, royal indigo on light */
+.btn-atelier-primary {
+  background-color: #af9c71;
   color: #1f2235;
-  border: none;
+  border: 1px solid #c9ba94;
+  box-shadow: 0 8px 20px -10px rgba(15, 17, 29, 0.65);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
 }
 
-html[data-theme="light"] .carpet-reveal-fabric .gold-metallic kbd {
-  background-color: rgba(0, 0, 0, 0.2);
+.btn-atelier-primary:hover:not(:disabled) {
+  background-color: #c1af85;
+  border-color: #dfd2b2;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -10px rgba(15, 17, 29, 0.72);
+}
+
+.btn-atelier-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+html[data-theme="light"] .btn-atelier-primary {
+  background-color: #363a55;
+  color: #ffffff;
+  border: 1px solid #363a55;
+  box-shadow: 0 10px 22px -12px rgba(54, 58, 85, 0.45);
+}
+
+html[data-theme="light"] .btn-atelier-primary:hover:not(:disabled) {
+  background-color: #2a2d44;
+  border-color: #af9c71;
+  transform: translateY(-1px);
+}
+
+html[data-theme="light"] .btn-atelier-primary kbd {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+/* Inside the dark unrolling carpet reveal, keep the confirm action brass-on-indigo in both themes */
+html[data-theme="light"] .carpet-reveal-fabric .btn-atelier-primary {
+  background-color: #af9c71;
+  color: #1f2235;
+  border-color: #c9ba94;
+}
+
+html[data-theme="light"] .carpet-reveal-fabric .btn-atelier-primary:hover:not(:disabled) {
+  background-color: #c1af85;
+  border-color: #dfd2b2;
+}
+
+html[data-theme="light"] .carpet-reveal-fabric .btn-atelier-primary kbd {
+  background-color: rgba(31, 34, 53, 0.14);
   color: #1f2235;
 }
 
-.gold-text-shimmer {
-  background: linear-gradient(90deg, #af9c71 0%, #ffffff 45%, #d4c59e 72%, #af9c71 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: goldShimmer 4.5s linear infinite;
-}
-
-html[data-theme="light"] .gold-text-shimmer {
-  background: linear-gradient(90deg, #363a55 0%, #af9c71 48%, #363a55 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-html[data-theme="light"] .carpet-reveal-fabric .gold-text-shimmer {
-  background: linear-gradient(90deg, #af9c71 0%, #ffffff 45%, #d4c59e 72%, #af9c71 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@keyframes goldShimmer {
-  0% {
-    background-position: 0% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
-}
-
-/* Custom slim luxury scrollbar */
+/* Custom slim architectural scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(24, 27, 42, 0.22);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(175, 156, 113, 0.45);
-  border-radius: 999px;
+  background: rgba(175, 156, 113, 0.36);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(175, 156, 113, 0.78);
+  background: rgba(175, 156, 113, 0.68);
 }

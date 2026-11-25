@@ -259,8 +259,8 @@ export function DrawPage() {
 
   return (
     <div
-      className={`mx-auto flex w-full max-w-[1880px] flex-1 flex-col gap-3.5 ${
-        bigScreenMode ? "h-screen p-3" : "px-4 py-3.5"
+      className={`mx-auto flex w-full max-w-[1880px] flex-1 flex-col gap-3 ${
+        bigScreenMode ? "h-screen p-3" : "px-5 py-4"
       }`}
     >
       {/* Main Stage Area */}
@@ -268,10 +268,10 @@ export function DrawPage() {
         className={`grid flex-1 gap-4 ${
           bigScreenMode
             ? "grid-cols-1"
-            : "grid-cols-1 lg:grid-cols-[1fr_330px] xl:grid-cols-[1fr_370px]"
+            : "grid-cols-1 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_360px]"
         }`}
       >
-        {/* Centerpiece Loom Cabinet with 500 Yarn Balls */}
+        {/* Centerpiece Atelier Display Vitrine with 500 Yarn Balls */}
         <div className="flex min-h-[540px] flex-1 flex-col">
           <LoomCabinet
             ref={cabinetRef}
@@ -284,9 +284,9 @@ export function DrawPage() {
           />
         </div>
 
-        {/* Right Winners Sidebar (hidden in Big Screen mode) */}
+        {/* Right Winner Ledger Sidebar (hidden in Big Screen mode) */}
         {!bigScreenMode && (
-          <div className="min-h-[360px] lg:max-h-[calc(100vh-195px)]">
+          <div className="min-h-[360px] lg:max-h-[calc(100vh-180px)]">
             <WinnerSidebar />
           </div>
         )}

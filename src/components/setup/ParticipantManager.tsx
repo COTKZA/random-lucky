@@ -4,14 +4,10 @@ import {
   ChevronDown,
   ChevronUp,
   Edit3,
-  FileJson,
   Plus,
   Search,
-  Sparkles,
   Trash2,
   Upload,
-  UserCheck,
-  UserX,
   X,
 } from "lucide-react";
 import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
@@ -41,7 +37,6 @@ export function ParticipantManager() {
   const [page, setPage] = useState(1);
   const [showSkipped, setShowSkipped] = useState(false);
 
-  // Add form
   const [showAddForm, setShowAddForm] = useState(false);
   const [newId, setNewId] = useState("");
   const [newName, setNewName] = useState("");
@@ -49,7 +44,6 @@ export function ParticipantManager() {
   const [newPresent, setNewPresent] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Inline Edit state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editId, setEditId] = useState("");
   const [editName, setEditName] = useState("");
@@ -163,43 +157,40 @@ export function ParticipantManager() {
 
   return (
     <div className="space-y-4">
-      {/* Load Validation Report Summary */}
-      <div className="rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--wl-accent)]/20 text-[var(--wl-accent)]">
-              <FileJson className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-thai text-base font-semibold text-[var(--wl-text)]">
-                  โหลด {loadReport.loadedCount} คน, ข้าม {loadReport.skippedCount}{" "}
-                  รายการ
-                </span>
-                <span className="rounded-full border border-[var(--wl-border-strong)] bg-[var(--wl-bg)]/70 px-2.5 py-0.5 text-[11px] font-medium text-[var(--wl-accent-light)]">
-                  แหล่งข้อมูล:{" "}
+      {/* Unified Data Source & Load Validation Bar */}
+      <div className="border border-[var(--wl-border)] bg-[var(--wl-surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="space-y-0.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="tabular-nums font-thai text-sm font-semibold text-[var(--wl-text)]">
+                โหลด {loadReport.loadedCount} คน, ข้าม {loadReport.skippedCount} รายการ
+              </span>
+              <span className="h-3.5 w-px bg-[var(--wl-border-strong)]" />
+              <span className="text-xs text-[var(--wl-text-muted)]">
+                แหล่งข้อมูล:{" "}
+                <strong className="font-medium text-[var(--wl-text)]">
                   {loadReport.source === "data.json"
                     ? "src/data/data.json"
                     : loadReport.source === "upload"
-                      ? "อัปโหลด JSON"
+                      ? "ไฟล์ JSON ที่อัปโหลด"
                       : "data.sample.json (ตัวอย่าง)"}
-                </span>
-              </div>
-              <p className="text-xs text-[var(--wl-text-muted)]">
-                การแก้ไขในหน้านี้บันทึกใน localStorage (ไฟล์ data.json ต้นฉบับไม่ถูกเขียนทับ)
-              </p>
+                </strong>
+              </span>
             </div>
+            <p className="text-xs text-[var(--wl-text-muted)]">
+              การแก้ไขในหน้านี้เก็บใน localStorage ไฟล์ต้นฉบับ data.json ไม่ถูกเขียนทับ
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             {loadReport.skippedCount > 0 && (
               <button
                 type="button"
                 onClick={() => setShowSkipped(!showSkipped)}
-                className="flex items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25 [html[data-theme='light']_&]:text-amber-900"
+                className="flex cursor-pointer items-center gap-1.5 border border-amber-500/45 px-3 py-2 text-xs font-medium text-amber-300 transition-colors hover:bg-amber-500/10 [html[data-theme='light']_&]:text-amber-800"
               >
-                <AlertCircle className="h-4 w-4" />
-                <span>ดูรายการที่ข้าม ({loadReport.skippedCount})</span>
+                <AlertCircle className="h-3.5 w-3.5" />
+                <span>รายการที่ข้าม ({loadReport.skippedCount})</span>
                 {showSkipped ? (
                   <ChevronUp className="h-3.5 w-3.5" />
                 ) : (
@@ -218,43 +209,41 @@ export function ParticipantManager() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="gold-metallic flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#1E1B18] shadow transition hover:brightness-110"
+              className="btn-atelier-primary flex cursor-pointer items-center gap-2 px-4 py-2 text-xs font-semibold"
             >
-              <Upload className="h-4 w-4" />
-              <span>อัปโหลด JSON หน้างาน</span>
+              <Upload className="h-3.5 w-3.5" />
+              <span>อัปโหลด JSON</span>
             </button>
           </div>
         </div>
 
-        {/* Structure error banner */}
         {loadReport.structureError && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-200 [html[data-theme='light']_&]:text-rose-900">
+          <div className="flex items-center gap-2 border-t border-rose-500/40 bg-rose-500/10 px-5 py-2.5 text-xs font-medium text-rose-200 [html[data-theme='light']_&]:text-rose-800">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{loadReport.structureError}</span>
           </div>
         )}
 
-        {/* Skipped rows detail table */}
         {showSkipped && loadReport.skippedItems.length > 0 && (
-          <div className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-amber-500/30 bg-[var(--wl-bg)]/80">
+          <div className="max-h-56 overflow-y-auto border-t border-[var(--wl-border)] bg-[var(--wl-bg-secondary)]/55">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[var(--wl-border)] bg-black/20 text-[var(--wl-text-muted)]">
+              <thead className="border-b border-[var(--wl-border)] text-[var(--wl-text-muted)]">
                 <tr>
-                  <th className="px-3 py-2">แถวที่</th>
-                  <th className="px-3 py-2">เหตุผลที่ข้าม</th>
-                  <th className="px-3 py-2">ข้อมูลต้นฉบับ</th>
+                  <th className="px-5 py-2 font-medium">แถวที่</th>
+                  <th className="px-4 py-2 font-medium">เหตุผลที่ข้าม</th>
+                  <th className="px-4 py-2 font-medium">ข้อมูลต้นฉบับ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--wl-border)]/50">
+              <tbody className="divide-y divide-[var(--wl-border)]">
                 {loadReport.skippedItems.map((item, idx) => (
                   <tr key={`${item.rowNumber}-${idx}`}>
-                    <td className="px-3 py-1.5 font-mono text-amber-300">
+                    <td className="tabular-nums px-5 py-2 font-mono text-[var(--wl-accent)]">
                       #{item.rowNumber}
                     </td>
-                    <td className="px-3 py-1.5 font-medium text-rose-300 [html[data-theme='light']_&]:text-rose-700">
+                    <td className="px-4 py-2 font-medium text-rose-300 [html[data-theme='light']_&]:text-rose-700">
                       {item.reason}
                     </td>
-                    <td className="px-3 py-1.5 font-mono text-[11px] text-[var(--wl-text-muted)]">
+                    <td className="px-4 py-2 font-mono text-[11px] text-[var(--wl-text-muted)]">
                       {item.preview}
                     </td>
                   </tr>
@@ -265,113 +254,31 @@ export function ParticipantManager() {
         )}
       </div>
 
-      {/* Toolbar: Search, Filters, Bulk Actions & Add */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85 p-3.5">
-        <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[220px] flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--wl-text-muted)]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="ค้นหารหัส, ชื่อ หรือแผนก..."
-              className="w-full rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)]/80 py-2 pr-3 pl-9 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
-            />
-          </div>
-
-          <select
-            value={deptFilter}
-            onChange={(e) => {
-              setDeptFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="กรองตามแผนก"
-            className="rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)]/80 px-3 py-2 text-xs text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
-          >
-            <option value="all">ทุกแผนก ({departments.length})</option>
-            {departments.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as typeof statusFilter);
-              setPage(1);
-            }}
-            aria-label="กรองตามสถานะ"
-            className="rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)]/80 px-3 py-2 text-xs text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
-          >
-            <option value="all">ทุกสถานะ</option>
-            <option value="present">มาร่วมงาน</option>
-            <option value="absent">ไม่มาร่วมงาน</option>
-            <option value="won">ได้รางวัลแล้ว</option>
-            <option value="disqualified">ถูกตัดออก (สุ่มใหม่)</option>
-          </select>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setAllParticipantsPresent(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)]/70 px-3 py-2 text-xs font-medium text-[var(--wl-text)] hover:border-emerald-400/60 hover:text-emerald-300"
-          >
-            <UserCheck className="h-3.5 w-3.5" />
-            <span>ติ๊กมาทั้งหมด</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setAllParticipantsPresent(false)}
-            className="flex items-center gap-1.5 rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)]/70 px-3 py-2 text-xs font-medium text-[var(--wl-text)] hover:border-rose-400/60 hover:text-rose-300"
-          >
-            <UserX className="h-3.5 w-3.5" />
-            <span>ยกเลิกทั้งหมด</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setShowAddForm(!showAddForm);
-              setFormError(null);
-            }}
-            className="flex items-center gap-1.5 rounded-xl border border-[var(--wl-accent)] bg-[var(--wl-accent)]/15 px-3.5 py-2 text-xs font-semibold text-[var(--wl-accent-light)] hover:bg-[var(--wl-accent)] hover:text-[#1E1B18]"
-          >
-            <Plus className="h-4 w-4" />
-            <span>เพิ่มรายชื่อ</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Add Participant Inline Form */}
+      {/* Add Participant Form */}
       {showAddForm && (
         <form
           onSubmit={handleAddSubmit}
-          className="rounded-2xl border border-[var(--wl-accent)]/50 bg-[var(--wl-surface)] p-4 shadow-lg"
+          className="border border-[var(--wl-accent)] bg-[var(--wl-surface)] p-5"
         >
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-thai text-sm font-semibold text-[var(--wl-accent-light)]">
+          <div className="mb-3.5 flex items-center justify-between">
+            <h3 className="font-thai text-sm font-semibold text-[var(--wl-text)]">
               เพิ่มผู้ร่วมงานใหม่
             </h3>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
-              className="text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+              className="cursor-pointer text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <input
               type="text"
               value={newId}
               onChange={(e) => setNewId(e.target.value)}
-              placeholder="รหัส (เว้นว่าง = สร้างอัตโนมัติ)"
-              className="rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)] px-3 py-2 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
+              placeholder="รหัส (เว้นว่าง = อัตโนมัติ)"
+              className="sm:col-span-3 border border-[var(--wl-border)] bg-[var(--wl-bg)]/55 px-3 py-2 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
             />
             <input
               type="text"
@@ -379,28 +286,28 @@ export function ParticipantManager() {
               onChange={(e) => setNewName(e.target.value)}
               placeholder="ชื่อ-นามสกุล *"
               required
-              className="rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)] px-3 py-2 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
+              className="sm:col-span-4 border border-[var(--wl-border)] bg-[var(--wl-bg)]/55 px-3 py-2 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
             />
             <input
               type="text"
               value={newDept}
               onChange={(e) => setNewDept(e.target.value)}
               placeholder="แผนก (ไม่บังคับ)"
-              className="rounded-xl border border-[var(--wl-border)] bg-[var(--wl-bg)] px-3 py-2 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
+              className="sm:col-span-3 border border-[var(--wl-border)] bg-[var(--wl-bg)]/55 px-3 py-2 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
             />
-            <div className="flex items-center justify-between gap-2">
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--wl-text)]">
+            <div className="sm:col-span-2 flex items-center justify-between gap-2">
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs text-[var(--wl-text)]">
                 <input
                   type="checkbox"
                   checked={newPresent}
                   onChange={(e) => setNewPresent(e.target.checked)}
                   className="h-4 w-4 accent-[#af9c71]"
                 />
-                <span>มาร่วมงาน</span>
+                <span>มางาน</span>
               </label>
               <button
                 type="submit"
-                className="gold-metallic rounded-xl px-4 py-2 text-xs font-bold text-[#1E1B18]"
+                className="btn-atelier-primary cursor-pointer px-4 py-2 text-xs font-semibold"
               >
                 บันทึก
               </button>
@@ -412,31 +319,112 @@ export function ParticipantManager() {
         </form>
       )}
 
-      {/* Participants Table */}
-      <div className="overflow-hidden rounded-2xl border border-[var(--wl-border)] bg-[var(--wl-surface)]/85">
+      {/* Main Data Surface: Integrated Toolbar + Table + Pagination */}
+      <div className="border border-[var(--wl-border)] bg-[var(--wl-surface)]">
+        {/* Filter & Action Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--wl-border)] px-4 py-3">
+          <div className="flex flex-1 flex-wrap items-center gap-2.5">
+            <div className="relative min-w-[220px] flex-1 max-w-sm">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--wl-text-muted)]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="ค้นหารหัส, ชื่อ หรือแผนก..."
+                className="w-full border border-[var(--wl-border)] bg-[var(--wl-bg)]/50 py-1.5 pr-3 pl-9 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
+              />
+            </div>
+
+            <select
+              value={deptFilter}
+              onChange={(e) => {
+                setDeptFilter(e.target.value);
+                setPage(1);
+              }}
+              aria-label="กรองตามแผนก"
+              className="border border-[var(--wl-border)] bg-[var(--wl-bg)]/50 px-3 py-1.5 text-xs text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)] [&>option]:bg-[var(--wl-surface)]"
+            >
+              <option value="all">ทุกแผนก ({departments.length})</option>
+              {departments.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as typeof statusFilter);
+                setPage(1);
+              }}
+              aria-label="กรองตามสถานะ"
+              className="border border-[var(--wl-border)] bg-[var(--wl-bg)]/50 px-3 py-1.5 text-xs text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)] [&>option]:bg-[var(--wl-surface)]"
+            >
+              <option value="all">ทุกสถานะ</option>
+              <option value="present">มาร่วมงาน</option>
+              <option value="absent">ไม่มาร่วมงาน</option>
+              <option value="won">ได้รางวัลแล้ว</option>
+              <option value="disqualified">ถูกตัดออก (สุ่มใหม่)</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAllParticipantsPresent(true)}
+              className="cursor-pointer border border-[var(--wl-border)] px-3 py-1.5 text-xs font-medium text-[var(--wl-text)] transition-colors hover:border-[var(--wl-accent)]"
+            >
+              ติ๊กมาทั้งหมด
+            </button>
+            <button
+              type="button"
+              onClick={() => setAllParticipantsPresent(false)}
+              className="cursor-pointer border border-[var(--wl-border)] px-3 py-1.5 text-xs font-medium text-[var(--wl-text-muted)] transition-colors hover:border-[var(--wl-border-strong)] hover:text-[var(--wl-text)]"
+            >
+              ยกเลิกทั้งหมด
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAddForm(!showAddForm);
+                setFormError(null);
+              }}
+              className="flex cursor-pointer items-center gap-1.5 border border-[var(--wl-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--wl-text)] transition-colors hover:bg-[var(--wl-accent)] hover:text-[#1f2235]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>เพิ่มรายชื่อ</span>
+            </button>
+          </div>
+        </div>
+
         {editError && (
-          <div className="border-b border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs text-rose-300">
+          <div className="border-b border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs text-rose-300 [html[data-theme='light']_&]:text-rose-700">
             {editError}
           </div>
         )}
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[var(--wl-border)] bg-[var(--wl-bg)]/60 text-xs uppercase tracking-wider text-[var(--wl-text-muted)]">
+            <thead className="border-b border-[var(--wl-border)] bg-[var(--wl-bg-secondary)]/55 text-xs font-medium text-[var(--wl-text-muted)]">
               <tr>
                 <th className="w-24 px-4 py-3 text-center">มาร่วมงาน</th>
-                <th className="w-32 px-4 py-3">รหัส / เลขลูก</th>
+                <th className="w-32 px-4 py-3">รหัส</th>
                 <th className="px-4 py-3">ชื่อ-นามสกุล</th>
                 <th className="px-4 py-3">แผนก</th>
-                <th className="w-36 px-4 py-3">สถานะ</th>
-                <th className="w-28 px-4 py-3 text-right">จัดการ</th>
+                <th className="w-40 px-4 py-3">สถานะ</th>
+                <th className="w-24 px-4 py-3 text-right">จัดการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--wl-border)]/50">
+            <tbody className="divide-y divide-[var(--wl-border)]">
               {pageItems.length === 0 ? (
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-4 py-10 text-center text-sm text-[var(--wl-text-muted)]"
+                    className="px-4 py-12 text-center text-sm text-[var(--wl-text-muted)]"
                   >
                     ไม่พบรายชื่อที่ตรงกับเงื่อนไขการค้นหา
                   </td>
@@ -450,7 +438,7 @@ export function ParticipantManager() {
                   return (
                     <tr
                       key={p.id}
-                      className="transition hover:bg-white/[0.025]"
+                      className="transition-colors hover:bg-[var(--wl-accent)]/[0.06]"
                     >
                       <td className="px-4 py-2.5 text-center">
                         <input
@@ -466,21 +454,22 @@ export function ParticipantManager() {
                         />
                       </td>
 
-                      <td className="px-4 py-2.5 font-mono text-xs">
+                      <td className="tabular-nums px-4 py-2.5 font-mono text-xs">
                         {isEditing ? (
                           <input
                             type="text"
                             value={editId}
                             onChange={(e) => setEditId(e.target.value)}
-                            className="w-24 rounded border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs"
+                            className="w-24 border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs"
                           />
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--wl-accent-light)]">
+                          <span className="inline-flex items-center gap-2 font-medium text-[var(--wl-text)]">
                             {p.id}
                             {isGold && (
-                              <span title="ลูกบอลสีทอง">
-                                <Sparkles className="h-3.5 w-3.5 text-[#F6D97A]" />
-                              </span>
+                              <span
+                                title="ลูกบอลสีทอง"
+                                className="h-2 w-2 rounded-full bg-[#af9c71]"
+                              />
                             )}
                           </span>
                         )}
@@ -492,7 +481,7 @@ export function ParticipantManager() {
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full rounded border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-sm"
+                            className="w-full border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-sm"
                           />
                         ) : (
                           p.name
@@ -505,7 +494,7 @@ export function ParticipantManager() {
                             type="text"
                             value={editDept}
                             onChange={(e) => setEditDept(e.target.value)}
-                            className="w-full rounded border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs"
+                            className="w-full border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs"
                           />
                         ) : (
                           p.department || "—"
@@ -514,19 +503,23 @@ export function ParticipantManager() {
 
                       <td className="px-4 py-2.5 text-xs">
                         {p.disqualified ? (
-                          <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 font-medium text-rose-300 [html[data-theme='light']_&]:text-rose-700">
+                          <span className="inline-flex items-center gap-2 text-rose-300 [html[data-theme='light']_&]:text-rose-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
                             ถูกตัดออก (ไม่อยู่)
                           </span>
                         ) : hasWon ? (
-                          <span className="rounded-full bg-[#C9A24D]/25 px-2.5 py-0.5 font-medium text-[#F5D984] [html[data-theme='light']_&]:text-amber-900">
+                          <span className="inline-flex items-center gap-2 text-[var(--wl-accent-light)]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#af9c71]" />
                             ได้รางวัลแล้ว
                           </span>
                         ) : p.present ? (
-                          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-medium text-emerald-300 [html[data-theme='light']_&]:text-emerald-800">
+                          <span className="inline-flex items-center gap-2 text-emerald-300 [html[data-theme='light']_&]:text-emerald-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                             พร้อมสุ่ม
                           </span>
                         ) : (
-                          <span className="rounded-full bg-zinc-500/20 px-2.5 py-0.5 font-medium text-[var(--wl-text-muted)]">
+                          <span className="inline-flex items-center gap-2 text-[var(--wl-text-muted)]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-current opacity-40" />
                             ไม่มาร่วมงาน
                           </span>
                         )}
@@ -539,7 +532,7 @@ export function ParticipantManager() {
                               type="button"
                               onClick={saveEdit}
                               title="บันทึก"
-                              className="rounded-lg bg-emerald-500/20 p-1.5 text-emerald-300 hover:bg-emerald-500/35"
+                              className="cursor-pointer p-1.5 text-emerald-400 hover:bg-emerald-500/15"
                             >
                               <Check className="h-3.5 w-3.5" />
                             </button>
@@ -550,7 +543,7 @@ export function ParticipantManager() {
                                 setEditError(null);
                               }}
                               title="ยกเลิก"
-                              className="rounded-lg bg-zinc-500/20 p-1.5 text-[var(--wl-text-muted)] hover:bg-zinc-500/35"
+                              className="cursor-pointer p-1.5 text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -561,7 +554,7 @@ export function ParticipantManager() {
                               type="button"
                               onClick={() => startEdit(p)}
                               title="แก้ไข"
-                              className="rounded-lg p-1.5 text-[var(--wl-text-muted)] hover:bg-white/10 hover:text-[var(--wl-accent-light)]"
+                              className="cursor-pointer p-1.5 text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
@@ -569,7 +562,7 @@ export function ParticipantManager() {
                               type="button"
                               onClick={() => deleteParticipant(p.id)}
                               title="ลบ"
-                              className="rounded-lg p-1.5 text-[var(--wl-text-muted)] hover:bg-rose-500/20 hover:text-rose-400"
+                              className="cursor-pointer p-1.5 text-[var(--wl-text-muted)] hover:text-rose-400"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -585,29 +578,29 @@ export function ParticipantManager() {
         </div>
 
         {/* Pagination Footer */}
-        <div className="flex items-center justify-between border-t border-[var(--wl-border)] bg-[var(--wl-bg)]/45 px-4 py-2.5 text-xs text-[var(--wl-text-muted)]">
-          <span>
+        <div className="flex items-center justify-between border-t border-[var(--wl-border)] px-4 py-3 text-xs text-[var(--wl-text-muted)]">
+          <span className="tabular-nums">
             แสดง {filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
             {Math.min(safePage * PAGE_SIZE, filtered.length)} จาก{" "}
             {filtered.length} รายการ
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-[var(--wl-border)] px-3 py-1 hover:border-[var(--wl-accent)] disabled:opacity-40"
+              className="cursor-pointer border border-[var(--wl-border)] px-3 py-1 text-[var(--wl-text)] hover:border-[var(--wl-accent)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               ก่อนหน้า
             </button>
-            <span className="px-2">
+            <span className="tabular-nums px-1.5">
               หน้า {safePage} / {totalPages}
             </span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="rounded-lg border border-[var(--wl-border)] px-3 py-1 hover:border-[var(--wl-accent)] disabled:opacity-40"
+              className="cursor-pointer border border-[var(--wl-border)] px-3 py-1 text-[var(--wl-text)] hover:border-[var(--wl-accent)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               ถัดไป
             </button>

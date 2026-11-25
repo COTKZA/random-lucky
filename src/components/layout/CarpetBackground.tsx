@@ -11,30 +11,30 @@ export function CarpetBackground() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Optional custom photograph background from theme config */}
+      {/* Optional custom carpet photograph from theme config */}
       {hasCustomImage ? (
         <div
-          className="absolute inset-0 scale-105 bg-cover bg-center blur-[4px]"
+          className="absolute inset-0 scale-105 bg-cover bg-center blur-[3px]"
           style={{
             backgroundImage: `url(${THEME_CONFIG.backgroundImageUrl})`,
-            opacity: isLight ? 0.2 : 0.28,
+            opacity: isLight ? 0.14 : 0.22,
           }}
         />
       ) : (
-        /* Built-in SVG luxury woven carpet motif blurred subtly */
+        /* Quiet tactile woven linen grid — felt as material, never distracting */
         <div
-          className="carpet-weave-backdrop absolute inset-0 scale-105 blur-[1.2px]"
-          style={{ opacity: isLight ? 0.34 : 0.34 }}
+          className="atelier-weave-surface absolute inset-0"
+          style={{ opacity: isLight ? 0.45 : 0.32 }}
         />
       )}
 
-      {/* Radial spotlight stage vignette */}
+      {/* Subtle architectural vignette framing the stage */}
       <div
         className="absolute inset-0"
         style={{
           background: isLight
-            ? "radial-gradient(ellipse 84% 74% at 50% 30%, rgba(255,255,255,0.45) 0%, rgba(247,246,242,0.88) 68%, rgba(235,232,223,0.96) 100%)"
-            : "radial-gradient(ellipse 82% 72% at 50% 30%, rgba(175,156,113,0.14) 0%, rgba(54,58,85,0.82) 58%, rgba(34,37,56,0.96) 100%)",
+            ? "linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(247,246,242,0.72) 55%, rgba(238,235,227,0.92) 100%)"
+            : "linear-gradient(180deg, rgba(44,48,71,0.35) 0%, rgba(54,58,85,0.78) 55%, rgba(36,39,58,0.94) 100%)",
         }}
       />
     </div>
