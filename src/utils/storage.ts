@@ -13,6 +13,16 @@ import type {
   PersistedLuckyDrawState,
   PrizeItem,
 } from "@/types/luckyDraw";
+import { getDefaultParticipants } from "@/utils/participants";
+
+const LEGACY_PLACEHOLDER_REGEX = /^TCM-\d{3}\s+พนักงานคนที่\s+\d+/;
+
+function isLegacyPlaceholderList(participants: readonly string[]): boolean {
+  return (
+    participants.length > 0 &&
+    participants.every((item) => LEGACY_PLACEHOLDER_REGEX.test(item))
+  );
+}
 
 function isDrawCount(value: unknown): value is DrawCount {
   return (
@@ -148,16 +158,26 @@ export function loadLuckyDrawState(): PersistedLuckyDrawState | null {
       return null;
     }
 
-    const participants = obj.participants.filter(
+    const rawParticipants = obj.participants.filter(
       (item): item is string =>
         typeof item === "string" && item.trim().length > 0,
     );
+    const migratedFromLegacy = isLegacyPlaceholderList(rawParticipants);
+    const participants = migratedFromLegacy
+      ? getDefaultParticipants()
+      : rawParticipants;
 
     const history: DrawRecord[] = [];
     if (Array.isArray(obj.history)) {
       for (const item of obj.history) {
         const normalized = normalizeRecord(item);
         if (normalized) {
+          if (
+            migratedFromLegacy &&
+            normalized.winners.every((w) => LEGACY_PLACEHOLDER_REGEX.test(w.raw))
+          ) {
+            continue;
+          }
           history.push(normalized);
         }
       }

@@ -34,7 +34,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         return (
           <div
             key={toast.id}
-            className={`animate-slide-in-right pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 shadow-[0_14px_35px_rgba(0,0,0,0.45)] backdrop-blur-md ${toneClasses}`}
+            className={`animate-slide-in-right pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 shadow-[0_14px_35px_rgba(0,0,0,0.45)] backdrop-blur-[2px] ${toneClasses}`}
           >
             <span className="shrink-0">
               {toast.type === "success" ? (

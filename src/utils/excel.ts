@@ -1,5 +1,9 @@
 import * as XLSX from "xlsx";
-import { formatParticipantRaw, parseParticipant } from "@/utils/participants";
+import {
+  formatParticipantRaw,
+  normalizeHeaderToken,
+  parseParticipant,
+} from "@/utils/participants";
 
 const CODE_HEADERS = new Set([
   "รหัส",
@@ -31,6 +35,8 @@ const LAST_NAME_HEADERS = new Set([
 const FULL_NAME_HEADERS = new Set([
   "ชื่อ-นามสกุล",
   "ชื่อ นามสกุล",
+  "ชื่อ-สกุล",
+  "ชื่อ สกุล",
   "ชื่อสกุล",
   "ชื่อพนักงาน",
   "fullname",
@@ -77,7 +83,7 @@ function detectHeaderMapping(row: readonly string[]): ColumnMapping | null {
   let recognizedCount = 0;
 
   for (let i = 0; i < row.length; i += 1) {
-    const token = row[i].trim().toLowerCase();
+    const token = normalizeHeaderToken(row[i]);
     if (!token) continue;
 
     if (INDEX_HEADERS.has(token)) {
@@ -143,7 +149,9 @@ export function parseExcelRows(rows: readonly unknown[][]): string[] {
       const department =
         mapping.deptIdx >= 0 ? (row[mapping.deptIdx] ?? "") : "";
 
-      const combinedName = fullName || `${firstName} ${lastName}`.trim();
+      const combinedName = (fullName || `${firstName} ${lastName}`)
+        .replace(/\s+/g, " ")
+        .trim();
 
       if (!combinedName && code) {
         const parsed = parseParticipant(code);
@@ -245,10 +253,10 @@ export function downloadSampleExcelTemplate(
   filename = "tcm-lucky-draw-template.xlsx",
 ): void {
   const rows = [
-    ["รหัสพนักงาน", "ชื่อ-นามสกุล", "แผนก"],
-    ["TCM-001", "สมชาย ใจดี", "ฝ่ายผลิต"],
-    ["TCM-002", "สมหญิง รักงาน", "ฝ่ายออกแบบ"],
-    ["TCM-003", "อนันต์ เก่งมาก", "ฝ่ายควบคุมคุณภาพ"],
+    ["รหัสพนักงาน", "ชื่อ - สกุล", "แผนก"],
+    ["6730063", "พิมพ์กมล จุลบาท", ""],
+    ["6910002", "ฉายกริช หุ่นจำลอง", "Carpet Studio"],
+    ["6850001", "สักกฉัฐ ศิวะบวร", "CEO Office"],
   ];
   const sheet = XLSX.utils.aoa_to_sheet(rows);
   sheet["!cols"] = [{ wch: 16 }, { wch: 26 }, { wch: 24 }];

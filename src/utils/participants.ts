@@ -1,4 +1,5 @@
-import { DEFAULT_SAMPLE_COUNT, SAMPLE_DEPARTMENTS } from "@/constants/brand";
+import { SAMPLE_DEPARTMENTS } from "@/constants/brand";
+import defaultEmployees from "@/data/employees.json";
 import type { Participant } from "@/types/luckyDraw";
 
 const CODE_TOKEN_REGEX = /^[A-Za-z0-9_-]*\d[A-Za-z0-9_-]*$/;
@@ -8,29 +9,72 @@ const HEADER_TOKENS = new Set([
   "emp_id",
   "empid",
   "employee_id",
+  "employee id",
   "id",
   "รหัส",
   "รหัสพนักงาน",
+  "รหัสประจำตัว",
   "name",
   "fullname",
+  "full name",
   "ชื่อ",
   "ชื่อพนักงาน",
   "ชื่อ-นามสกุล",
+  "ชื่อ นามสกุล",
+  "ชื่อ-สกุล",
+  "ชื่อ สกุล",
+  "ชื่อสกุล",
   "department",
   "dept",
   "แผนก",
   "ฝ่าย",
 ]);
 
+let cachedDefaultParticipants: string[] | null = null;
+
+function collapseSpaces(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+export function normalizeHeaderToken(token: string): string {
+  return token
+    .trim()
+    .toLowerCase()
+    .replace(/\s*-\s*/g, "-")
+    .replace(/\s+/g, " ");
+}
+
 /**
- * Generates sample employee entries formatted with code, Thai name, and department.
+ * Returns the default official TCM employee list loaded from src/data/employees.json.
  */
-export function generateSampleParticipants(
-  count: number = DEFAULT_SAMPLE_COUNT,
-): string[] {
+export function getDefaultParticipants(): string[] {
+  if (!cachedDefaultParticipants) {
+    cachedDefaultParticipants = defaultEmployees.map((emp) =>
+      formatParticipantRaw({
+        raw: "",
+        code: emp.code,
+        name: emp.name,
+        department: emp.department,
+      }),
+    );
+  }
+  return [...cachedDefaultParticipants];
+}
+
+/**
+ * Generates or returns sample employee entries formatted with code, name, and department.
+ */
+export function generateSampleParticipants(count?: number): string[] {
+  const defaults = getDefaultParticipants();
+  if (count === undefined) {
+    return defaults;
+  }
   const safeCount = Math.max(0, Math.floor(count));
-  const result: string[] = [];
-  for (let i = 1; i <= safeCount; i += 1) {
+  if (safeCount <= defaults.length) {
+    return defaults.slice(0, safeCount);
+  }
+  const result = [...defaults];
+  for (let i = defaults.length + 1; i <= safeCount; i += 1) {
     const padded = String(i).padStart(3, "0");
     const dept = SAMPLE_DEPARTMENTS[(i - 1) % SAMPLE_DEPARTMENTS.length];
     result.push(`TCM-${padded} พนักงานคนที่ ${i} | ${dept}`);
@@ -39,11 +83,11 @@ export function generateSampleParticipants(
 }
 
 function splitCodeAndName(text: string): { code: string; name: string } {
-  const trimmed = text.trim();
+  const trimmed = collapseSpaces(text);
   if (!trimmed) {
     return { code: "", name: "" };
   }
-  const parts = trimmed.split(/\s+/);
+  const parts = trimmed.split(" ");
   if (parts.length >= 2 && CODE_TOKEN_REGEX.test(parts[0])) {
     return {
       code: parts[0],
@@ -106,8 +150,8 @@ export function parseParticipant(raw: string): Participant {
       return {
         raw: trimmed,
         code: segments[0],
-        name: segments[1],
-        department: segments.slice(2).join(" | "),
+        name: collapseSpaces(segments[1]),
+        department: collapseSpaces(segments.slice(2).join(" | ")),
       };
     }
     if (segments.length === 2) {
@@ -115,26 +159,24 @@ export function parseParticipant(raw: string): Participant {
       return {
         raw: trimmed,
         code,
-        name: name || segments[0],
-        department: segments[1],
+        name: name || collapseSpaces(segments[0]),
+        department: collapseSpaces(segments[1]),
       };
     }
   }
 
   // 2. Tab-delimited formats
   if (trimmed.includes("\t")) {
-    const cols = trimmed
-      .split("\t")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-    if (cols.length >= 3) {
+    const rawCols = trimmed.split("\t").map((s) => s.trim());
+    if (rawCols.length >= 3) {
       return {
         raw: trimmed,
-        code: cols[0],
-        name: cols[1],
-        department: cols.slice(2).join(" "),
+        code: rawCols[0],
+        name: collapseSpaces(rawCols[1]),
+        department: collapseSpaces(rawCols.slice(2).filter(Boolean).join(" ")),
       };
     }
+    const cols = rawCols.filter((s) => s.length > 0);
     if (cols.length === 2) {
       if (CODE_TOKEN_REGEX.test(cols[0])) {
         const parenMatch = cols[1].match(PAREN_DEPT_REGEX);
@@ -142,27 +184,38 @@ export function parseParticipant(raw: string): Participant {
           return {
             raw: trimmed,
             code: cols[0],
-            name: parenMatch[1].trim(),
-            department: parenMatch[2].trim(),
+            name: collapseSpaces(parenMatch[1]),
+            department: collapseSpaces(parenMatch[2]),
           };
         }
-        return { raw: trimmed, code: cols[0], name: cols[1], department: "" };
+        return {
+          raw: trimmed,
+          code: cols[0],
+          name: collapseSpaces(cols[1]),
+          department: "",
+        };
       }
-      return { raw: trimmed, code: "", name: cols[0], department: cols[1] };
+      return {
+        raw: trimmed,
+        code: "",
+        name: collapseSpaces(cols[0]),
+        department: collapseSpaces(cols[1]),
+      };
     }
   }
 
-  // 3. Comma-delimited CSV formats
+  // 3. Comma-delimited CSV formats (preserves empty trailing department column like "6730063,พิมพ์กมล จุลบาท,")
   if (trimmed.includes(",")) {
-    const cols = parseCsvLine(trimmed).filter((s) => s.length > 0);
-    if (cols.length >= 3) {
+    const rawCols = parseCsvLine(trimmed);
+    if (rawCols.length >= 3) {
       return {
         raw: trimmed,
-        code: cols[0],
-        name: cols[1],
-        department: cols.slice(2).join(", "),
+        code: rawCols[0],
+        name: collapseSpaces(rawCols[1]),
+        department: collapseSpaces(rawCols.slice(2).filter(Boolean).join(", ")),
       };
     }
+    const cols = rawCols.filter((s) => s.length > 0);
     if (cols.length === 2) {
       if (CODE_TOKEN_REGEX.test(cols[0])) {
         const parenMatch = cols[1].match(PAREN_DEPT_REGEX);
@@ -170,13 +223,23 @@ export function parseParticipant(raw: string): Participant {
           return {
             raw: trimmed,
             code: cols[0],
-            name: parenMatch[1].trim(),
-            department: parenMatch[2].trim(),
+            name: collapseSpaces(parenMatch[1]),
+            department: collapseSpaces(parenMatch[2]),
           };
         }
-        return { raw: trimmed, code: cols[0], name: cols[1], department: "" };
+        return {
+          raw: trimmed,
+          code: cols[0],
+          name: collapseSpaces(cols[1]),
+          department: "",
+        };
       }
-      return { raw: trimmed, code: "", name: cols[0], department: cols[1] };
+      return {
+        raw: trimmed,
+        code: "",
+        name: collapseSpaces(cols[0]),
+        department: collapseSpaces(cols[1]),
+      };
     }
   }
 
@@ -187,8 +250,8 @@ export function parseParticipant(raw: string): Participant {
     return {
       raw: trimmed,
       code,
-      name: name || parenMatch[1].trim(),
-      department: parenMatch[2].trim(),
+      name: name || collapseSpaces(parenMatch[1]),
+      department: collapseSpaces(parenMatch[2]),
     };
   }
 
@@ -220,7 +283,7 @@ function isHeaderRow(line: string): boolean {
   if (cols.length < 2) {
     return false;
   }
-  const normalized = cols.map((c) => c.toLowerCase());
+  const normalized = cols.map(normalizeHeaderToken);
   const headerMatches = normalized.filter((c) => HEADER_TOKENS.has(c)).length;
   return headerMatches >= 2;
 }

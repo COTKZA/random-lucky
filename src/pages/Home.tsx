@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AdminDrawer } from "@/components/AdminDrawer";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ConfettiCanvas,
   type ConfettiCanvasHandle,
@@ -11,7 +18,6 @@ import {
 } from "@/components/Scene3DCanvas";
 import { StageHud } from "@/components/StageHud";
 import { ToastContainer } from "@/components/ToastContainer";
-import { WinnerModal } from "@/components/WinnerModal";
 import { SoundEngine } from "@/engines/soundEngine";
 import { useLuckyDraw } from "@/hooks/useLuckyDraw";
 import { useToasts } from "@/hooks/useToasts";
@@ -19,6 +25,18 @@ import type {
   ConfirmDialogOptions,
   MachineHudSnapshot,
 } from "@/types/luckyDraw";
+
+const LazyWinnerModal = lazy(() =>
+  import("@/components/WinnerModal").then((mod) => ({
+    default: mod.WinnerModal,
+  })),
+);
+
+const LazyAdminDrawer = lazy(() =>
+  import("@/components/AdminDrawer").then((mod) => ({
+    default: mod.AdminDrawer,
+  })),
+);
 
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -167,6 +185,10 @@ export default function Home() {
     unlockDraw,
   ]);
 
+  const handleKnobClick = useCallback(() => {
+    void handleStartDraw();
+  }, [handleStartDraw]);
+
   const handleCloseWinnerModal = useCallback(() => {
     closeWinnerModal();
     sceneRef.current?.resetHeroCapsule();
@@ -199,11 +221,24 @@ export default function Home() {
     }
   }, [addToast]);
 
+  const handleToggleFullscreenClick = useCallback(() => {
+    void handleToggleFullscreen();
+  }, [handleToggleFullscreen]);
+
+  const handleOpenAdmin = useCallback(() => {
+    setAdminOpen(true);
+  }, []);
+
+  const handleCloseAdmin = useCallback(() => {
+    setAdminOpen(false);
+  }, []);
+
   const handleSaveParticipants = useCallback(
-    (list: string[]) => {
+    (list: string[], toastMessage?: string) => {
       replaceParticipants(list);
       addToast(
-        `บันทึกรายชื่อสำเร็จ ${list.length.toLocaleString("th-TH")} คน`,
+        toastMessage ??
+          `บันทึกรายชื่อสำเร็จ ${list.length.toLocaleString("th-TH")} คน`,
         "success",
       );
     },
@@ -212,15 +247,15 @@ export default function Home() {
 
   const handleRequestResetSample = useCallback(() => {
     setConfirmDialog({
-      title: "รีเซ็ตเป็นรายชื่อตัวอย่าง 600 คน?",
+      title: "รีเซ็ตเป็นรายชื่อพนักงานตั้งต้น?",
       message:
-        "รายชื่อปัจจุบันทั้งหมดจะถูกแทนที่ด้วยพนักงานตัวอย่าง 600 คน (TCM-001 ถึง TCM-600 พร้อมแผนก)",
+        "รายชื่อปัจจุบันทั้งหมดจะถูกแทนที่ด้วยรายชื่อพนักงานของบริษัท The Carpet Maker Thailand ชุดตั้งต้นทั้งหมด",
       confirmLabel: "รีเซ็ตรายชื่อ",
       tone: "gold",
       onConfirm: () => {
         const count = resetToSampleParticipants();
         addToast(
-          `รีเซ็ตเป็นรายชื่อตัวอย่าง ${count.toLocaleString("th-TH")} คนแล้ว`,
+          `รีเซ็ตเป็นรายชื่อพนักงานตั้งต้น ${count.toLocaleString("th-TH")} คนแล้ว`,
           "success",
         );
       },
@@ -246,6 +281,13 @@ export default function Home() {
     exportHistoryCsv();
     addToast("ส่งออกผลรางวัลเป็นไฟล์ CSV แล้ว", "success");
   }, [addToast, exportHistoryCsv]);
+
+  const handleImportError = useCallback(
+    (msg: string) => {
+      addToast(msg, "error");
+    },
+    [addToast],
+  );
 
   const handleAddPrizePreset = useCallback(
     (name: string, quantity: number): boolean => {
@@ -358,9 +400,7 @@ export default function Home() {
       <Scene3DCanvas
         ref={sceneRef}
         snapshot={machineSnapshot}
-        onKnobClick={() => {
-          void handleStartDraw();
-        }}
+        onKnobClick={handleKnobClick}
       />
 
       {/* Confetti Celebration Overlay */}
@@ -379,44 +419,50 @@ export default function Home() {
         isDrawing={isDrawing}
         onToggleSound={handleToggleSound}
         onResetCamera={handleResetCamera}
-        onToggleFullscreen={() => {
-          void handleToggleFullscreen();
-        }}
-        onOpenAdmin={() => setAdminOpen(true)}
+        onToggleFullscreen={handleToggleFullscreenClick}
+        onOpenAdmin={handleOpenAdmin}
       />
 
-      {/* Winner Celebration Modal */}
-      <WinnerModal
-        record={activeRecord}
-        remainingCount={remainingCount}
-        prizeRemaining={activePrizeRemaining}
-        prizeTotal={activePrizeTotal}
-        onClose={handleCloseWinnerModal}
-        onSpinAgain={handleSpinAgain}
-      />
+      {/* Lazy-Loaded Winner Celebration Modal */}
+      {activeRecord ? (
+        <Suspense fallback={null}>
+          <LazyWinnerModal
+            record={activeRecord}
+            remainingCount={remainingCount}
+            prizeRemaining={activePrizeRemaining}
+            prizeTotal={activePrizeTotal}
+            onClose={handleCloseWinnerModal}
+            onSpinAgain={handleSpinAgain}
+          />
+        </Suspense>
+      ) : null}
 
-      {/* Admin Slide-Over Drawer */}
-      <AdminDrawer
-        open={adminOpen}
-        participants={participants}
-        history={history}
-        settings={settings}
-        totalCount={totalCount}
-        remainingCount={remainingCount}
-        totalWinnersCount={totalWinnersCount}
-        prizeAwardedCounts={prizeAwardedCounts}
-        isDrawing={isDrawing}
-        onClose={() => setAdminOpen(false)}
-        onUpdateSettings={updateSettings}
-        onAddPrizePreset={handleAddPrizePreset}
-        onUpdatePrizePreset={handleUpdatePrizePreset}
-        onDeletePrizePreset={handleDeletePrizePreset}
-        onSaveParticipants={handleSaveParticipants}
-        onRequestResetSample={handleRequestResetSample}
-        onRequestClearHistory={handleRequestClearHistory}
-        onExportCsv={handleExportCsv}
-        onImportError={(msg) => addToast(msg, "error")}
-      />
+      {/* Lazy-Loaded Admin Slide-Over Drawer */}
+      {adminOpen ? (
+        <Suspense fallback={null}>
+          <LazyAdminDrawer
+            open={adminOpen}
+            participants={participants}
+            history={history}
+            settings={settings}
+            totalCount={totalCount}
+            remainingCount={remainingCount}
+            totalWinnersCount={totalWinnersCount}
+            prizeAwardedCounts={prizeAwardedCounts}
+            isDrawing={isDrawing}
+            onClose={handleCloseAdmin}
+            onUpdateSettings={updateSettings}
+            onAddPrizePreset={handleAddPrizePreset}
+            onUpdatePrizePreset={handleUpdatePrizePreset}
+            onDeletePrizePreset={handleDeletePrizePreset}
+            onSaveParticipants={handleSaveParticipants}
+            onRequestResetSample={handleRequestResetSample}
+            onRequestClearHistory={handleRequestClearHistory}
+            onExportCsv={handleExportCsv}
+            onImportError={handleImportError}
+          />
+        </Suspense>
+      ) : null}
 
       {/* Custom Confirmation Dialog */}
       <ConfirmDialog

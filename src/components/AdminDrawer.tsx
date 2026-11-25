@@ -31,7 +31,7 @@ interface AdminDrawerProps {
     newQuantity: number,
   ) => boolean;
   onDeletePrizePreset: (index: number) => void;
-  onSaveParticipants: (list: string[]) => void;
+  onSaveParticipants: (list: string[], toastMessage?: string) => void;
   onRequestResetSample: () => void;
   onRequestClearHistory: () => void;
   onExportCsv: () => void;
@@ -156,7 +156,6 @@ export function AdminDrawer({
             />
           ) : activeTab === "participants" ? (
             <ParticipantsTab
-              key={participants.length + (participants[0] ?? "")}
               participants={participants}
               isDrawing={isDrawing}
               onSaveParticipants={onSaveParticipants}

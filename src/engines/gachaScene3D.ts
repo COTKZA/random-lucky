@@ -4,7 +4,6 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { BRAND_COLORS } from "@/constants/brand";
 import {
-  createChamberBackdropTexture,
   createEditionSideTexture,
   createKnobFaceTexture,
   createLedScreenController,
@@ -18,9 +17,12 @@ import type { SoundEngine } from "@/engines/soundEngine";
 import type { MachineHudSnapshot } from "@/types/luckyDraw";
 
 interface CapsuleBody {
-  group: THREE.Group;
+  colorGroupIdx: number;
+  colorInstanceIdx: number;
+  globalIdx: number;
   pos: THREE.Vector3;
   vel: THREE.Vector3;
+  rot: THREE.Euler;
   rotVel: THREE.Vector3;
 }
 
@@ -32,6 +34,9 @@ interface GachaSceneOptions {
 const CAPSULE_RADIUS = 0.158;
 const CAPSULE_COUNT = 60;
 const SPARKLE_COUNT = 180;
+const RAYCAST_THROTTLE_MS = 40;
+const SLEEP_SPEED_THRESHOLD = 0.45;
+const SLEEP_IDLE_SECONDS = 0.6;
 
 const DEFAULT_CAM_POS = new THREE.Vector3(1.15, 2.75, 7.85);
 const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 2.38, 0);
@@ -76,12 +81,15 @@ function easeInOutCubic(t: number): number {
 
 /**
  * Interactive 3D Gacha Lucky Draw Studio Scene powered by Three.js.
+ * Uses InstancedMesh batching (7 draw calls for 60 capsules), physics sleep mode,
+ * throttled raycasting, and visibility-aware render loop scheduling.
  */
 export class GachaScene3D {
   private container: HTMLElement;
   private onKnobClick: () => void;
 
   private renderer: THREE.WebGLRenderer;
+  private anisotropy: number;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
   private controls: OrbitControls;
@@ -99,6 +107,16 @@ export class GachaScene3D {
   private heroCapsule: THREE.Group;
 
   private capsules: CapsuleBody[];
+  private topCapsuleMeshes: THREE.InstancedMesh[];
+  private bottomCapsuleMesh: THREE.InstancedMesh | null;
+  private seamCapsuleMesh: THREE.InstancedMesh | null;
+
+  // Pre-allocated math scratch objects to avoid per-frame GC pressure
+  private tempMatrix: THREE.Matrix4;
+  private tempQuat: THREE.Quaternion;
+  private tempScale: THREE.Vector3;
+  private tempCamDir: THREE.Vector3;
+
   private sparklePoints: THREE.Points;
   private sparklePositions: Float32Array;
   private sparkleSpeeds: Float32Array;
@@ -110,13 +128,17 @@ export class GachaScene3D {
   private raycaster: THREE.Raycaster;
   private pointerNdc: THREE.Vector2;
   private pointerDownPos: { x: number; y: number } | null;
+  private lastRaycastAt: number;
   private isKnobHovered: boolean;
+  private isOrbitDragging: boolean;
 
   private isDrawingSequence: boolean;
   private vortexIntensity: number;
   private shakeIntensity: number;
   private knobAngle: number;
   private flapAngle: number;
+  private physicsSleeping: boolean;
+  private sleepIdleTime: number;
 
   private cameraTween: {
     startPos: THREE.Vector3;
@@ -136,8 +158,8 @@ export class GachaScene3D {
     p2: THREE.Vector3;
   };
 
+  private clock: THREE.Clock;
   private rafId: number | null;
-  private lastTime: number;
   private resizeObserver: ResizeObserver | null;
   private disposed: boolean;
 
@@ -145,17 +167,28 @@ export class GachaScene3D {
     this.container = container;
     this.onKnobClick = options.onKnobClick;
     this.capsules = [];
+    this.topCapsuleMeshes = [];
+    this.bottomCapsuleMesh = null;
+    this.seamCapsuleMesh = null;
+    this.tempMatrix = new THREE.Matrix4();
+    this.tempQuat = new THREE.Quaternion();
+    this.tempScale = new THREE.Vector3(1, 1, 1);
+    this.tempCamDir = new THREE.Vector3();
     this.redrawables = [];
     this.disposables = [];
     this.raycaster = new THREE.Raycaster();
     this.pointerNdc = new THREE.Vector2(-99, -99);
     this.pointerDownPos = null;
+    this.lastRaycastAt = 0;
     this.isKnobHovered = false;
+    this.isOrbitDragging = false;
     this.isDrawingSequence = false;
     this.vortexIntensity = 0;
     this.shakeIntensity = 0;
     this.knobAngle = 0;
     this.flapAngle = 0;
+    this.physicsSleeping = false;
+    this.sleepIdleTime = 0;
     this.cameraTween = null;
     this.activeHeroTween = {
       active: false,
@@ -165,21 +198,21 @@ export class GachaScene3D {
       p1: new THREE.Vector3(0, 1.38, 2.95),
       p2: new THREE.Vector3(0, 2.38, 5.15),
     };
+    this.clock = new THREE.Clock();
     this.rafId = null;
-    this.lastTime = performance.now();
     this.resizeObserver = null;
     this.disposed = false;
 
     const width = Math.max(1, container.clientWidth || window.innerWidth);
     const height = Math.max(1, container.clientHeight || window.innerHeight);
 
-    // 1. Renderer
+    // 1. Renderer (capped pixelRatio <= 1.5 and hardware-adaptive anisotropy)
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
       powerPreference: "high-performance",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(width, height);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -191,6 +224,11 @@ export class GachaScene3D {
     this.renderer.domElement.style.height = "100%";
     this.renderer.domElement.style.outline = "none";
     container.appendChild(this.renderer.domElement);
+
+    this.anisotropy = Math.min(
+      4,
+      this.renderer.capabilities.getMaxAnisotropy(),
+    );
 
     // 2. Scene & PBR RoomEnvironment
     this.scene = new THREE.Scene();
@@ -216,6 +254,7 @@ export class GachaScene3D {
     this.controls.maxPolarAngle = Math.PI * 0.485;
     this.controls.update();
     this.controls.addEventListener("start", this.handleControlStart);
+    this.controls.addEventListener("end", this.handleControlEnd);
 
     // 4. Lights & Studio Floor & Sparkles
     this.setupLighting();
@@ -227,7 +266,10 @@ export class GachaScene3D {
     this.scene.add(this.sparklePoints);
 
     // 5. Machine Assembly & Textures
-    this.ledController = createLedScreenController(options.initialSnapshot);
+    this.ledController = createLedScreenController(
+      options.initialSnapshot,
+      this.anisotropy,
+    );
     this.disposables.push(this.ledController.texture);
 
     this.machineGroup = new THREE.Group();
@@ -277,6 +319,7 @@ export class GachaScene3D {
     dom.addEventListener("pointerdown", this.handlePointerDown);
     dom.addEventListener("pointerup", this.handlePointerUp);
     dom.addEventListener("pointerleave", this.handlePointerLeave);
+    document.addEventListener("visibilitychange", this.handleVisibilityChange);
 
     if (typeof ResizeObserver !== "undefined") {
       this.resizeObserver = new ResizeObserver(() => this.handleResize());
@@ -285,7 +328,10 @@ export class GachaScene3D {
       window.addEventListener("resize", this.handleResize);
     }
 
-    this.startLoop();
+    this.clock.start();
+    if (!document.hidden) {
+      this.startLoop();
+    }
   }
 
   private track<T extends { dispose: () => void }>(resource: T): T {
@@ -304,7 +350,7 @@ export class GachaScene3D {
     const keyLight = new THREE.DirectionalLight(BRAND_COLORS.hex.white, 2.1);
     keyLight.position.set(4.5, 8.5, 6.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 22;
     keyLight.shadow.camera.left = -4.5;
@@ -330,7 +376,7 @@ export class GachaScene3D {
   }
 
   private setupStudioStage(): void {
-    const floorGeo = this.track(new THREE.CylinderGeometry(7.2, 7.4, 0.14, 72));
+    const floorGeo = this.track(new THREE.CylinderGeometry(7.2, 7.4, 0.14, 64));
     const floorMat = this.track(
       new THREE.MeshStandardMaterial({
         color: BRAND_COLORS.hex.studioFloor,
@@ -343,7 +389,7 @@ export class GachaScene3D {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    const ringGeo = this.track(new THREE.TorusGeometry(2.55, 0.032, 16, 96));
+    const ringGeo = this.track(new THREE.TorusGeometry(2.55, 0.032, 14, 80));
     const ringMat = this.track(
       new THREE.MeshStandardMaterial({
         color: BRAND_COLORS.hex.goldPrimary,
@@ -359,7 +405,7 @@ export class GachaScene3D {
     this.scene.add(ring);
 
     const outerRingGeo = this.track(
-      new THREE.TorusGeometry(3.35, 0.014, 12, 96),
+      new THREE.TorusGeometry(3.35, 0.014, 10, 80),
     );
     const outerRingMat = this.track(
       new THREE.MeshStandardMaterial({
@@ -528,17 +574,17 @@ export class GachaScene3D {
     // Interactive 3D Rotary Knob Assembly
     this.knobPivot.position.set(0, 1.74, 1.15);
     const knobBackPlateGeo = this.track(
-      new THREE.CylinderGeometry(0.24, 0.26, 0.05, 40),
+      new THREE.CylinderGeometry(0.24, 0.26, 0.05, 36),
     );
     const knobBackPlate = new THREE.Mesh(knobBackPlateGeo, this.knobRingMaterial);
     knobBackPlate.rotation.x = Math.PI / 2;
     this.knobPivot.add(knobBackPlate);
 
-    const knobFace = createKnobFaceTexture();
+    const knobFace = createKnobFaceTexture(this.anisotropy);
     this.redrawables.push(knobFace);
     this.track(knobFace.texture);
 
-    const knobFaceGeo = this.track(new THREE.CircleGeometry(0.215, 40));
+    const knobFaceGeo = this.track(new THREE.CircleGeometry(0.215, 36));
     const knobFaceMat = this.track(
       new THREE.MeshStandardMaterial({
         map: knobFace.texture,
@@ -559,7 +605,7 @@ export class GachaScene3D {
     this.knobPivot.add(knobBar);
 
     const knobHubGeo = this.track(
-      new THREE.CylinderGeometry(0.065, 0.075, 0.11, 24),
+      new THREE.CylinderGeometry(0.065, 0.075, 0.11, 20),
     );
     const knobHub = new THREE.Mesh(knobHubGeo, chromeMat);
     knobHub.rotation.x = Math.PI / 2;
@@ -567,7 +613,7 @@ export class GachaScene3D {
     this.knobPivot.add(knobHub);
 
     // Invisible generous hit-target for Raycaster
-    const hitGeo = this.track(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 20));
+    const hitGeo = this.track(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 16));
     const hitMat = this.track(
       new THREE.MeshBasicMaterial({
         transparent: true,
@@ -597,21 +643,21 @@ export class GachaScene3D {
 
     // Status LED Indicator (Left of knob)
     const ledHousingGeo = this.track(
-      new THREE.CylinderGeometry(0.075, 0.085, 0.04, 24),
+      new THREE.CylinderGeometry(0.075, 0.085, 0.04, 20),
     );
     const ledHousing = new THREE.Mesh(ledHousingGeo, chromeMat);
     ledHousing.rotation.x = Math.PI / 2;
     ledHousing.position.set(-0.76, 1.75, 1.135);
     this.machineGroup.add(ledHousing);
 
-    const ledBulbGeo = this.track(new THREE.SphereGeometry(0.052, 20, 16));
+    const ledBulbGeo = this.track(new THREE.SphereGeometry(0.052, 16, 12));
     const ledBulb = new THREE.Mesh(ledBulbGeo, this.statusLedMaterial);
     ledBulb.position.set(-0.76, 1.75, 1.155);
     this.machineGroup.add(ledBulb);
 
     // Glass Capsule Chamber
     const pillarGeo = this.track(
-      new THREE.CylinderGeometry(0.072, 0.072, 1.74, 20),
+      new THREE.CylinderGeometry(0.072, 0.072, 1.74, 18),
     );
     const pillarOffsets: Array<[number, number]> = [
       [-1.18, -0.98],
@@ -633,51 +679,44 @@ export class GachaScene3D {
     chamberFloor.receiveShadow = true;
     this.machineGroup.add(chamberFloor);
 
-    // Chamber Back Wall with Watermark
-    const backdrop = createChamberBackdropTexture();
-    this.redrawables.push(backdrop);
-    this.track(backdrop.texture);
-
-    const backdropGeo = this.track(new THREE.PlaneGeometry(2.36, 1.68));
-    const backdropMat = this.track(
-      new THREE.MeshStandardMaterial({
-        map: backdrop.texture,
-        roughness: 0.45,
-        metalness: 0.05,
-      }),
-    );
-    const backdropMesh = new THREE.Mesh(backdropGeo, backdropMat);
-    backdropMesh.position.set(0, 3.24, -0.98);
-    this.machineGroup.add(backdropMesh);
-
-    // Transparent Glass Panels
+    // Transparent 4-Sided Glass Chamber
     const glassMat = this.track(
       new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.13,
         roughness: 0.04,
         metalness: 0.05,
         clearcoat: 1.0,
         clearcoatRoughness: 0.03,
         reflectivity: 0.9,
+        side: THREE.DoubleSide,
         depthWrite: false,
       }),
     );
-    const frontGlassGeo = this.track(new THREE.PlaneGeometry(2.34, 1.68));
-    const frontGlass = new THREE.Mesh(frontGlassGeo, glassMat);
+    const frontBackGlassGeo = this.track(new THREE.PlaneGeometry(2.34, 1.68));
+    const frontGlass = new THREE.Mesh(frontBackGlassGeo, glassMat);
     frontGlass.position.set(0, 3.24, 1.0);
+    frontGlass.renderOrder = 2;
     this.machineGroup.add(frontGlass);
+
+    const backGlass = new THREE.Mesh(frontBackGlassGeo, glassMat);
+    backGlass.rotation.y = Math.PI;
+    backGlass.position.set(0, 3.24, -1.0);
+    backGlass.renderOrder = 2;
+    this.machineGroup.add(backGlass);
 
     const sideGlassGeo = this.track(new THREE.PlaneGeometry(1.94, 1.68));
     const leftGlass = new THREE.Mesh(sideGlassGeo, glassMat);
     leftGlass.rotation.y = -Math.PI / 2;
     leftGlass.position.set(-1.19, 3.24, 0);
+    leftGlass.renderOrder = 2;
     this.machineGroup.add(leftGlass);
 
     const rightGlass = new THREE.Mesh(sideGlassGeo, glassMat);
     rightGlass.rotation.y = Math.PI / 2;
     rightGlass.position.set(1.19, 3.24, 0);
+    rightGlass.renderOrder = 2;
     this.machineGroup.add(rightGlass);
 
     // Internal LED Chamber Light Strip
@@ -710,7 +749,7 @@ export class GachaScene3D {
     topGoldCrown.position.set(0, 4.89, 0);
     this.machineGroup.add(topGoldCrown);
 
-    const marquee = createMarqueeTexture();
+    const marquee = createMarqueeTexture(this.anisotropy);
     this.redrawables.push(marquee);
     this.track(marquee.texture);
 
@@ -743,7 +782,7 @@ export class GachaScene3D {
 
     // Flap hinge at top of chute opening
     this.flapPivot.position.set(0, 1.07, 1.11);
-    const pushTex = createPushFlapTexture();
+    const pushTex = createPushFlapTexture(this.anisotropy);
     this.redrawables.push(pushTex);
     this.track(pushTex.texture);
 
@@ -761,7 +800,7 @@ export class GachaScene3D {
     this.machineGroup.add(this.flapPivot);
 
     // Tilted NEW YEAR Sticker (Lower Left)
-    const stickerTex = createNewYearStickerTexture();
+    const stickerTex = createNewYearStickerTexture(this.anisotropy);
     this.redrawables.push(stickerTex);
     this.track(stickerTex.texture);
 
@@ -779,7 +818,7 @@ export class GachaScene3D {
     this.machineGroup.add(stickerMesh);
 
     // Vertical LUCKY DRAW / 2027 EDITION Graphic (Lower Right + Sides)
-    const editionTex = createEditionSideTexture();
+    const editionTex = createEditionSideTexture(this.anisotropy);
     this.redrawables.push(editionTex);
     this.track(editionTex.texture);
 
@@ -806,12 +845,15 @@ export class GachaScene3D {
     this.machineGroup.add(sideLeft);
   }
 
+  /**
+   * Builds 60 two-tone capsules using 7 InstancedMeshes (5 top colors + 1 shared bottom + 1 shared seam ring).
+   */
   private buildCapsules(): void {
     const topHemiGeo = this.track(
       new THREE.SphereGeometry(
         CAPSULE_RADIUS,
-        20,
-        14,
+        18,
+        12,
         0,
         Math.PI * 2,
         0,
@@ -821,8 +863,8 @@ export class GachaScene3D {
     const bottomHemiGeo = this.track(
       new THREE.SphereGeometry(
         CAPSULE_RADIUS,
-        20,
-        14,
+        18,
+        12,
         0,
         Math.PI * 2,
         Math.PI / 2,
@@ -830,17 +872,15 @@ export class GachaScene3D {
       ),
     );
     const seamGeo = this.track(
-      new THREE.TorusGeometry(CAPSULE_RADIUS * 0.99, 0.011, 8, 24),
+      new THREE.TorusGeometry(CAPSULE_RADIUS * 0.99, 0.011, 8, 22),
     );
+    seamGeo.rotateX(Math.PI / 2);
 
     const bottomMat = this.track(
-      new THREE.MeshPhysicalMaterial({
-        color: BRAND_COLORS.hex.pearl,
+      new THREE.MeshStandardMaterial({
+        color: 0xf4f4f8,
         roughness: 0.14,
-        metalness: 0.05,
-        clearcoat: 1.0,
-        transparent: true,
-        opacity: 0.84,
+        metalness: 0.06,
       }),
     );
     const seamMat = this.track(
@@ -853,33 +893,49 @@ export class GachaScene3D {
 
     const topMaterials = CAPSULE_COLORS.map((hex) =>
       this.track(
-        new THREE.MeshPhysicalMaterial({
+        new THREE.MeshStandardMaterial({
           color: hex,
-          roughness: 0.18,
-          metalness: hex === BRAND_COLORS.hex.goldPrimary ? 0.55 : 0.08,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.08,
+          roughness: 0.2,
+          metalness: hex === BRAND_COLORS.hex.goldPrimary ? 0.55 : 0.1,
         }),
       ),
     );
 
+    const countsPerColor = new Array<number>(CAPSULE_COLORS.length).fill(0);
     for (let i = 0; i < CAPSULE_COUNT; i += 1) {
-      const group = new THREE.Group();
+      countsPerColor[i % CAPSULE_COLORS.length] += 1;
+    }
 
-      const topMesh = new THREE.Mesh(
-        topHemiGeo,
-        topMaterials[i % topMaterials.length],
+    this.topCapsuleMeshes = topMaterials.map((mat, colorIdx) => {
+      const inst = this.track(
+        new THREE.InstancedMesh(topHemiGeo, mat, countsPerColor[colorIdx]),
       );
-      topMesh.castShadow = true;
-      group.add(topMesh);
+      inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      inst.castShadow = false;
+      this.machineGroup.add(inst);
+      return inst;
+    });
 
-      const bottomMesh = new THREE.Mesh(bottomHemiGeo, bottomMat);
-      bottomMesh.castShadow = true;
-      group.add(bottomMesh);
+    this.bottomCapsuleMesh = this.track(
+      new THREE.InstancedMesh(bottomHemiGeo, bottomMat, CAPSULE_COUNT),
+    );
+    this.bottomCapsuleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.bottomCapsuleMesh.castShadow = false;
+    this.machineGroup.add(this.bottomCapsuleMesh);
 
-      const seamMesh = new THREE.Mesh(seamGeo, seamMat);
-      seamMesh.rotation.x = Math.PI / 2;
-      group.add(seamMesh);
+    this.seamCapsuleMesh = this.track(
+      new THREE.InstancedMesh(seamGeo, seamMat, CAPSULE_COUNT),
+    );
+    this.seamCapsuleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.seamCapsuleMesh.castShadow = false;
+    this.machineGroup.add(this.seamCapsuleMesh);
+
+    const nextIdxPerColor = new Array<number>(CAPSULE_COLORS.length).fill(0);
+
+    for (let i = 0; i < CAPSULE_COUNT; i += 1) {
+      const colorGroupIdx = i % CAPSULE_COLORS.length;
+      const colorInstanceIdx = nextIdxPerColor[colorGroupIdx];
+      nextIdxPerColor[colorGroupIdx] += 1;
 
       const col = i % 5;
       const row = Math.floor(i / 5) % 4;
@@ -891,22 +947,23 @@ export class GachaScene3D {
         -0.62 + row * 0.41 + (Math.random() - 0.5) * 0.08,
       );
 
-      group.position.copy(pos);
-      group.rotation.set(
+      const rot = new THREE.Euler(
         Math.random() * Math.PI * 2,
         Math.random() * Math.PI * 2,
         Math.random() * Math.PI * 2,
       );
 
-      this.machineGroup.add(group);
       this.capsules.push({
-        group,
+        colorGroupIdx,
+        colorInstanceIdx,
+        globalIdx: i,
         pos,
         vel: new THREE.Vector3(
           (Math.random() - 0.5) * 0.3,
           0,
           (Math.random() - 0.5) * 0.3,
         ),
+        rot,
         rotVel: new THREE.Vector3(
           (Math.random() - 0.5) * 1.5,
           (Math.random() - 0.5) * 1.5,
@@ -914,25 +971,50 @@ export class GachaScene3D {
         ),
       });
     }
+
+    this.syncCapsuleMatrices();
+  }
+
+  private syncCapsuleMatrices(): void {
+    const bottomMesh = this.bottomCapsuleMesh;
+    const seamMesh = this.seamCapsuleMesh;
+    if (!bottomMesh || !seamMesh) return;
+
+    for (const c of this.capsules) {
+      this.tempQuat.setFromEuler(c.rot);
+      this.tempMatrix.compose(c.pos, this.tempQuat, this.tempScale);
+      this.topCapsuleMeshes[c.colorGroupIdx].setMatrixAt(
+        c.colorInstanceIdx,
+        this.tempMatrix,
+      );
+      bottomMesh.setMatrixAt(c.globalIdx, this.tempMatrix);
+      seamMesh.setMatrixAt(c.globalIdx, this.tempMatrix);
+    }
+
+    for (const topMesh of this.topCapsuleMeshes) {
+      topMesh.instanceMatrix.needsUpdate = true;
+    }
+    bottomMesh.instanceMatrix.needsUpdate = true;
+    seamMesh.instanceMatrix.needsUpdate = true;
   }
 
   private buildHeroCapsule(): void {
     const r = 0.24;
     const topGeo = this.track(
-      new THREE.SphereGeometry(r, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.SphereGeometry(r, 28, 18, 0, Math.PI * 2, 0, Math.PI / 2),
     );
     const botGeo = this.track(
       new THREE.SphereGeometry(
         r,
-        32,
-        20,
+        28,
+        18,
         0,
         Math.PI * 2,
         Math.PI / 2,
         Math.PI / 2,
       ),
     );
-    const ringGeo = this.track(new THREE.TorusGeometry(r * 1.01, 0.016, 10, 32));
+    const ringGeo = this.track(new THREE.TorusGeometry(r * 1.01, 0.016, 10, 28));
 
     const goldTopMat = this.track(
       new THREE.MeshPhysicalMaterial({
@@ -980,6 +1062,11 @@ export class GachaScene3D {
 
     this.heroCapsule.visible = false;
     this.scene.add(this.heroCapsule);
+  }
+
+  private wakePhysics(): void {
+    this.physicsSleeping = false;
+    this.sleepIdleTime = 0;
   }
 
   public updateHud(snapshot: MachineHudSnapshot): void {
@@ -1032,6 +1119,7 @@ export class GachaScene3D {
     }
 
     this.isDrawingSequence = true;
+    this.wakePhysics();
     this.resetHeroCapsule();
     this.focusFrontView(0.45);
     sound.playCoin();
@@ -1091,7 +1179,6 @@ export class GachaScene3D {
             1,
             (elapsed - knobTurnDelay - spinDuration) / launchDuration,
           );
-          // Swing PUSH flap open then ease gently back
           this.flapAngle =
             postT < 0.45
               ? -1.25 * easeOutCubic(postT / 0.45)
@@ -1116,11 +1203,10 @@ export class GachaScene3D {
   }
 
   private launchHeroCapsule(durationSeconds: number): void {
-    const camDir = new THREE.Vector3();
-    this.camera.getWorldDirection(camDir);
+    this.camera.getWorldDirection(this.tempCamDir);
     const targetWorld = this.camera.position
       .clone()
-      .addScaledVector(camDir, 2.25);
+      .addScaledVector(this.tempCamDir, 2.25);
 
     this.activeHeroTween = {
       active: true,
@@ -1136,18 +1222,22 @@ export class GachaScene3D {
   }
 
   private updateCapsulesPhysics(dt: number): void {
+    if (this.physicsSleeping && this.vortexIntensity <= 0.01) {
+      return;
+    }
+
     const gravity = -9.5;
     const restitution = 0.42;
     const damping = Math.pow(0.985, dt * 60);
+    const swirling = this.vortexIntensity > 0.01;
 
     for (const c of this.capsules) {
       c.vel.y += gravity * dt;
 
-      if (this.vortexIntensity > 0.01) {
+      if (swirling) {
         const dx = c.pos.x;
         const dz = c.pos.z;
         const dist = Math.hypot(dx, dz) + 0.001;
-        // 3D Vortex tangential swirl + upward lift
         const tx = -dz / dist;
         const tz = dx / dist;
         const swirl = 18.5 * this.vortexIntensity;
@@ -1165,7 +1255,6 @@ export class GachaScene3D {
       c.vel.multiplyScalar(damping);
       c.pos.addScaledVector(c.vel, dt);
 
-      // Chamber boundary clamping
       if (c.pos.x < CHAMBER_MIN.x) {
         c.pos.x = CHAMBER_MIN.x;
         c.vel.x = Math.abs(c.vel.x) * restitution;
@@ -1221,7 +1310,6 @@ export class GachaScene3D {
             b.pos.y += ny * overlap;
             b.pos.z += nz * overlap;
 
-            // Impulse exchange along collision normal
             const rvx = b.vel.x - a.vel.x;
             const rvy = b.vel.y - a.vel.y;
             const rvz = b.vel.z - a.vel.z;
@@ -1241,109 +1329,149 @@ export class GachaScene3D {
       }
     }
 
+    let totalSpeed = 0;
     for (const c of this.capsules) {
-      c.group.position.copy(c.pos);
-      const speed = c.vel.length();
-      if (speed > 0.08 || this.vortexIntensity > 0.01) {
-        c.group.rotation.x += c.rotVel.x * dt;
-        c.group.rotation.y += c.rotVel.y * dt;
-        c.group.rotation.z += c.rotVel.z * dt;
+      const speed =
+        Math.abs(c.vel.x) + Math.abs(c.vel.y) + Math.abs(c.vel.z);
+      totalSpeed += speed;
+      if (speed > 0.08 || swirling) {
+        c.rot.x += c.rotVel.x * dt;
+        c.rot.y += c.rotVel.y * dt;
+        c.rot.z += c.rotVel.z * dt;
       }
+    }
+
+    this.syncCapsuleMatrices();
+
+    if (!swirling && totalSpeed < SLEEP_SPEED_THRESHOLD) {
+      this.sleepIdleTime += dt;
+      if (this.sleepIdleTime >= SLEEP_IDLE_SECONDS) {
+        for (const c of this.capsules) {
+          c.vel.set(0, 0, 0);
+        }
+        this.physicsSleeping = true;
+      }
+    } else {
+      this.sleepIdleTime = 0;
     }
   }
 
+  private tick = (): void => {
+    if (this.disposed || document.hidden) {
+      this.rafId = null;
+      return;
+    }
+
+    const rawDt = this.clock.getDelta();
+    const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+
+    // Update floating golden sparkles
+    for (let i = 0; i < SPARKLE_COUNT; i += 1) {
+      const yIndex = i * 3 + 1;
+      this.sparklePositions[yIndex] += this.sparkleSpeeds[i] * dt;
+      if (this.sparklePositions[yIndex] > 6.2) {
+        this.sparklePositions[yIndex] = 0.25;
+      }
+    }
+    this.sparklePoints.geometry.attributes.position.needsUpdate = true;
+    this.sparklePoints.rotation.y += dt * 0.03;
+
+    // Machine shake
+    if (this.shakeIntensity > 0.0005) {
+      this.machineGroup.position.set(
+        (Math.random() - 0.5) * this.shakeIntensity,
+        Math.abs(Math.random() - 0.5) * this.shakeIntensity * 0.5,
+        (Math.random() - 0.5) * this.shakeIntensity,
+      );
+    }
+
+    // Physics (InstancedMesh + Sleep Mode)
+    this.updateCapsulesPhysics(dt);
+
+    // Hero Capsule Quadratic Bezier Tween
+    if (this.activeHeroTween.active) {
+      this.activeHeroTween.elapsed += dt;
+      const rawT = Math.min(
+        1,
+        this.activeHeroTween.elapsed / this.activeHeroTween.duration,
+      );
+      const t = easeOutCubic(rawT);
+      const oneMinusT = 1 - t;
+
+      const { p0, p1, p2 } = this.activeHeroTween;
+      this.heroCapsule.position.set(
+        oneMinusT * oneMinusT * p0.x + 2 * oneMinusT * t * p1.x + t * t * p2.x,
+        oneMinusT * oneMinusT * p0.y + 2 * oneMinusT * t * p1.y + t * t * p2.y,
+        oneMinusT * oneMinusT * p0.z + 2 * oneMinusT * t * p1.z + t * t * p2.z,
+      );
+      this.heroCapsule.scale.setScalar(0.55 + t * 0.95);
+      this.heroCapsule.rotation.y += dt * 7.5;
+      this.heroCapsule.rotation.x += dt * 4.2;
+
+      if (rawT >= 1) {
+        this.activeHeroTween.active = false;
+      }
+    }
+
+    // Smooth Camera Tween
+    if (this.cameraTween) {
+      this.cameraTween.elapsed += dt;
+      const t = Math.min(
+        1,
+        this.cameraTween.elapsed / this.cameraTween.duration,
+      );
+      const eased = easeOutCubic(t);
+      this.camera.position.lerpVectors(
+        this.cameraTween.startPos,
+        this.cameraTween.endPos,
+        eased,
+      );
+      this.controls.target.lerpVectors(
+        this.cameraTween.startTarget,
+        this.cameraTween.endTarget,
+        eased,
+      );
+      if (t >= 1) {
+        this.cameraTween = null;
+      }
+    }
+
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+    this.rafId = window.requestAnimationFrame(this.tick);
+  };
+
   private startLoop(): void {
-    const tick = (now: number) => {
-      if (this.disposed) return;
-
-      const rawDt = (now - this.lastTime) / 1000;
-      this.lastTime = now;
-      const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
-
-      // Update floating golden sparkles
-      for (let i = 0; i < SPARKLE_COUNT; i += 1) {
-        const yIndex = i * 3 + 1;
-        this.sparklePositions[yIndex] += this.sparkleSpeeds[i] * dt;
-        if (this.sparklePositions[yIndex] > 6.2) {
-          this.sparklePositions[yIndex] = 0.25;
-        }
-      }
-      this.sparklePoints.geometry.attributes.position.needsUpdate = true;
-      this.sparklePoints.rotation.y += dt * 0.03;
-
-      // Machine shake
-      if (this.shakeIntensity > 0.0005) {
-        this.machineGroup.position.set(
-          (Math.random() - 0.5) * this.shakeIntensity,
-          Math.abs(Math.random() - 0.5) * this.shakeIntensity * 0.5,
-          (Math.random() - 0.5) * this.shakeIntensity,
-        );
-      }
-
-      // Physics
-      this.updateCapsulesPhysics(dt);
-
-      // Hero Capsule Quadratic Bezier Tween
-      if (this.activeHeroTween.active) {
-        this.activeHeroTween.elapsed += dt;
-        const rawT = Math.min(
-          1,
-          this.activeHeroTween.elapsed / this.activeHeroTween.duration,
-        );
-        const t = easeOutCubic(rawT);
-        const oneMinusT = 1 - t;
-
-        const { p0, p1, p2 } = this.activeHeroTween;
-        this.heroCapsule.position.set(
-          oneMinusT * oneMinusT * p0.x + 2 * oneMinusT * t * p1.x + t * t * p2.x,
-          oneMinusT * oneMinusT * p0.y + 2 * oneMinusT * t * p1.y + t * t * p2.y,
-          oneMinusT * oneMinusT * p0.z + 2 * oneMinusT * t * p1.z + t * t * p2.z,
-        );
-        this.heroCapsule.scale.setScalar(0.55 + t * 0.95);
-        this.heroCapsule.rotation.y += dt * 7.5;
-        this.heroCapsule.rotation.x += dt * 4.2;
-
-        if (rawT >= 1) {
-          this.activeHeroTween.active = false;
-        }
-      }
-
-      // Smooth Camera Tween
-      if (this.cameraTween) {
-        this.cameraTween.elapsed += dt;
-        const t = Math.min(
-          1,
-          this.cameraTween.elapsed / this.cameraTween.duration,
-        );
-        const eased = easeOutCubic(t);
-        this.camera.position.lerpVectors(
-          this.cameraTween.startPos,
-          this.cameraTween.endPos,
-          eased,
-        );
-        this.controls.target.lerpVectors(
-          this.cameraTween.startTarget,
-          this.cameraTween.endTarget,
-          eased,
-        );
-        if (t >= 1) {
-          this.cameraTween = null;
-        }
-      }
-
-      this.controls.update();
-      this.renderer.render(this.scene, this.camera);
-      this.rafId = window.requestAnimationFrame(tick);
-    };
-
-    this.lastTime = performance.now();
-    this.rafId = window.requestAnimationFrame(tick);
+    if (this.disposed || this.rafId !== null) return;
+    this.clock.getDelta();
+    this.rafId = window.requestAnimationFrame(this.tick);
   }
 
+  private stopLoop(): void {
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  private handleVisibilityChange = (): void => {
+    if (this.disposed) return;
+    if (document.hidden) {
+      this.stopLoop();
+    } else {
+      this.startLoop();
+    }
+  };
+
   private handleControlStart = (): void => {
+    this.isOrbitDragging = true;
     if (!this.isDrawingSequence) {
       this.cameraTween = null;
     }
+  };
+
+  private handleControlEnd = (): void => {
+    this.isOrbitDragging = false;
   };
 
   private updatePointerNdc(event: PointerEvent): void {
@@ -1360,8 +1488,17 @@ export class GachaScene3D {
   }
 
   private handlePointerMove = (event: PointerEvent): void => {
+    if (this.isDrawingSequence || this.isOrbitDragging) {
+      return;
+    }
+    const now = performance.now();
+    if (now - this.lastRaycastAt < RAYCAST_THROTTLE_MS) {
+      return;
+    }
+    this.lastRaycastAt = now;
+
     this.updatePointerNdc(event);
-    const hovered = !this.isDrawingSequence && this.checkKnobIntersection();
+    const hovered = this.checkKnobIntersection();
     if (hovered !== this.isKnobHovered) {
       this.isKnobHovered = hovered;
       this.renderer.domElement.style.cursor = hovered ? "pointer" : "grab";
@@ -1421,10 +1558,12 @@ export class GachaScene3D {
     if (this.disposed) return;
     this.disposed = true;
 
-    if (this.rafId !== null) {
-      window.cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    this.stopLoop();
+    this.ledController.dispose();
+    document.removeEventListener(
+      "visibilitychange",
+      this.handleVisibilityChange,
+    );
 
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
@@ -1440,6 +1579,7 @@ export class GachaScene3D {
     dom.removeEventListener("pointerleave", this.handlePointerLeave);
 
     this.controls.removeEventListener("start", this.handleControlStart);
+    this.controls.removeEventListener("end", this.handleControlEnd);
     this.controls.dispose();
 
     for (const item of this.disposables) {

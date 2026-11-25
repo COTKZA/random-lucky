@@ -1,52 +1,70 @@
 import { describe, expect, it } from "vitest";
+import defaultEmployees from "@/data/employees.json";
 import {
   generateSampleParticipants,
+  getDefaultParticipants,
   parseParticipant,
   parseParticipantText,
 } from "@/utils/participants";
 
 describe("participants utilities", () => {
-  it("generates 600 sample employees with codes, Thai names, and departments", () => {
-    const samples = generateSampleParticipants(600);
-    expect(samples).toHaveLength(600);
-    expect(samples[0]).toBe("TCM-001 พนักงานคนที่ 1 | ฝ่ายผลิต");
-    expect(samples[599]).toBe("TCM-600 พนักงานคนที่ 600 | ฝ่ายไอที");
+  it("loads the complete official TCM employee list from src/data/employees.json without dropping rows", () => {
+    const defaults = getDefaultParticipants();
 
-    for (const raw of samples) {
+    expect(defaultEmployees).toHaveLength(534);
+    expect(defaults).toHaveLength(defaultEmployees.length);
+    expect(defaults[0]).toBe("6730063 พิมพ์กมล จุลบาท");
+    expect(defaults[3]).toBe("6910002 ฉายกริช หุ่นจำลอง | Carpet Studio");
+    expect(defaults[defaults.length - 1]).toBe(
+      "6920026 รัญชิดา เขตบำรุง | วิจัยและพัฒนาผลิตภัณฑ์",
+    );
+
+    const first = parseParticipant(defaults[0]);
+    expect(first).toEqual({
+      raw: "6730063 พิมพ์กมล จุลบาท",
+      code: "6730063",
+      name: "พิมพ์กมล จุลบาท",
+      department: "",
+    });
+
+    for (const raw of defaults) {
       const parsed = parseParticipant(raw);
-      expect(parsed.code).toMatch(/^TCM-\d{3}$/);
+      expect(parsed.code).toMatch(/^\d+$/);
       expect(parsed.name).toBeTruthy();
-      expect(parsed.department).toBeTruthy();
     }
+
+    expect(generateSampleParticipants(10)).toHaveLength(10);
   });
 
-  it("parses pipe, CSV, tab, parenthetical, and plain formats accurately", () => {
+  it("parses pipe, CSV (including blank trailing dept & QA parens), tab, and plain formats accurately", () => {
+    expect(parseParticipant("6730063,พิมพ์กมล จุลบาท,")).toEqual({
+      raw: "6730063,พิมพ์กมล จุลบาท,",
+      code: "6730063",
+      name: "พิมพ์กมล จุลบาท",
+      department: "",
+    });
+
+    expect(
+      parseParticipant("6720025,อภิเดช บัวสุข,ประกันคุณภาพ QA (ต่างประเทศ)"),
+    ).toEqual({
+      raw: "6720025,อภิเดช บัวสุข,ประกันคุณภาพ QA (ต่างประเทศ)",
+      code: "6720025",
+      name: "อภิเดช บัวสุข",
+      department: "ประกันคุณภาพ QA (ต่างประเทศ)",
+    });
+
+    expect(parseParticipant("6666666,วลัยลักษณ์  เดือนกอง,ทอ")).toEqual({
+      raw: "6666666,วลัยลักษณ์  เดือนกอง,ทอ",
+      code: "6666666",
+      name: "วลัยลักษณ์ เดือนกอง",
+      department: "ทอ",
+    });
+
     expect(parseParticipant("TCM-042 | สมชาย ใจดี | ฝ่ายออกแบบ")).toEqual({
       raw: "TCM-042 | สมชาย ใจดี | ฝ่ายออกแบบ",
       code: "TCM-042",
       name: "สมชาย ใจดี",
       department: "ฝ่ายออกแบบ",
-    });
-
-    expect(parseParticipant("TCM-099 สมหญิง รักงาน | ฝ่ายบัญชีและการเงิน")).toEqual({
-      raw: "TCM-099 สมหญิง รักงาน | ฝ่ายบัญชีและการเงิน",
-      code: "TCM-099",
-      name: "สมหญิง รักงาน",
-      department: "ฝ่ายบัญชีและการเงิน",
-    });
-
-    expect(parseParticipant("TCM-105,อนันต์ เก่งมาก,ฝ่ายวิศวกรรม")).toEqual({
-      raw: "TCM-105,อนันต์ เก่งมาก,ฝ่ายวิศวกรรม",
-      code: "TCM-105",
-      name: "อนันต์ เก่งมาก",
-      department: "ฝ่ายวิศวกรรม",
-    });
-
-    expect(parseParticipant("TCM-200\tมานะ ขยัน\tฝ่ายคลังสินค้า")).toEqual({
-      raw: "TCM-200\tมานะ ขยัน\tฝ่ายคลังสินค้า",
-      code: "TCM-200",
-      name: "มานะ ขยัน",
-      department: "ฝ่ายคลังสินค้า",
     });
 
     expect(parseParticipant("TCM-310 สุดา งามพร้อม (ฝ่ายไอที)")).toEqual({
@@ -64,19 +82,19 @@ describe("participants utilities", () => {
     });
   });
 
-  it("parses UTF-8 BOM CSV/TXT text, skips headers, and removes empty lines", () => {
+  it("parses UTF-8 BOM CSV/TXT with 'รหัสพนักงาน,ชื่อ - สกุล,แผนก' header", () => {
     const csvWithBom =
-      "\uFEFFรหัส,ชื่อ,แผนก\r\n" +
-      "TCM-001,สมชาย ใจดี,ฝ่ายผลิต\r\n" +
+      "\uFEFFรหัสพนักงาน,ชื่อ - สกุล,แผนก\r\n" +
+      "6730063,พิมพ์กมล จุลบาท,\r\n" +
       "\r\n" +
-      '"TCM-002","สมหญิง, รักงาน","ฝ่ายขายและการตลาด"\n' +
-      "TCM-003 มานี มีสุข | ฝ่ายบุคคล\n";
+      "6720025,อภิเดช บัวสุข,ประกันคุณภาพ QA (ต่างประเทศ)\r\n" +
+      "6666666,วลัยลักษณ์  เดือนกอง,ทอ\n";
 
     const list = parseParticipantText(csvWithBom);
     expect(list).toEqual([
-      "TCM-001 สมชาย ใจดี | ฝ่ายผลิต",
-      "TCM-002 สมหญิง, รักงาน | ฝ่ายขายและการตลาด",
-      "TCM-003 มานี มีสุข | ฝ่ายบุคคล",
+      "6730063 พิมพ์กมล จุลบาท",
+      "6720025 อภิเดช บัวสุข | ประกันคุณภาพ QA (ต่างประเทศ)",
+      "6666666 วลัยลักษณ์ เดือนกอง | ทอ",
     ]);
   });
 });

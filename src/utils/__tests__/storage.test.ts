@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PRIZE_PRESETS, STORAGE_KEY, STORAGE_VERSION } from "@/constants/brand";
+import { getDefaultParticipants } from "@/utils/participants";
 import {
   clearLuckyDrawState,
   loadLuckyDrawState,
@@ -137,6 +138,51 @@ describe("storage utilities", () => {
     );
     const fallback = loadLuckyDrawState();
     expect(fallback?.settings.prizePresets).toEqual([...PRIZE_PRESETS]);
+  });
+
+  it("auto-migrates legacy TCM-001 placeholder list to official default employees while keeping custom settings", () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: STORAGE_VERSION,
+        participants: [
+          "TCM-001 พนักงานคนที่ 1 | ฝ่ายผลิต",
+          "TCM-002 พนักงานคนที่ 2 | ฝ่ายออกแบบ",
+        ],
+        history: [
+          {
+            id: "old-1",
+            round: 1,
+            timestamp: "2027-01-01T00:00:00.000Z",
+            prizeName: "รางวัลพิเศษ",
+            winners: [
+              {
+                raw: "TCM-001 พนักงานคนที่ 1 | ฝ่ายผลิต",
+                code: "TCM-001",
+                name: "พนักงานคนที่ 1",
+                department: "ฝ่ายผลิต",
+              },
+            ],
+          },
+        ],
+        settings: {
+          prizeName: "รางวัลพิเศษที่ตั้งไว้",
+          prizePresets: [{ name: "รางวัลพิเศษที่ตั้งไว้", quantity: 5 }],
+          drawCount: 3,
+          noRepeat: true,
+          soundEnabled: false,
+        },
+      }),
+    );
+
+    const loaded = loadLuckyDrawState();
+    expect(loaded).not.toBeNull();
+    expect(loaded?.participants).toEqual(getDefaultParticipants());
+    expect(loaded?.history).toEqual([]);
+    expect(loaded?.settings.prizeName).toBe("รางวัลพิเศษที่ตั้งไว้");
+    expect(loaded?.settings.prizePresets).toEqual([
+      { name: "รางวัลพิเศษที่ตั้งไว้", quantity: 5 },
+    ]);
   });
 
   it("returns null on corrupted JSON or mismatched version", () => {

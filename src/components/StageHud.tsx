@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import {
   BrandCarpetEmblem,
   CameraResetIcon,
@@ -27,7 +27,7 @@ interface StageHudProps {
   onOpenAdmin: () => void;
 }
 
-export function StageHud({
+export const StageHud = memo(function StageHud({
   prizeName,
   prizeRemaining,
   prizeTotal,
@@ -58,14 +58,15 @@ export function StageHud({
       {/* Top Row: Left Brand + Prize Info | Right Controls */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         {/* Top-Left HUD */}
-        <div className="pointer-events-auto flex max-w-xl items-center gap-3.5 rounded-2xl border border-[#B39F71]/35 bg-[#191C2C]/72 px-4 py-3 shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur-md">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B39F71]/45 bg-[#24283D]/90 p-1.5 shadow-inner">
+        <div className="pointer-events-auto flex max-w-xl items-center gap-3.5 rounded-2xl border border-[#B39F71]/35 bg-[#191C2C]/88 px-4 py-3 shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur-[2px]">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#B39F71]/45 bg-[#24283D]/95 p-1.5 shadow-inner">
             {logoFailed ? (
               <BrandCarpetEmblem className="h-full w-full" />
             ) : (
               <img
                 src="/logo-tcm.png"
                 alt={COMPANY_NAME}
+                decoding="async"
                 onError={() => setLogoFailed(true)}
                 className="h-full w-full object-contain"
               />
@@ -89,7 +90,7 @@ export function StageHud({
                     className={`ml-0.5 shrink-0 rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                       prizeRemaining === 0
                         ? "bg-rose-500/30 text-rose-200"
-                        : "bg-[#191C2C]/65 text-[#D4C39A]"
+                        : "bg-[#191C2C]/75 text-[#D4C39A]"
                     }`}
                   >
                     {prizeRemaining}/{prizeTotal}
@@ -116,7 +117,7 @@ export function StageHud({
         </div>
 
         {/* Top-Right HUD */}
-        <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-[#B39F71]/30 bg-[#191C2C]/72 p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur-md">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-[#B39F71]/30 bg-[#191C2C]/88 p-2 shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur-[2px]">
           <button
             type="button"
             onClick={onToggleSound}
@@ -162,7 +163,7 @@ export function StageHud({
           <button
             type="button"
             onClick={onOpenAdmin}
-            className="flex h-10 items-center gap-2 rounded-xl border border-[#B39F71]/45 bg-[#363A55]/90 px-3.5 text-sm font-medium text-[#EFE6CE] transition hover:bg-[#474C6D]"
+            className="flex h-10 items-center gap-2 rounded-xl border border-[#B39F71]/45 bg-[#363A55]/95 px-3.5 text-sm font-medium text-[#EFE6CE] transition hover:bg-[#474C6D]"
           >
             <SettingsIcon className="h-4 w-4 text-[#D4C39A]" />
             <span className="hidden sm:inline">จัดการระบบ</span>
@@ -175,10 +176,10 @@ export function StageHud({
 
       {/* Minimal Bottom Hint */}
       <div className="flex justify-center">
-        <p className="rounded-full border border-white/10 bg-[#191C2C]/45 px-4 py-1 text-center text-xs tracking-wide text-[#E0E0E3]/75 backdrop-blur-sm">
+        <p className="rounded-full border border-white/10 bg-[#191C2C]/75 px-4 py-1 text-center text-xs tracking-wide text-[#E0E0E3]/80">
           {hintText}
         </p>
       </div>
     </div>
   );
-}
+});

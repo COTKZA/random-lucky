@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef } from "react";
+import { memo, useEffect, useImperativeHandle, useRef } from "react";
 import { GachaScene3D } from "@/engines/gachaScene3D";
 import type { SoundEngine } from "@/engines/soundEngine";
 import type { MachineHudSnapshot } from "@/types/luckyDraw";
@@ -15,7 +15,7 @@ interface Scene3DCanvasProps {
   onKnobClick: () => void;
 }
 
-export function Scene3DCanvas({
+export const Scene3DCanvas = memo(function Scene3DCanvas({
   ref,
   snapshot,
   onKnobClick,
@@ -75,4 +75,4 @@ export function Scene3DCanvas({
       aria-label="ตู้กาชาปองสุ่มรางวัล 3 มิติ"
     />
   );
-}
+});

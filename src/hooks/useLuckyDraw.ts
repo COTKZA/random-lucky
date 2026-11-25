@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_PRIZE_NAME,
-  DEFAULT_SAMPLE_COUNT,
   PRIZE_PRESETS,
   STORAGE_VERSION,
 } from "@/constants/brand";
@@ -13,7 +12,7 @@ import type {
 } from "@/types/luckyDraw";
 import { downloadHistoryCsv } from "@/utils/csv";
 import {
-  generateSampleParticipants,
+  getDefaultParticipants,
   parseParticipant,
 } from "@/utils/participants";
 import { drawRandomWinners } from "@/utils/random";
@@ -26,7 +25,7 @@ function createInitialState(): PersistedLuckyDrawState {
   }
   return {
     version: STORAGE_VERSION,
-    participants: generateSampleParticipants(DEFAULT_SAMPLE_COUNT),
+    participants: getDefaultParticipants(),
     history: [],
     settings: {
       prizeName: DEFAULT_PRIZE_NAME,
@@ -56,10 +55,40 @@ export function useLuckyDraw() {
   const [isDrawing, setIsDrawing] = useState(false);
   const [activeRecord, setActiveRecord] = useState<DrawRecord | null>(null);
   const isDrawingRef = useRef(false);
+  const latestStateRef = useRef(state);
+  const saveTimerRef = useRef<number | null>(null);
+  const isInitialMountRef = useRef(true);
 
   useEffect(() => {
-    saveLuckyDrawState(state);
+    latestStateRef.current = state;
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      return;
+    }
+
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      saveLuckyDrawState(latestStateRef.current);
+    }, 400);
   }, [state]);
+
+  useEffect(() => {
+    const flushPendingSave = () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+        saveLuckyDrawState(latestStateRef.current);
+      }
+    };
+    window.addEventListener("beforeunload", flushPendingSave);
+    return () => {
+      window.removeEventListener("beforeunload", flushPendingSave);
+      flushPendingSave();
+    };
+  }, []);
 
   const wonRawSet = useMemo(() => {
     const set = new Set<string>();
@@ -318,12 +347,12 @@ export function useLuckyDraw() {
   }, []);
 
   const resetToSampleParticipants = useCallback(() => {
-    const samples = generateSampleParticipants(DEFAULT_SAMPLE_COUNT);
+    const defaults = getDefaultParticipants();
     setState((prev) => ({
       ...prev,
-      participants: samples,
+      participants: defaults,
     }));
-    return samples.length;
+    return defaults.length;
   }, []);
 
   const clearHistory = useCallback(() => {

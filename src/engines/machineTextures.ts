@@ -2,10 +2,13 @@ import * as THREE from "three";
 import { BRAND_COLORS } from "@/constants/brand";
 import type { MachineHudSnapshot } from "@/types/luckyDraw";
 
-function configureTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+function configureTexture(
+  canvas: HTMLCanvasElement,
+  anisotropy = 4,
+): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = anisotropy;
   texture.needsUpdate = true;
   return texture;
 }
@@ -138,12 +141,12 @@ export interface RedrawableTexture {
  * Top marquee lightbox texture with diamond lattice, official brand logo,
  * THE CARPET MAKER / THAILAND, and ★ NEW YEAR LUCKY DRAW 2027 ★.
  */
-export function createMarqueeTexture(): RedrawableTexture {
+export function createMarqueeTexture(anisotropy = 4): RedrawableTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 320;
   const ctx = canvas.getContext("2d")!;
-  const texture = configureTexture(canvas);
+  const texture = configureTexture(canvas, anisotropy);
 
   const draw = () => {
     const w = canvas.width;
@@ -228,12 +231,14 @@ export function createMarqueeTexture(): RedrawableTexture {
 /**
  * Glass chamber inner backdrop with subtle TCM watermark.
  */
-export function createChamberBackdropTexture(): RedrawableTexture {
+export function createChamberBackdropTexture(
+  anisotropy = 4,
+): RedrawableTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
-  const texture = configureTexture(canvas);
+  const texture = configureTexture(canvas, anisotropy);
 
   const draw = () => {
     const w = canvas.width;
@@ -296,23 +301,41 @@ export interface LedScreenController {
   texture: THREE.CanvasTexture;
   update: (snapshot: MachineHudSnapshot) => void;
   redraw: () => void;
+  dispose: () => void;
+}
+
+function snapshotsEqual(a: MachineHudSnapshot, b: MachineHudSnapshot): boolean {
+  return (
+    a.prizeName === b.prizeName &&
+    a.remainingCount === b.remainingCount &&
+    a.totalCount === b.totalCount &&
+    a.drawCount === b.drawCount &&
+    a.isDrawing === b.isDrawing &&
+    (a.prizeRemaining ?? null) === (b.prizeRemaining ?? null) &&
+    (a.prizeTotal ?? null) === (b.prizeTotal ?? null)
+  );
 }
 
 /**
  * Capsule-shaped center LED display showing prize, remaining count, and draw batch size.
+ * Debounces non-urgent updates (e.g., typing) by 150ms to minimize GPU texture uploads.
  */
 export function createLedScreenController(
   initialSnapshot: MachineHudSnapshot,
+  anisotropy = 4,
 ): LedScreenController {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 256;
   const ctx = canvas.getContext("2d")!;
-  const texture = configureTexture(canvas);
-  let lastSnapshot = initialSnapshot;
+  const texture = configureTexture(canvas, anisotropy);
+  let lastSnapshot: MachineHudSnapshot = { ...initialSnapshot };
+  let renderedSnapshot: MachineHudSnapshot | null = null;
+  let debounceTimer: number | null = null;
 
   const render = (snapshot: MachineHudSnapshot) => {
-    lastSnapshot = snapshot;
+    lastSnapshot = { ...snapshot };
+    renderedSnapshot = { ...snapshot };
     const w = canvas.width;
     const h = canvas.height;
 
@@ -386,22 +409,53 @@ export function createLedScreenController(
 
   render(initialSnapshot);
 
+  const update = (snapshot: MachineHudSnapshot) => {
+    if (snapshotsEqual(lastSnapshot, snapshot)) {
+      return;
+    }
+    const isDrawingChanged =
+      renderedSnapshot === null ||
+      renderedSnapshot.isDrawing !== snapshot.isDrawing;
+    lastSnapshot = { ...snapshot };
+
+    if (debounceTimer !== null) {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+
+    if (isDrawingChanged) {
+      render(snapshot);
+      return;
+    }
+
+    debounceTimer = window.setTimeout(() => {
+      debounceTimer = null;
+      render(lastSnapshot);
+    }, 150);
+  };
+
   return {
     texture,
-    update: render,
+    update,
     redraw: () => render(lastSnapshot),
+    dispose: () => {
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+    },
   };
 }
 
 /**
  * Rotary knob circular face with Champagne Gold turn arrows.
  */
-export function createKnobFaceTexture(): RedrawableTexture {
+export function createKnobFaceTexture(anisotropy = 4): RedrawableTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
-  const texture = configureTexture(canvas);
+  const texture = configureTexture(canvas, anisotropy);
 
   const draw = () => {
     const c = 256;
@@ -465,12 +519,14 @@ export function createKnobFaceTexture(): RedrawableTexture {
 /**
  * Tilted festive NEW YEAR badge sticker for lower body.
  */
-export function createNewYearStickerTexture(): RedrawableTexture {
+export function createNewYearStickerTexture(
+  anisotropy = 4,
+): RedrawableTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext("2d")!;
-  const texture = configureTexture(canvas);
+  const texture = configureTexture(canvas, anisotropy);
 
   const draw = () => {
     ctx.clearRect(0, 0, 512, 256);
@@ -507,12 +563,12 @@ export function createNewYearStickerTexture(): RedrawableTexture {
 /**
  * 3D hinged chute flap texture with PUSH label.
  */
-export function createPushFlapTexture(): RedrawableTexture {
+export function createPushFlapTexture(anisotropy = 4): RedrawableTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext("2d")!;
-  const texture = configureTexture(canvas);
+  const texture = configureTexture(canvas, anisotropy);
 
   const draw = () => {
     const grad = ctx.createLinearGradient(0, 0, 0, 256);
@@ -551,12 +607,12 @@ export function createPushFlapTexture(): RedrawableTexture {
 /**
  * Vertical graphic panel texture: LUCKY DRAW / 2027 EDITION.
  */
-export function createEditionSideTexture(): RedrawableTexture {
+export function createEditionSideTexture(anisotropy = 4): RedrawableTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 768;
   const ctx = canvas.getContext("2d")!;
-  const texture = configureTexture(canvas);
+  const texture = configureTexture(canvas, anisotropy);
 
   const draw = () => {
     ctx.fillStyle = BRAND_COLORS.navyPrimary;

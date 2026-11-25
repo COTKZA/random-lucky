@@ -57,6 +57,21 @@ describe("excel utilities", () => {
     ]);
   });
 
+  it("parses 'รหัสพนักงาน, ชื่อ - สกุล, แผนก' headers with empty department and parenthetical department", () => {
+    const buffer = buildXlsxBuffer([
+      ["รหัสพนักงาน", "ชื่อ - สกุล", "แผนก"],
+      [6730063, "พิมพ์กมล จุลบาท", ""],
+      ["6720025", "อภิเดช บัวสุข", "ประกันคุณภาพ QA (ต่างประเทศ)"],
+      ["6666666", "วลัยลักษณ์  เดือนกอง", "ทอ"],
+    ]);
+
+    expect(parseExcelBuffer(buffer)).toEqual([
+      "6730063 พิมพ์กมล จุลบาท",
+      "6720025 อภิเดช บัวสุข | ประกันคุณภาพ QA (ต่างประเทศ)",
+      "6666666 วลัยลักษณ์ เดือนกอง | ทอ",
+    ]);
+  });
+
   it("parses single-column Excel sheet with formatted strings", () => {
     const buffer = buildXlsxBuffer([
       ["TCM-009 มานี มีสุข | ฝ่ายไอที"],

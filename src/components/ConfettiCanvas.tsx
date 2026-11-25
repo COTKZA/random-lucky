@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useRef } from "react";
+import { memo, useEffect, useImperativeHandle, useRef } from "react";
 import { ConfettiEngine } from "@/engines/confettiEngine";
 
 export interface ConfettiCanvasHandle {
@@ -9,7 +9,9 @@ interface ConfettiCanvasProps {
   ref?: React.Ref<ConfettiCanvasHandle>;
 }
 
-export function ConfettiCanvas({ ref }: ConfettiCanvasProps) {
+export const ConfettiCanvas = memo(function ConfettiCanvas({
+  ref,
+}: ConfettiCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<ConfettiEngine | null>(null);
 
@@ -41,4 +43,4 @@ export function ConfettiCanvas({ ref }: ConfettiCanvasProps) {
       aria-hidden="true"
     />
   );
-}
+});
