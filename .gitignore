@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Environment variables (keep secrets private)
+.env
+.env.*
+!.env.example
+
 # Real employee participant data (keep private)
 src/data/data.json
 
