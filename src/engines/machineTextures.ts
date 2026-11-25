@@ -102,13 +102,40 @@ function drawCarpetEmblem(
   ctx.restore();
 }
 
+let cachedLogoImage: HTMLImageElement | null = null;
+let logoLoadStarted = false;
+const logoLoadListeners: Array<() => void> = [];
+
+function getBrandLogoImage(onReady: () => void): HTMLImageElement | null {
+  if (typeof Image === "undefined") {
+    return null;
+  }
+  if (cachedLogoImage && cachedLogoImage.complete && cachedLogoImage.naturalWidth > 0) {
+    return cachedLogoImage;
+  }
+  logoLoadListeners.push(onReady);
+  if (!logoLoadStarted) {
+    logoLoadStarted = true;
+    const img = new Image();
+    img.onload = () => {
+      cachedLogoImage = img;
+      const listeners = logoLoadListeners.splice(0, logoLoadListeners.length);
+      for (const cb of listeners) {
+        cb();
+      }
+    };
+    img.src = "/logo-tcm.png";
+  }
+  return null;
+}
+
 export interface RedrawableTexture {
   texture: THREE.CanvasTexture;
   redraw: () => void;
 }
 
 /**
- * Top marquee lightbox texture with diamond lattice, gold carpet emblem,
+ * Top marquee lightbox texture with diamond lattice, official brand logo,
  * THE CARPET MAKER / THAILAND, and ★ NEW YEAR LUCKY DRAW 2027 ★.
  */
 export function createMarqueeTexture(): RedrawableTexture {
@@ -158,8 +185,13 @@ export function createMarqueeTexture(): RedrawableTexture {
     drawRoundedRect(ctx, 28, 28, w - 56, h - 56, 16);
     ctx.stroke();
 
-    // Carpet roll on stand emblem
-    drawCarpetEmblem(ctx, 138, 134, 1.38);
+    // Official brand logo
+    const logoImg = getBrandLogoImage(() => draw());
+    if (logoImg) {
+      ctx.drawImage(logoImg, 48, 70, 176, 176);
+    } else {
+      drawCarpetEmblem(ctx, 138, 134, 1.38);
+    }
 
     // Brand typography
     ctx.fillStyle = BRAND_COLORS.white;
@@ -242,10 +274,15 @@ export function createChamberBackdropTexture(): RedrawableTexture {
     }
     ctx.restore();
 
-    // Subtle center crest watermark
+    // Subtle center logo watermark
     ctx.save();
-    ctx.globalAlpha = 0.14;
-    drawCarpetEmblem(ctx, w / 2, h / 2, 2.7);
+    ctx.globalAlpha = 0.18;
+    const logoImg = getBrandLogoImage(() => draw());
+    if (logoImg) {
+      ctx.drawImage(logoImg, w / 2 - 190, h / 2 - 190, 380, 380);
+    } else {
+      drawCarpetEmblem(ctx, w / 2, h / 2, 2.7);
+    }
     ctx.restore();
 
     texture.needsUpdate = true;
