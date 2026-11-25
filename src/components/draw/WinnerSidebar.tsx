@@ -4,6 +4,12 @@ import { Link } from "react-router";
 import { useLottery } from "@/context/LotteryContext";
 import { formatThaiDateTime } from "@/lib/exportCsv";
 
+function formatDepartment(department: string): string {
+  const clean = department.trim();
+  if (!clean) return "—";
+  return clean.startsWith("แผนก") ? clean : `แผนก ${clean}`;
+}
+
 export function WinnerSidebar() {
   const { state, activePrize } = useLottery();
   const [filterMode, setFilterMode] = useState<"all" | "current">("all");
@@ -21,15 +27,21 @@ export function WinnerSidebar() {
           <h2 className="font-thai text-base font-semibold text-[var(--wl-text)]">
             รายชื่อผู้ได้รับรางวัล
           </h2>
-          <span className="tabular-nums text-xs font-medium text-[var(--wl-accent)]">
+          <span className="tabular-nums text-xs font-medium text-[var(--wl-accent-text)]">
             {state.winners.length} รายการ
           </span>
         </div>
 
         {/* Minimalist Underline Filter Tabs */}
-        <div className="flex gap-5 text-xs font-medium">
+        <div
+          role="tablist"
+          aria-label="ตัวกรองรายชื่อผู้ได้รับรางวัล"
+          className="flex gap-5 text-xs font-medium"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={filterMode === "all"}
             onClick={() => setFilterMode("all")}
             className={`cursor-pointer border-b-2 pb-2.5 transition-colors ${
               filterMode === "all"
@@ -41,6 +53,8 @@ export function WinnerSidebar() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={filterMode === "current"}
             onClick={() => setFilterMode("current")}
             className={`cursor-pointer border-b-2 pb-2.5 transition-colors ${
               filterMode === "current"
@@ -60,7 +74,7 @@ export function WinnerSidebar() {
             <p className="font-medium text-[var(--wl-text)]">
               ยังไม่มีผู้โชคดีในรายการนี้
             </p>
-            <p>กดปุ่ม START หรือ Space เพื่อเริ่มจับรางวัล</p>
+            <p>กดปุ่ม เริ่มจับรางวัล หรือ Space เพื่อเริ่มจับรางวัล</p>
           </div>
         ) : (
           visibleWinners.map((winner, index) => {
@@ -74,16 +88,16 @@ export function WinnerSidebar() {
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="tabular-nums font-mono font-semibold text-[var(--wl-accent)]">
+                    <span className="tabular-nums font-mono font-semibold text-[var(--wl-accent-text)]">
                       {winner.participantId !== winner.ballLabel
                         ? `#${winner.ballLabel} · ${winner.participantId}`
-                        : winner.ballLabel}
+                        : `#${winner.ballLabel}`}
                     </span>
                     <span className="truncate text-[var(--wl-text-muted)]">
                       {winner.prizeName}
                     </span>
                     {winner.isGoldBall && (
-                      <span className="shrink-0 border border-[var(--wl-accent)] px-1.5 py-0.2 text-[10px] font-medium text-[var(--wl-accent-light)]">
+                      <span className="shrink-0 border border-[var(--wl-accent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--wl-accent-text)]">
                         ทอง
                       </span>
                     )}
@@ -98,7 +112,9 @@ export function WinnerSidebar() {
                 </div>
 
                 <div className="mt-0.5 flex items-center justify-between gap-2 text-xs text-[var(--wl-text-muted)]">
-                  <span className="truncate">{winner.department || "—"}</span>
+                  <span className="truncate">
+                    {formatDepartment(winner.department)}
+                  </span>
                   <span className="tabular-nums shrink-0 text-[11px]">
                     {formatThaiDateTime(winner.drawnAt).slice(-8)}
                   </span>
@@ -113,7 +129,7 @@ export function WinnerSidebar() {
       <div className="border-t border-[var(--wl-border)] px-5 py-3">
         <Link
           to="/results"
-          className="group flex items-center justify-between text-xs font-medium text-[var(--wl-text)] transition-colors hover:text-[var(--wl-accent)]"
+          className="group flex items-center justify-between text-xs font-medium text-[var(--wl-text)] transition-colors hover:text-[var(--wl-accent-text)]"
         >
           <span>สรุปผลทั้งหมด & Export CSV</span>
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

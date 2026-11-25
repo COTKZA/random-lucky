@@ -7,6 +7,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { THEME_CONFIG } from "@/config/theme";
 import { useAdminAuth } from "@/context/adminAuthStore";
@@ -26,9 +27,25 @@ export function AppShell() {
   const isLight = state.settings.themeMode === "light";
 
   const handleLockAdmin = () => {
+    if (location.pathname === "/draw") {
+      // Navigate first so DrawPage's useBlocker asks for confirmation before locking out
+      void navigate("/", {
+        replace: true,
+        state: { lockAdminOnArrive: true },
+      });
+      return;
+    }
     logoutAdmin();
     void navigate("/", { replace: true });
   };
+
+  useEffect(() => {
+    const navState = location.state as { lockAdminOnArrive?: boolean } | null;
+    if (location.pathname === "/" && navState?.lockAdminOnArrive) {
+      logoutAdmin();
+      void navigate("/", { replace: true, state: null });
+    }
+  }, [location.pathname, location.state, logoutAdmin, navigate]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `relative flex h-14 items-center gap-1.5 px-2.5 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
@@ -60,14 +77,14 @@ export function AppShell() {
                 }`}
               />
               <div
-                className={`hidden items-baseline gap-2 leading-none ${
+                className={`hidden min-w-0 items-baseline gap-2 leading-none ${
                   isAdmin ? "lg:flex" : "sm:flex"
                 }`}
               >
-                <span className="font-display text-base font-semibold tracking-tight text-[var(--wl-text)]">
+                <span className="font-display max-w-[190px] truncate text-sm font-semibold tracking-tight text-[var(--wl-text)] xl:max-w-[290px] xl:text-base">
                   {THEME_CONFIG.projectName}
                 </span>
-                <span className="font-display text-sm italic text-[var(--wl-accent)]">
+                <span className="font-display shrink-0 text-sm italic text-[var(--wl-accent-text)]">
                   {THEME_CONFIG.eventYear}
                 </span>
               </div>

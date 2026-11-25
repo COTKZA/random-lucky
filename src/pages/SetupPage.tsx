@@ -44,15 +44,15 @@ export function SetupPage() {
         </Link>
       </div>
 
-      {/* Compact Horizontal Summary Strip (replaces 4 detached KPI cards) */}
-      <div className="grid grid-cols-2 divide-y divide-[var(--wl-border)] border border-[var(--wl-border)] bg-[var(--wl-surface)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="px-5 py-3.5">
+      {/* Compact Horizontal Summary Strip (hairline border-collapsed at all breakpoints) */}
+      <div className="grid grid-cols-2 gap-px border border-[var(--wl-border)] bg-[var(--wl-border)] sm:grid-cols-4">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">รายชื่อทั้งหมด</div>
           <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-text)]">
             {state.participants.length} คน
           </div>
         </div>
-        <div className="px-5 py-3.5">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             มาร่วมงาน / พร้อมสุ่ม
           </div>
@@ -63,7 +63,7 @@ export function SetupPage() {
             </span>
           </div>
         </div>
-        <div className="px-5 py-3.5">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             รางวัลทั้งหมด ({state.prizes.length} หมวด)
           </div>
@@ -71,18 +71,24 @@ export function SetupPage() {
             {totalPrizes} รางวัล
           </div>
         </div>
-        <div className="px-5 py-3.5">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">แจกไปแล้ว</div>
-          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-accent-light)]">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-accent-text)]">
             {state.winners.length} รางวัล
           </div>
         </div>
       </div>
 
       {/* Underline Tab Navigation */}
-      <div className="flex gap-7 border-b border-[var(--wl-border)]">
+      <div
+        role="tablist"
+        aria-label="หมวดการตั้งค่า"
+        className="flex flex-wrap gap-6 border-b border-[var(--wl-border)] sm:gap-7"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "participants"}
           onClick={() => setActiveTab("participants")}
           className={tabClass("participants")}
         >
@@ -93,6 +99,8 @@ export function SetupPage() {
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "prizes"}
           onClick={() => setActiveTab("prizes")}
           className={tabClass("prizes")}
         >
@@ -103,6 +111,8 @@ export function SetupPage() {
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "rules"}
           onClick={() => setActiveTab("rules")}
           className={tabClass("rules")}
         >

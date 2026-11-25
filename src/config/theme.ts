@@ -8,6 +8,7 @@ export interface ThemePalette {
   text: string;
   textMuted: string;
   accentLight: string;
+  accentText: string;
   border: string;
   borderStrong: string;
 }
@@ -64,10 +65,10 @@ export interface AppThemeConfig {
 }
 
 export const THEME_CONFIG: AppThemeConfig = {
-  projectName: "Happy New Year",
+  projectName: "The Carpet Maker (Thailand) Co., Ltd.",
   eventYear: "2027",
   eventHeadline: "Happy New Year 2027",
-  eventSubtitle: "ยินต้อนรับปีใหม่ 2027",
+  eventSubtitle: "ยินดีต้อนรับปีใหม่ 2027",
   companyName: "The Carpet Maker (Thailand) Co., Ltd.",
   companyTagline: "Luxury Handcrafted Carpets • Est. 1986 • Ban Phai, Khon Kaen",
   heritageMilestone: "Est. 1986 · 41st Year · Ban Phai, Khon Kaen",
@@ -95,6 +96,7 @@ export const THEME_CONFIG: AppThemeConfig = {
       text: "#ffffff",
       textMuted: "#d5d8e8",
       accentLight: "#dfd2b2",
+      accentText: "#dfd2b2",
       border: "rgba(175, 156, 113, 0.32)",
       borderStrong: "rgba(175, 156, 113, 0.64)",
     },
@@ -106,6 +108,7 @@ export const THEME_CONFIG: AppThemeConfig = {
       text: "#363a55",
       textMuted: "#5c6180",
       accentLight: "#363a55",
+      accentText: "#7a673e",
       border: "rgba(175, 156, 113, 0.42)",
       borderStrong: "#af9c71",
     },

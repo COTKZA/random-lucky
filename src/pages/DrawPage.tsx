@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useBeforeUnload, useBlocker } from "react-router";
 import { DrawControls } from "@/components/draw/DrawControls";
+import { LeaveDrawModal } from "@/components/draw/LeaveDrawModal";
 import {
   LoomCabinet,
   type LoomCabinetHandle,
@@ -14,6 +16,23 @@ import { drawSecureWinners, generateSecureId } from "@/lib/random";
 import { soundManager } from "@/lib/sound";
 import type { DockedBallEvent } from "@/physics/LoomEngine";
 import type { DrawPhase, PendingDrawCandidate } from "@/types/lottery";
+
+function getRouteDestinationLabel(pathname: string): string {
+  switch (pathname) {
+    case "/":
+      return "หน้าแรก (Welcome)";
+    case "/participants":
+      return "หน้ารายชื่อพนักงาน";
+    case "/setup":
+      return "หน้าตั้งค่า";
+    case "/results":
+      return "หน้าสรุปผลรางวัล";
+    case "/admin":
+      return "หน้าเข้าสู่ระบบผู้จัดงาน";
+    default:
+      return pathname;
+  }
+}
 
 export function DrawPage() {
   const {
@@ -35,6 +54,7 @@ export function DrawPage() {
     PendingDrawCandidate[]
   >([]);
   const [dockedBalls, setDockedBalls] = useState<DockedBallEvent[]>([]);
+  const [isRevealExpired, setIsRevealExpired] = useState(false);
 
   const hasDroppedOnceRef = useRef(false);
   const pendingRef = useRef<PendingDrawCandidate[]>([]);
@@ -126,6 +146,7 @@ export function DrawPage() {
     clearSequenceTimers();
     cancelConfettiRef.current?.();
     setDockedBalls([]);
+    setIsRevealExpired(false);
 
     const drawCount = Math.min(
       state.settings.batchSize,
@@ -229,6 +250,7 @@ export function DrawPage() {
       pendingRef.current = [];
       setPendingCandidates([]);
       setDockedBalls([]);
+      setIsRevealExpired(false);
       setPhase("idle");
       cabinetRef.current?.setPhase("idle");
     },
@@ -259,20 +281,51 @@ export function DrawPage() {
     pendingRef.current = [];
     setPendingCandidates([]);
     setDockedBalls([]);
+    setIsRevealExpired(false);
     setPhase("idle");
     cabinetRef.current?.setPhase("idle");
   }, [clearSequenceTimers, commitDrawOutcomes]);
 
+  // Guard browser tab close / page reload while on /draw
+  useBeforeUnload(
+    useCallback((event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    }, []),
+  );
+
+  // Guard in-app route transitions & browser back/forward while on /draw
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      currentLocation.pathname !== nextLocation.pathname,
+  );
+  const isLeaveBlocked = blocker.state === "blocked";
+  const blockedLocationState =
+    blocker.state === "blocked"
+      ? (blocker.location.state as { lockAdminOnArrive?: boolean } | null)
+      : null;
+  const isLoggingOutOnLeave = Boolean(blockedLocationState?.lockAdminOnArrive);
+  const blockedTargetLabel =
+    blocker.state === "blocked"
+      ? getRouteDestinationLabel(blocker.location.pathname)
+      : undefined;
+
   useKeyboardShortcuts({
     onSpace: () => {
+      if (isLeaveBlocked) return;
       if (phase === "idle") {
         handleStartDraw();
-      } else if (phase === "revealing" && pendingCandidates.length === 1) {
+      } else if (
+        phase === "revealing" &&
+        pendingCandidates.length === 1 &&
+        !isRevealExpired
+      ) {
         handleConfirmAll(new Set());
       }
     },
     onFullscreen: () => void toggleFullscreen(),
     onRedraw: () => {
+      if (isLeaveBlocked) return;
       if (phase === "revealing") {
         handleRedrawAll();
       }
@@ -348,8 +401,28 @@ export function DrawPage() {
       {/* Full-Screen Yarn Expansion & Unrolling Carpet Winner Reveal */}
       <RevealOverlay
         candidates={pendingCandidates}
+        claimCountdownSec={state.settings.claimCountdownSec}
         onConfirmAll={handleConfirmAll}
         onRedrawAll={handleRedrawAll}
+        onTimeExpiredChange={setIsRevealExpired}
+      />
+
+      {/* Navigation & Logout Confirmation Modal while on /draw */}
+      <LeaveDrawModal
+        open={isLeaveBlocked}
+        isDrawInProgress={phase !== "idle"}
+        isLoggingOut={isLoggingOutOnLeave}
+        targetLabel={blockedTargetLabel}
+        onStay={() => {
+          if (blocker.state === "blocked") {
+            blocker.reset();
+          }
+        }}
+        onLeave={() => {
+          if (blocker.state === "blocked") {
+            blocker.proceed();
+          }
+        }}
       />
     </div>
   );

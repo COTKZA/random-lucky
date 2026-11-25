@@ -197,7 +197,7 @@ export function ParticipantsDirectoryPage() {
             <button
               type="button"
               onClick={clearAllFilters}
-              className="cursor-pointer border-b border-[var(--wl-border-strong)] text-[var(--wl-text)] transition-colors hover:border-[var(--wl-accent)] hover:text-[var(--wl-accent)]"
+              className="cursor-pointer border-b border-[var(--wl-border-strong)] text-[var(--wl-text)] transition-colors hover:border-[var(--wl-accent)] hover:text-[var(--wl-accent-text)]"
             >
               ล้างตัวกรองทั้งหมด
             </button>

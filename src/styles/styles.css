@@ -11,6 +11,7 @@
   --wl-border-strong: rgba(175, 156, 113, 0.62);
   --wl-accent: #af9c71;
   --wl-accent-light: #dfd2b2;
+  --wl-accent-text: #dfd2b2;
   --wl-accent-dark: #7f6e4b;
   --wl-accent-glow: rgba(175, 156, 113, 0.35);
   --wl-font-display: "Playfair Display", Georgia, serif;
@@ -21,6 +22,7 @@
 }
 
 html[data-theme="light"] {
+  --wl-accent-text: #7a673e;
   --wl-shadow-soft: 0 18px 40px -22px rgba(54, 58, 85, 0.22);
   --wl-shadow-card: 0 8px 24px -16px rgba(54, 58, 85, 0.16);
 }
@@ -51,6 +53,10 @@ html[data-theme="light"] {
     outline: 2px solid var(--wl-accent);
     outline-offset: 2px;
   }
+
+  a {
+    text-underline-offset: 3px;
+  }
 }
 
 .font-display {
@@ -69,12 +75,6 @@ html[data-theme="light"] {
 .atelier-relief-surface {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' viewBox='0 0 320 160'%3E%3Cg fill='none' stroke='%23af9c71' stroke-width='0.9'%3E%3Cpath d='M0 24 C80 4, 160 44, 240 24 C280 14, 300 18, 320 24' opacity='0.34'/%3E%3Cpath d='M0 52 C70 72, 150 32, 230 52 C275 63, 300 58, 320 52' opacity='0.26'/%3E%3Cpath d='M0 84 C90 62, 170 106, 250 84 C285 74, 305 78, 320 84' opacity='0.36'/%3E%3Cpath d='M0 114 C75 134, 165 94, 245 114 C282 123, 302 119, 320 114' opacity='0.24'/%3E%3Cpath d='M0 144 C85 126, 165 162, 245 144 C284 135, 304 140, 320 144' opacity='0.3'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 320px 160px;
-}
-
-/* Fine woven warp-and-weft linen texture — quiet tactile craft, never loud wallpaper */
-.atelier-weave-surface {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23af9c71' stroke-width='0.6' opacity='0.22'%3E%3Cpath d='M0 8 H32 M0 24 H32 M8 0 V32 M24 0 V32'/%3E%3Cpath d='M8 8 L16 16 L8 24 M24 8 L16 16 L24 24' opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 32px 32px;
 }
 
 /* Tailored hand-tufted cut-and-loop carpet runner inside the bottom of the vitrine */
@@ -203,4 +203,12 @@ html[data-theme="light"] .carpet-reveal-fabric .btn-atelier-primary kbd {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(175, 156, 113, 0.68);
+}
+
+/* Intentional reduced-motion alternative: preserve color/state feedback, avoid movement */
+@media (prefers-reduced-motion: reduce) {
+  .btn-atelier-primary:hover:not(:disabled),
+  .btn-atelier-primary:active:not(:disabled) {
+    transform: none;
+  }
 }

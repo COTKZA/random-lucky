@@ -8,7 +8,6 @@ import { useLottery } from "@/context/LotteryContext";
 export function WelcomePage() {
   const { state, eligibleParticipants, updateSettings } = useLottery();
   const { isAdmin } = useAdminAuth();
-  // const totalPrizes = state.prizes.reduce((sum, p) => sum + p.count, 0);
   const isLight = state.settings.themeMode === "light";
 
   const yarnSwatches = [
@@ -67,9 +66,9 @@ export function WelcomePage() {
             className="mb-6 h-16 w-auto object-contain sm:mb-8 sm:h-22"
           />
 
-          <h1 className="font-display text-5xl font-semibold leading-[1.03] tracking-[-0.025em] text-[var(--wl-text)] sm:text-7xl xl:text-[5.5rem]">
+          <h1 className="font-display max-w-3xl text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-[var(--wl-text)] sm:text-5xl xl:text-[3.5rem]">
             {THEME_CONFIG.projectName}{" "}
-            <span className="italic font-normal text-[var(--wl-accent)]">
+            <span className="italic font-normal text-[var(--wl-accent-text)]">
               {THEME_CONFIG.eventYear}
             </span>
           </h1>
@@ -103,7 +102,7 @@ export function WelcomePage() {
                   </Link>
                   <Link
                     to="/setup"
-                    className="border-b border-[var(--wl-border-strong)] pb-0.5 text-[var(--wl-text)] transition-colors hover:border-[var(--wl-accent)] hover:text-[var(--wl-accent)]"
+                    className="border-b border-[var(--wl-border-strong)] pb-0.5 text-[var(--wl-text)] transition-colors hover:border-[var(--wl-accent)] hover:text-[var(--wl-accent-text)]"
                   >
                     ตั้งค่ารายชื่อ & รางวัล
                   </Link>
@@ -144,7 +143,7 @@ export function WelcomePage() {
               <span className="font-display text-lg font-medium text-[var(--wl-text)]">
                 Event Ledger
               </span>
-              <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--wl-accent)]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--wl-accent-text)]">
                 New Year Gala
               </span>
             </div>
@@ -161,16 +160,6 @@ export function WelcomePage() {
                   </span>
                 </dd>
               </div>
-
-              {/* <div className="flex items-baseline justify-between gap-4 py-3.5 sm:py-4">
-                <dt className="text-[var(--wl-text-muted)]">จำนวนรางวัลทั้งหมด</dt>
-                <dd className="tabular-nums font-thai text-2xl font-semibold text-[var(--wl-text)]">
-                  {totalPrizes}
-                  <span className="ml-1.5 text-xs font-normal text-[var(--wl-text-muted)]">
-                    รางวัล ({state.prizes.length} หมวด)
-                  </span>
-                </dd>
-              </div> */}
 
               <div className="flex items-baseline justify-between gap-4 py-3.5 sm:py-4">
                 <dt className="text-[var(--wl-text-muted)]">ผู้เข้าร่วมงาน</dt>
@@ -211,7 +200,7 @@ export function WelcomePage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-4 border-t border-[var(--wl-border)] pt-3 text-center font-display text-xs italic tracking-wide text-[var(--wl-accent-light)]">
+              <div className="mt-4 border-t border-[var(--wl-border)] pt-3 text-center font-display text-xs italic tracking-wide text-[var(--wl-accent-text)]">
                 &ldquo;{THEME_CONFIG.brandEthos}&rdquo;
               </div>
             </div>

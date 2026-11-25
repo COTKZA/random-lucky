@@ -42,6 +42,7 @@ const DEFAULT_SETTINGS: DrawSettings = {
   volume: 0.85,
   windDurationSec: 6,
   batchSize: 1,
+  claimCountdownSec: 10,
 };
 
 function createFreshState(): AppPersistedState {
@@ -174,6 +175,7 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
     root.style.setProperty("--wl-border-strong", palette.borderStrong);
     root.style.setProperty("--wl-accent", THEME_CONFIG.accent.primary);
     root.style.setProperty("--wl-accent-light", palette.accentLight);
+    root.style.setProperty("--wl-accent-text", palette.accentText);
     root.style.setProperty("--wl-accent-dark", THEME_CONFIG.accent.dark);
     root.style.setProperty("--wl-accent-glow", THEME_CONFIG.accent.glow);
     root.style.setProperty("--wl-font-display", THEME_CONFIG.fonts.display);

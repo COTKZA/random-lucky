@@ -7,9 +7,26 @@ class SoundManager {
   private ballPop: Howl | null = null;
   private celebrate: Howl | null = null;
   private grandFanfare: Howl | null = null;
+  private audioCtx: AudioContext | null = null;
   private initialized = false;
   private muted = false;
   private volume = 0.85;
+
+  private getAudioContext(): AudioContext | null {
+    if (typeof window === "undefined") return null;
+    if (!this.audioCtx) {
+      const Ctor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!Ctor) return null;
+      this.audioCtx = new Ctor();
+    }
+    if (this.audioCtx.state === "suspended") {
+      void this.audioCtx.resume();
+    }
+    return this.audioCtx;
+  }
 
   private ensureInit(): void {
     if (this.initialized || typeof window === "undefined") {
@@ -105,6 +122,60 @@ class SoundManager {
     } else {
       this.celebrate?.stop();
       this.celebrate?.play();
+    }
+  }
+
+  public playCountdownTick(urgent = false): void {
+    if (this.muted || this.volume <= 0) return;
+    const ctx = this.getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(urgent ? 980 : 740, now);
+
+    const peak = this.volume * (urgent ? 0.22 : 0.14);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  }
+
+  public playCountdownExpired(): void {
+    if (this.muted || this.volume <= 0) return;
+    const ctx = this.getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes = [
+      { freq: 659.25, start: 0, dur: 0.18 },
+      { freq: 440, start: 0.17, dur: 0.34 },
+    ];
+
+    for (const note of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(note.freq, now + note.start);
+
+      const peak = this.volume * 0.24;
+      gain.gain.setValueAtTime(0.0001, now + note.start);
+      gain.gain.linearRampToValueAtTime(peak, now + note.start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        now + note.start + note.dur,
+      );
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + note.start);
+      osc.stop(now + note.start + note.dur + 0.02);
     }
   }
 

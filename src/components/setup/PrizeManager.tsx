@@ -22,6 +22,7 @@ export function PrizeManager() {
   const [name, setName] = useState("");
   const [count, setCount] = useState(5);
   const [tier, setTier] = useState<PrizeTier>("small");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const handleAdd = (e: FormEvent) => {
     e.preventDefault();
@@ -100,7 +101,8 @@ export function PrizeManager() {
                     disabled={idx === 0}
                     onClick={() => movePrize(prize.id, "up")}
                     title="เลื่อนขึ้น"
-                    className="cursor-pointer border border-[var(--wl-border)] p-1.5 text-[var(--wl-text-muted)] hover:border-[var(--wl-accent)] hover:text-[var(--wl-text)] disabled:cursor-not-allowed disabled:opacity-30"
+                    aria-label={`เลื่อนรางวัล ${prize.name} ขึ้น`}
+                    className="cursor-pointer border border-[var(--wl-border)] p-2 text-[var(--wl-text-muted)] hover:border-[var(--wl-accent)] hover:text-[var(--wl-text)] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
                   </button>
@@ -109,7 +111,8 @@ export function PrizeManager() {
                     disabled={idx === state.prizes.length - 1}
                     onClick={() => movePrize(prize.id, "down")}
                     title="เลื่อนลง"
-                    className="cursor-pointer border border-[var(--wl-border)] p-1.5 text-[var(--wl-text-muted)] hover:border-[var(--wl-accent)] hover:text-[var(--wl-text)] disabled:cursor-not-allowed disabled:opacity-30"
+                    aria-label={`เลื่อนรางวัล ${prize.name} ลง`}
+                    className="cursor-pointer border border-[var(--wl-border)] p-2 text-[var(--wl-text-muted)] hover:border-[var(--wl-accent)] hover:text-[var(--wl-text)] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
                   </button>
@@ -130,10 +133,14 @@ export function PrizeManager() {
                 />
 
                 <div className="flex items-center gap-2">
-                  <label className="text-xs text-[var(--wl-text-muted)]">
+                  <label
+                    htmlFor={`prize-count-${prize.id}`}
+                    className="text-xs text-[var(--wl-text-muted)]"
+                  >
                     จำนวน
                   </label>
                   <input
+                    id={`prize-count-${prize.id}`}
                     type="number"
                     min={Math.max(1, won)}
                     max={500}
@@ -152,6 +159,7 @@ export function PrizeManager() {
                   onChange={(e) =>
                     updatePrize(prize.id, { tier: e.target.value as PrizeTier })
                   }
+                  aria-label={`ระดับรางวัลของ ${prize.name}`}
                   className="border border-[var(--wl-border)] bg-[var(--wl-bg)]/50 px-3 py-1.5 text-xs font-medium text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)] [&>option]:bg-[var(--wl-surface)]"
                 >
                   {(Object.keys(TIER_LABELS) as PrizeTier[]).map((t) => (
@@ -172,15 +180,44 @@ export function PrizeManager() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={state.prizes.length <= 1}
-                  onClick={() => deletePrize(prize.id)}
-                  title="ลบรางวัล"
-                  className="cursor-pointer border border-[var(--wl-border)] p-2 text-[var(--wl-text-muted)] transition-colors hover:border-rose-400/70 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-30"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                {confirmDeleteId === prize.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deletePrize(prize.id);
+                        setConfirmDeleteId(null);
+                      }}
+                      className="cursor-pointer bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-500"
+                    >
+                      ยืนยันลบ
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="cursor-pointer border border-[var(--wl-border)] px-2.5 py-1.5 text-xs text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+                    >
+                      ยกเลิก
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={state.prizes.length <= 1 || won > 0}
+                    onClick={() => setConfirmDeleteId(prize.id)}
+                    title={
+                      won > 0
+                        ? "ไม่สามารถลบรางวัลที่มีผู้ได้รับแล้ว"
+                        : state.prizes.length <= 1
+                          ? "ต้องมีรางวัลอย่างน้อย 1 หมวด"
+                          : "ลบรางวัล"
+                    }
+                    aria-label={`ลบรางวัล ${prize.name}`}
+                    className="cursor-pointer border border-[var(--wl-border)] p-2 text-[var(--wl-text-muted)] transition-colors hover:border-rose-400/70 hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             </div>
           );

@@ -129,9 +129,9 @@ export function ResultsPage() {
         </div>
       </div>
 
-      {/* Compact Horizontal Summary Strip */}
-      <div className="grid grid-cols-2 divide-y divide-[var(--wl-border)] border border-[var(--wl-border)] bg-[var(--wl-surface)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <div className="px-5 py-3.5">
+      {/* Compact Horizontal Summary Strip (hairline border-collapsed at all breakpoints) */}
+      <div className="grid grid-cols-2 gap-px border border-[var(--wl-border)] bg-[var(--wl-border)] sm:grid-cols-4">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             ผู้ได้รับรางวัล (ยืนยันแล้ว)
           </div>
@@ -142,13 +142,13 @@ export function ResultsPage() {
             </span>
           </div>
         </div>
-        <div className="px-5 py-3.5">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">รางวัลคงเหลือ</div>
           <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-text)]">
             {Math.max(0, totalPrizeQuota - state.winners.length)} รางวัล
           </div>
         </div>
-        <div className="px-5 py-3.5">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             สุ่มใหม่ (ไม่อยู่ในงาน)
           </div>
@@ -156,20 +156,26 @@ export function ResultsPage() {
             {redrawnCount} ครั้ง
           </div>
         </div>
-        <div className="px-5 py-3.5">
+        <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
             ผู้โชคดีจากลูกบอลสีทอง
           </div>
-          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-accent-light)]">
+          <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-accent-text)]">
             {goldWonCount} คน
           </div>
         </div>
       </div>
 
       {/* Underline Tab Switcher */}
-      <div className="flex gap-7 border-b border-[var(--wl-border)]">
+      <div
+        role="tablist"
+        aria-label="มุมมองสรุปผลรางวัล"
+        className="flex flex-wrap gap-6 border-b border-[var(--wl-border)] sm:gap-7"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "winners"}
           onClick={() => setActiveTab("winners")}
           className={`cursor-pointer border-b-2 px-1 pb-3 font-thai text-sm font-medium transition-colors ${
             activeTab === "winners"
@@ -184,6 +190,8 @@ export function ResultsPage() {
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === "logs"}
           onClick={() => setActiveTab("logs")}
           className={`cursor-pointer border-b-2 px-1 pb-3 font-thai text-sm font-medium transition-colors ${
             activeTab === "logs"
@@ -295,12 +303,14 @@ export function ResultsPage() {
                       className="bg-[var(--wl-surface)] p-4"
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="tabular-nums font-mono font-semibold text-[var(--wl-accent)]">
-                          {w.participantId}
+                        <span className="tabular-nums font-mono font-semibold text-[var(--wl-accent-text)]">
+                          {w.participantId !== w.ballLabel
+                            ? `#${w.ballLabel} · ${w.participantId}`
+                            : `#${w.ballLabel}`}
                         </span>
                         <div className="flex items-center gap-2">
                           {w.isGoldBall && (
-                            <span className="border border-[var(--wl-accent)] px-1.5 py-0.2 text-[10px] font-medium text-[var(--wl-accent-light)]">
+                            <span className="border border-[var(--wl-accent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--wl-accent-text)]">
                               ลูกทอง
                             </span>
                           )}
@@ -312,8 +322,12 @@ export function ResultsPage() {
                       <div className="font-thai mt-1.5 text-base font-semibold text-[var(--wl-text)]">
                         {w.participantName}
                       </div>
-                      <div className="mt-1 flex items-center justify-between text-xs text-[var(--wl-text-muted)]">
-                        <span className="truncate">{w.department || "—"}</span>
+                      <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[var(--wl-text-muted)]">
+                        <span className="truncate">
+                          {w.department.trim()
+                            ? formatDeptLabel(w.department)
+                            : "—"}
+                        </span>
                         <span className="tabular-nums shrink-0 font-mono text-[11px]">
                           {formatThaiDateTime(w.drawnAt).slice(-8)}
                         </span>
@@ -364,14 +378,16 @@ export function ResultsPage() {
                       <td className="font-thai px-4 py-2.5 font-medium text-[var(--wl-text)]">
                         {entry.prizeName}
                       </td>
-                      <td className="tabular-nums px-4 py-2.5 font-mono text-xs text-[var(--wl-accent)]">
+                      <td className="tabular-nums px-4 py-2.5 font-mono text-xs text-[var(--wl-accent-text)]">
                         {entry.participantId}
                       </td>
                       <td className="font-thai px-4 py-2.5 font-medium text-[var(--wl-text)]">
                         {entry.participantName}
                       </td>
                       <td className="px-4 py-2.5 text-xs text-[var(--wl-text-muted)]">
-                        {entry.department || "—"}
+                        {entry.department.trim()
+                          ? formatDeptLabel(entry.department)
+                          : "—"}
                       </td>
                       <td className="px-4 py-2.5 text-xs">
                         {entry.status === "confirmed" ? (

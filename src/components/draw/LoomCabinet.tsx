@@ -139,19 +139,11 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
           <div className="relative flex items-center justify-between gap-4 border-b border-[#af9c71]/45 bg-[#363a55] px-5 py-3">
             {/* Left: Brand Identity */}
             <div className="flex items-center gap-3">
-              <img
-                src={THEME_CONFIG.logoUrl}
-                alt={THEME_CONFIG.companyName}
-                className="h-8 w-auto object-contain"
-              />
-              <span className="h-4 w-px bg-[#af9c71]/45" />
               <div className="flex items-baseline gap-2 leading-none">
                 <span className="font-display text-base font-semibold tracking-tight text-white sm:text-lg">
-                  {THEME_CONFIG.projectName}
+                  {THEME_CONFIG.eventHeadline}
                 </span>
-                <span className="font-display text-sm italic text-[#dfd2b2]">
-                  {THEME_CONFIG.eventYear}
-                </span>
+
               </div>
               {isGrandPrize && (
                 <span className="hidden items-center border border-[#dfd2b2]/70 bg-[#af9c71]/25 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#fbf3dc] sm:inline-flex">
@@ -174,7 +166,7 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                 <button
                   type="button"
                   onClick={() => engineRef.current?.triggerCascadeDrop()}
-                  title="ปล่อยลูกบอล 534 ลูกร่วงลงกองใหม่"
+                  title={`ปล่อยลูกบอล ${eligibleParticipants.length} ลูกร่วงลงกองใหม่`}
                   className="hidden cursor-pointer items-center gap-1.5 border border-[#af9c71]/40 px-2.5 py-1 text-[11px] font-medium text-[#dfd2b2] transition-colors hover:border-[#dfd2b2] hover:text-white sm:inline-flex"
                 >
                   <RotateCcw className="h-3 w-3" />
@@ -184,9 +176,8 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
 
               <div className="tabular-nums flex items-center gap-2 font-medium text-white">
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    fps >= 30 ? "bg-emerald-400" : "bg-amber-400"
-                  }`}
+                  className={`h-1.5 w-1.5 rounded-full ${fps >= 30 ? "bg-emerald-400" : "bg-amber-400"
+                    }`}
                 />
                 <span>{eligibleParticipants.length} ลูก</span>
                 <span className="text-[#af9c71]">·</span>
@@ -208,9 +199,8 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
               )}
               {(phase === "spotlight" || phase === "ascending") && (
                 <div
-                  className={`h-full w-full ${
-                    isGrandPrize ? "bg-[#fbf3dc]" : "bg-[#af9c71]"
-                  }`}
+                  className={`h-full w-full ${isGrandPrize ? "bg-[#fbf3dc]" : "bg-[#af9c71]"
+                    }`}
                 />
               )}
             </div>
@@ -236,11 +226,10 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                       initial={{ y: 20, scale: 0.6, opacity: 0 }}
                       animate={{ y: 0, scale: 1, opacity: 1 }}
                       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                      className={`tabular-nums flex items-center gap-1.5 border px-3 py-1 font-mono text-sm font-semibold ${
-                        ball.isGold || isGrandPrize
-                          ? "border-[#efe5ce] bg-[#af9c71] text-[#1f2235]"
-                          : "border-[#af9c71]/70 bg-[#363a55] text-white"
-                      }`}
+                      className={`tabular-nums flex items-center gap-1.5 border px-3 py-1 font-mono text-sm font-semibold ${ball.isGold || isGrandPrize
+                        ? "border-[#efe5ce] bg-[#af9c71] text-[#1f2235]"
+                        : "border-[#af9c71]/70 bg-[#363a55] text-white"
+                        }`}
                     >
                       <span>#{ball.ballLabel}</span>
                     </motion.div>
@@ -269,7 +258,7 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
               <canvas
                 ref={canvasRef}
                 className="absolute inset-0 block h-full w-full"
-                aria-label="ตู้จับรางวัลลูกบอลไหมพรม 534 ลูก พร้อมท่อแก้วดูดลม"
+                aria-label={`ตู้จับรางวัลลูกบอลไหมพรม ${eligibleParticipants.length} ลูก พร้อมท่อแก้วดูดลม`}
               />
 
               {/* Architectural Brass Corner Brackets (Hand-Tufting Atelier Frame) */}
@@ -312,9 +301,8 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                 {[0, 1, 2].map((nozzle) => (
                   <div
                     key={nozzle}
-                    className={`h-1.5 w-16 border border-[#af9c71]/80 transition-colors duration-300 ${
-                      windActive ? "bg-[#efe5ce]" : "bg-[#1f2235]"
-                    }`}
+                    className={`h-1.5 w-16 border border-[#af9c71]/80 transition-colors duration-300 ${windActive ? "bg-[#efe5ce]" : "bg-[#1f2235]"
+                      }`}
                   />
                 ))}
               </div>

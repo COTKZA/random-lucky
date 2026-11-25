@@ -86,6 +86,7 @@ export interface DrawSettings {
   volume: number; // 0..1
   windDurationSec: number; // 5..8
   batchSize: number; // 1, 3, 5, 10
+  claimCountdownSec: number; // 0 = disabled, 5..180 seconds
 }
 
 export interface PendingDrawCandidate {

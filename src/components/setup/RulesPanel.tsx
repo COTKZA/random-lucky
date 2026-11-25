@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useLottery } from "@/context/LotteryContext";
 import { soundManager } from "@/lib/sound";
 
+const COUNTDOWN_PRESETS = [0, 10, 15, 20, 30, 45, 60] as const;
+
 export function RulesPanel() {
   const { state, updateSettings, resetAllData } = useLottery();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -60,6 +62,68 @@ export function RulesPanel() {
             <span>5 วินาที</span>
             <span>6.5 วินาที</span>
             <span>8 วินาที</span>
+          </div>
+        </div>
+
+        {/* Claim Countdown Timer Configuration */}
+        <div className="px-6 py-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-thai text-sm font-semibold text-[var(--wl-text)]">
+              เวลานับถอยหลังรอผู้โชคดีแสดงตัว
+            </span>
+            <span className="tabular-nums font-mono text-sm font-semibold text-[var(--wl-accent-light)]">
+              {state.settings.claimCountdownSec === 0
+                ? "ปิดอยู่"
+                : `${state.settings.claimCountdownSec} วินาที`}
+            </span>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--wl-text-muted)]">
+            หลังผืนพรมคลี่เปิดชื่อผู้โชคดี ระบบจะนับถอยหลังตามเวลาที่ตั้งไว้ก่อนกดยืนยันหรือกดไม่อยู่ในงาน (ตั้งเป็น 0 เพื่อปิด)
+          </p>
+
+          <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7">
+            {COUNTDOWN_PRESETS.map((sec) => {
+              const active = state.settings.claimCountdownSec === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => updateSettings({ claimCountdownSec: sec })}
+                  className={`tabular-nums cursor-pointer border py-1.5 text-xs font-medium transition-colors ${
+                    active
+                      ? "border-[var(--wl-accent)] bg-[var(--wl-accent)]/20 text-[var(--wl-text)]"
+                      : "border-[var(--wl-border)] text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+                  }`}
+                >
+                  {sec === 0 ? "ปิด" : `${sec} วิ`}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 flex items-center gap-3">
+            <label
+              htmlFor="custom-claim-countdown"
+              className="text-xs text-[var(--wl-text-muted)]"
+            >
+              กำหนดเวลาเอง (0–180 วินาที):
+            </label>
+            <input
+              id="custom-claim-countdown"
+              type="number"
+              min={0}
+              max={180}
+              step={1}
+              value={state.settings.claimCountdownSec}
+              onChange={(e) => {
+                const parsed = Number(e.target.value);
+                const clamped = Number.isFinite(parsed)
+                  ? Math.max(0, Math.min(180, Math.round(parsed)))
+                  : 0;
+                updateSettings({ claimCountdownSec: clamped });
+              }}
+              className="tabular-nums w-20 border border-[var(--wl-border-strong)] bg-[var(--wl-bg)]/50 px-2.5 py-1 font-mono text-xs text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
+            />
           </div>
         </div>
 

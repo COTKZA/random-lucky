@@ -50,6 +50,7 @@ export function ParticipantManager() {
   const [editDept, setEditDept] = useState("");
   const [editPresent, setEditPresent] = useState(true);
   const [editError, setEditError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const wonSet = useMemo(
     () => new Set(state.winners.map((w) => w.participantId)),
@@ -255,7 +256,7 @@ export function ParticipantManager() {
               <tbody className="divide-y divide-[var(--wl-border)]">
                 {loadReport.skippedItems.map((item, idx) => (
                   <tr key={`${item.rowNumber}-${idx}`}>
-                    <td className="tabular-nums px-5 py-2 font-mono text-[var(--wl-accent)]">
+                    <td className="tabular-nums px-5 py-2 font-mono text-[var(--wl-accent-text)]">
                       #{item.rowNumber}
                     </td>
                     <td className="px-4 py-2 font-medium text-rose-300 [html[data-theme='light']_&]:text-rose-700">
@@ -352,9 +353,23 @@ export function ParticipantManager() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
+                aria-label="ค้นหารายชื่อผู้ร่วมงาน"
                 placeholder="ค้นหารหัส, ชื่อ หรือแผนก..."
-                className="w-full border border-[var(--wl-border)] bg-[var(--wl-bg)]/50 py-1.5 pr-3 pl-9 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
+                className="w-full border border-[var(--wl-border)] bg-[var(--wl-bg)]/50 py-1.5 pr-9 pl-9 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                  }}
+                  aria-label="ล้างคำค้นหา"
+                  className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
 
             <select
@@ -482,9 +497,10 @@ export function ParticipantManager() {
                         {isEditing ? (
                           <input
                             type="text"
+                            aria-label="แก้ไขรหัสพนักงาน"
                             value={editId}
                             onChange={(e) => setEditId(e.target.value)}
-                            className="w-24 border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs"
+                            className="w-24 border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs text-[var(--wl-text)] outline-none"
                           />
                         ) : (
                           <span className="inline-flex items-center gap-2 font-medium text-[var(--wl-text)]">
@@ -503,9 +519,10 @@ export function ParticipantManager() {
                         {isEditing ? (
                           <input
                             type="text"
+                            aria-label="แก้ไขชื่อ-นามสกุล"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-sm"
+                            className="w-full border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-sm text-[var(--wl-text)] outline-none"
                           />
                         ) : (
                           p.name
@@ -516,10 +533,11 @@ export function ParticipantManager() {
                         {isEditing ? (
                           <input
                             type="text"
+                            aria-label="แก้ไขแผนก"
                             list="cmt-departments-list"
                             value={editDept}
                             onChange={(e) => setEditDept(e.target.value)}
-                            className="w-full border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs"
+                            className="w-full border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs text-[var(--wl-text)] outline-none"
                           />
                         ) : (
                           p.department || "—"
@@ -533,7 +551,7 @@ export function ParticipantManager() {
                             ถูกตัดออก (ไม่อยู่)
                           </span>
                         ) : hasWon ? (
-                          <span className="inline-flex items-center gap-2 text-[var(--wl-accent-light)]">
+                          <span className="inline-flex items-center gap-2 text-[var(--wl-accent-text)]">
                             <span className="h-1.5 w-1.5 rounded-full bg-[#af9c71]" />
                             ได้รางวัลแล้ว
                           </span>
@@ -557,7 +575,8 @@ export function ParticipantManager() {
                               type="button"
                               onClick={saveEdit}
                               title="บันทึก"
-                              className="cursor-pointer p-1.5 text-emerald-400 hover:bg-emerald-500/15"
+                              aria-label="บันทึกการแก้ไข"
+                              className="cursor-pointer p-2 text-emerald-400 hover:bg-emerald-500/15 [html[data-theme='light']_&]:text-emerald-700"
                             >
                               <Check className="h-3.5 w-3.5" />
                             </button>
@@ -568,26 +587,52 @@ export function ParticipantManager() {
                                 setEditError(null);
                               }}
                               title="ยกเลิก"
-                              className="cursor-pointer p-1.5 text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+                              aria-label="ยกเลิกการแก้ไข"
+                              className="cursor-pointer p-2 text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
                             >
                               <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ) : confirmDeleteId === p.id ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                deleteParticipant(p.id);
+                                setConfirmDeleteId(null);
+                              }}
+                              className="cursor-pointer bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-500"
+                            >
+                              ยืนยันลบ
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="cursor-pointer border border-[var(--wl-border)] px-2 py-1 text-[11px] text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+                            >
+                              ยกเลิก
                             </button>
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
-                              onClick={() => startEdit(p)}
+                              onClick={() => {
+                                setConfirmDeleteId(null);
+                                startEdit(p);
+                              }}
                               title="แก้ไข"
-                              className="cursor-pointer p-1.5 text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
+                              aria-label={`แก้ไขข้อมูลของ ${p.name}`}
+                              className="cursor-pointer p-2 text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>
                             <button
                               type="button"
-                              onClick={() => deleteParticipant(p.id)}
+                              onClick={() => setConfirmDeleteId(p.id)}
                               title="ลบ"
-                              className="cursor-pointer p-1.5 text-[var(--wl-text-muted)] hover:text-rose-400"
+                              aria-label={`ลบรายชื่อ ${p.name}`}
+                              className="cursor-pointer p-2 text-[var(--wl-text-muted)] hover:text-rose-400"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
