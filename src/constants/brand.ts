@@ -111,5 +111,7 @@ export const BACKGROUND_THEME_OPTIONS: ReadonlyArray<{
 ];
 export const UNASSIGNED_DEPARTMENT_LABEL = "ไม่ระบุแผนก";
 export const DEFAULT_SAMPLE_COUNT = 600;
+export const DEFAULT_CLAIM_TIMER_SECONDS = 10;
+export const CLAIM_TIMER_PRESET_SECONDS = [5, 10, 15, 30, 60] as const;
 export const STORAGE_KEY = "tcm_lucky_draw_2027_v1";
 export const STORAGE_VERSION = 1;

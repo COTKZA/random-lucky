@@ -248,6 +248,18 @@
   }
 }
 
+@keyframes timerUrgentPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.025);
+  }
+}
+
 .animate-winner-pop {
   animation: winnerPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -325,8 +337,13 @@
   animation: fairyPulse 3.2s ease-in-out infinite;
 }
 
+.animate-timer-urgent {
+  animation: timerUrgentPulse 0.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .christmas-backdrop-anim {
+  .christmas-backdrop-anim,
+  .animate-timer-urgent {
     animation: none !important;
   }
 }

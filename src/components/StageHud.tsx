@@ -5,6 +5,7 @@ import {
   ExitFullscreenIcon,
   FilterIcon,
   FullscreenIcon,
+  HistoryIcon,
   SettingsIcon,
   TrophyIcon,
   VolumeOffIcon,
@@ -26,6 +27,7 @@ interface StageHudProps {
   onToggleSound: () => void;
   onResetCamera: () => void;
   onToggleFullscreen: () => void;
+  onOpenHistory: () => void;
   onOpenAdmin: () => void;
 }
 
@@ -43,6 +45,7 @@ export const StageHud = memo(function StageHud({
   onToggleSound,
   onResetCamera,
   onToggleFullscreen,
+  onOpenHistory,
   onOpenAdmin,
 }: StageHudProps) {
   const [logoFailed, setLogoFailed] = useState(false);
@@ -172,14 +175,25 @@ export const StageHud = memo(function StageHud({
 
           <button
             type="button"
+            onClick={onOpenHistory}
+            title="ดูประวัติการสุ่มรางวัล"
+            aria-label="ดูประวัติการสุ่มรางวัล"
+            className="flex h-10 items-center gap-2 rounded-xl border border-[#B39F71]/40 bg-[#24283D]/95 px-3.5 text-sm font-medium text-[#EFE6CE] transition hover:border-[#D4C39A]/60 hover:bg-[#363A55]"
+          >
+            <HistoryIcon className="h-4 w-4 shrink-0 text-[#D4C39A]" />
+            <span className="hidden sm:inline">ประวัติการสุ่ม</span>
+            <span className="inline-flex min-w-[22px] items-center justify-center rounded-full bg-gradient-to-r from-[#B39F71] to-[#D4C39A] px-1.5 py-0.5 text-xs font-bold text-[#191C2C]">
+              {totalWinnersCount}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={onOpenAdmin}
             className="flex h-10 items-center gap-2 rounded-xl border border-[#B39F71]/45 bg-[#363A55]/95 px-3.5 text-sm font-medium text-[#EFE6CE] transition hover:bg-[#474C6D]"
           >
             <SettingsIcon className="h-4 w-4 text-[#D4C39A]" />
             <span className="hidden sm:inline">จัดการระบบ</span>
-            <span className="inline-flex min-w-[22px] items-center justify-center rounded-full bg-gradient-to-r from-[#B39F71] to-[#D4C39A] px-1.5 py-0.5 text-xs font-bold text-[#191C2C]">
-              {totalWinnersCount}
-            </span>
           </button>
         </div>
       </div>

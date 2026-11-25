@@ -20,7 +20,7 @@ export function ConfirmDialog({ dialog, onClose }: ConfirmDialogProps) {
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#191C2C]/80 p-4 backdrop-blur-md"
+      className="animate-fade-in fixed inset-0 z-[60] flex items-center justify-center bg-[#191C2C]/80 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"

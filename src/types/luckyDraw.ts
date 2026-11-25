@@ -42,6 +42,10 @@ export interface LuckyDrawSettings {
   capsuleShakeCount: CapsuleShakeCount;
   animationSpeed: AnimationSpeed;
   backgroundTheme: BackgroundTheme;
+  claimTimerEnabled: boolean;
+  claimTimerSeconds: number;
+  claimTimerAutoStart: boolean;
+  claimTimerAutoRedraw: boolean;
 }
 
 export interface PersistedLuckyDrawState {

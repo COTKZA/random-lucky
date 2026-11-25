@@ -1,4 +1,5 @@
 import {
+  DEFAULT_CLAIM_TIMER_SECONDS,
   DEFAULT_PRIZE_NAME,
   PRIZE_PRESETS,
   STORAGE_KEY,
@@ -16,6 +17,7 @@ import type {
   PrizeItem,
 } from "@/types/luckyDraw";
 import { getDefaultParticipants } from "@/utils/participants";
+import { sanitizeTimerSeconds } from "@/utils/timer";
 
 const LEGACY_PLACEHOLDER_REGEX = /^TCM-\d{3}\s+พนักงานคนที่\s+\d+/;
 
@@ -172,6 +174,20 @@ function normalizeSettings(input: unknown): LuckyDrawSettings {
     input && typeof input === "object"
       ? (input as Record<string, unknown>)
       : {};
+  const hasAutoRedrawFlag = typeof obj.claimTimerAutoRedraw === "boolean";
+  const rawClaimSeconds = obj.claimTimerSeconds;
+  const claimTimerSeconds =
+    !hasAutoRedrawFlag && rawClaimSeconds === 30
+      ? DEFAULT_CLAIM_TIMER_SECONDS
+      : typeof rawClaimSeconds === "number"
+        ? sanitizeTimerSeconds(
+            rawClaimSeconds,
+            DEFAULT_CLAIM_TIMER_SECONDS,
+            5,
+            300,
+          )
+        : DEFAULT_CLAIM_TIMER_SECONDS;
+
   return {
     prizeName:
       typeof obj.prizeName === "string" && obj.prizeName.trim().length > 0
@@ -188,6 +204,18 @@ function normalizeSettings(input: unknown): LuckyDrawSettings {
     capsuleShakeCount: normalizeShakeCount(obj.capsuleShakeCount),
     animationSpeed: normalizeAnimationSpeed(obj.animationSpeed),
     backgroundTheme: normalizeBackgroundTheme(obj.backgroundTheme),
+    claimTimerEnabled:
+      typeof obj.claimTimerEnabled === "boolean"
+        ? obj.claimTimerEnabled
+        : true,
+    claimTimerSeconds,
+    claimTimerAutoStart:
+      typeof obj.claimTimerAutoStart === "boolean"
+        ? obj.claimTimerAutoStart
+        : true,
+    claimTimerAutoRedraw: hasAutoRedrawFlag
+      ? (obj.claimTimerAutoRedraw as boolean)
+      : true,
   };
 }
 

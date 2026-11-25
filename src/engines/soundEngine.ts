@@ -324,6 +324,64 @@ export class SoundEngine {
     }
   }
 
+  /**
+   * Short mechanical/digital clock tick for stage & winner countdown timers.
+   */
+  public playTimerTick(urgent = false): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = urgent ? "triangle" : "sine";
+    osc.frequency.setValueAtTime(urgent ? 1180 : 880, now);
+    osc.frequency.exponentialRampToValueAtTime(urgent ? 640 : 480, now + 0.045);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(urgent ? 0.11 : 0.07, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  /**
+   * Distinct double-chime bell alert when a countdown timer expires.
+   */
+  public playTimerEnd(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const chimes = [
+      { freq: 987.77, delay: 0.0, dur: 0.35, gain: 0.15 },
+      { freq: 1479.98, delay: 0.0, dur: 0.35, gain: 0.06 },
+      { freq: 987.77, delay: 0.22, dur: 0.55, gain: 0.15 },
+      { freq: 1479.98, delay: 0.22, dur: 0.55, gain: 0.07 },
+    ];
+
+    for (const c of chimes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(c.freq, now + c.delay);
+
+      gain.gain.setValueAtTime(0.0001, now + c.delay);
+      gain.gain.linearRampToValueAtTime(c.gain, now + c.delay + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + c.delay + c.dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + c.delay);
+      osc.stop(now + c.delay + c.dur + 0.04);
+    }
+  }
+
   public dispose(): void {
     if (this.ctx && this.ctx.state !== "closed") {
       void this.ctx.close();

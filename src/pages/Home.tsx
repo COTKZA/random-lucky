@@ -39,6 +39,12 @@ const LazyAdminDrawer = lazy(() =>
   })),
 );
 
+const LazyHistoryModal = lazy(() =>
+  import("@/components/HistoryModal").then((mod) => ({
+    default: mod.HistoryModal,
+  })),
+);
+
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
     return false;
@@ -79,6 +85,8 @@ export default function Home() {
     selectNextAvailablePrize,
     rerollWinner,
     undoLastRound,
+    forfeitWinner,
+    forfeitRoundForRedraw,
     restoreExcludedParticipant,
     clearExcludedParticipants,
     replaceParticipants,
@@ -89,6 +97,7 @@ export default function Home() {
 
   const { toasts, addToast, dismissToast } = useToasts();
   const [adminOpen, setAdminOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [confirmDialog, setConfirmDialog] =
     useState<ConfirmDialogOptions | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -96,6 +105,11 @@ export default function Home() {
   const sceneRef = useRef<Scene3DCanvasHandle | null>(null);
   const confettiRef = useRef<ConfettiCanvasHandle | null>(null);
   const soundRef = useRef<SoundEngine | null>(null);
+  const pendingAutoRedrawRef = useRef(false);
+
+  const handlePlayTimerTick = useCallback((urgent: boolean) => {
+    soundRef.current?.playTimerTick(urgent);
+  }, []);
 
   useEffect(() => {
     const sound = new SoundEngine(settings.soundEnabled);
@@ -257,6 +271,86 @@ export default function Home() {
   const handleCloseAdmin = useCallback(() => {
     setAdminOpen(false);
   }, []);
+
+  const handleOpenHistory = useCallback(() => {
+    setHistoryOpen(true);
+  }, []);
+
+  const handleCloseHistory = useCallback(() => {
+    setHistoryOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (!pendingAutoRedrawRef.current || isDrawing || activeRecord) {
+      return;
+    }
+    pendingAutoRedrawRef.current = false;
+    void handleStartDraw();
+  }, [activeRecord, handleStartDraw, isDrawing]);
+
+  const handleClaimTimerTimeout = useCallback(
+    (recordId: string) => {
+      soundRef.current?.playTimerEnd();
+      if (!settings.claimTimerAutoRedraw) {
+        addToast("หมดเวลารายงานตัวผู้โชคดีแล้ว!", "warning", 4000);
+        return;
+      }
+
+      const eligibleAfterForfeit =
+        activeRecord && activeRecord.id === recordId
+          ? settings.noRepeat
+            ? remainingCount
+            : Math.max(0, remainingCount - activeRecord.winners.length)
+          : remainingCount;
+
+      if (eligibleAfterForfeit <= 0) {
+        addToast(
+          "หมดเวลารายงานตัว แต่ไม่มีผู้มีสิทธิ์คงเหลือสำหรับสุ่มใหม่",
+          "warning",
+          4500,
+        );
+        return;
+      }
+
+      const res = forfeitRoundForRedraw(recordId);
+      if (!res.ok) {
+        return;
+      }
+      sceneRef.current?.resetHeroCapsule();
+      addToast(
+        "หมดเวลารายงานตัว! กำลังสุ่มผู้โชคดีใหม่ทันที...",
+        "warning",
+        3500,
+      );
+      pendingAutoRedrawRef.current = true;
+    },
+    [
+      activeRecord,
+      addToast,
+      forfeitRoundForRedraw,
+      remainingCount,
+      settings.claimTimerAutoRedraw,
+      settings.noRepeat,
+    ],
+  );
+
+  const handleForfeitWinner = useCallback(
+    (recordId: string, winnerIndex: number) => {
+      const res = forfeitWinner(recordId, winnerIndex, true);
+      if (!res.ok || !res.forfeited) {
+        return;
+      }
+      if (res.roundRemoved) {
+        sceneRef.current?.resetHeroCapsule();
+      }
+      addToast(
+        `ผู้โชคดี "${res.forfeited.name}" สละสิทธิ์รับรางวัลแล้ว (คืนจำนวนรางวัล 1 สิทธิ์)`,
+        "info",
+        4000,
+      );
+    },
+    [addToast, forfeitWinner],
+  );
 
   const handleSaveParticipants = useCallback(
     (list: string[], toastMessage?: string) => {
@@ -445,6 +539,11 @@ export default function Home() {
           handleCloseWinnerModal();
           return;
         }
+        if (historyOpen) {
+          event.preventDefault();
+          setHistoryOpen(false);
+          return;
+        }
         if (adminOpen) {
           event.preventDefault();
           setAdminOpen(false);
@@ -456,6 +555,7 @@ export default function Home() {
         if (
           isEditableElement(event.target) ||
           confirmDialog ||
+          historyOpen ||
           adminOpen ||
           activeRecord ||
           isDrawing
@@ -477,6 +577,7 @@ export default function Home() {
     confirmDialog,
     handleCloseWinnerModal,
     handleStartDraw,
+    historyOpen,
     isDrawing,
   ]);
 
@@ -510,6 +611,7 @@ export default function Home() {
         onToggleSound={handleToggleSound}
         onResetCamera={handleResetCamera}
         onToggleFullscreen={handleToggleFullscreenClick}
+        onOpenHistory={handleOpenHistory}
         onOpenAdmin={handleOpenAdmin}
       />
 
@@ -521,9 +623,33 @@ export default function Home() {
             remainingCount={remainingCount}
             prizeRemaining={activePrizeRemaining}
             prizeTotal={activePrizeTotal}
+            claimTimerEnabled={settings.claimTimerEnabled}
+            claimTimerSeconds={settings.claimTimerSeconds}
+            claimTimerAutoStart={settings.claimTimerAutoStart}
+            claimTimerAutoRedraw={settings.claimTimerAutoRedraw}
             onClose={handleCloseWinnerModal}
             onSpinAgain={handleSpinAgain}
+            onForfeitWinner={handleForfeitWinner}
+            onPlayTimerTick={handlePlayTimerTick}
+            onClaimTimerTimeout={handleClaimTimerTimeout}
+          />
+        </Suspense>
+      ) : null}
+
+      {/* Lazy-Loaded Draw History Modal */}
+      {historyOpen ? (
+        <Suspense fallback={null}>
+          <LazyHistoryModal
+            open={historyOpen}
+            history={history}
+            remainingCount={remainingCount}
+            totalWinnersCount={totalWinnersCount}
+            isDrawing={isDrawing}
+            onClose={handleCloseHistory}
+            onExportCsv={handleExportCsv}
             onRerollWinner={handleRerollWinner}
+            onRequestUndoLastRound={handleRequestUndoLastRound}
+            onRequestClearHistory={handleRequestClearHistory}
           />
         </Suspense>
       ) : null}
@@ -534,7 +660,7 @@ export default function Home() {
           <LazyAdminDrawer
             open={adminOpen}
             participants={participants}
-            history={history}
+            historyCount={history.length}
             excludedParticipants={excludedParticipants}
             departmentStats={departmentStats}
             settings={settings}
@@ -551,13 +677,11 @@ export default function Home() {
             onReorderPrizePreset={reorderPrizePreset}
             onSelectNextPrize={handleSelectNextPrize}
             onRequestUndoLastRound={handleRequestUndoLastRound}
-            onRerollWinner={handleRerollWinner}
             onRestoreExcluded={handleRestoreExcluded}
             onClearExcluded={handleClearExcluded}
             onSaveParticipants={handleSaveParticipants}
             onRequestResetSample={handleRequestResetSample}
             onRequestClearHistory={handleRequestClearHistory}
-            onExportCsv={handleExportCsv}
             onImportError={handleImportError}
           />
         </Suspense>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  DEFAULT_CLAIM_TIMER_SECONDS,
   DEFAULT_PRIZE_NAME,
   PRIZE_PRESETS,
   STORAGE_VERSION,
@@ -19,6 +20,7 @@ import {
 } from "@/utils/participants";
 import { drawRandomWinners } from "@/utils/random";
 import { loadLuckyDrawState, saveLuckyDrawState } from "@/utils/storage";
+import { sanitizeTimerSeconds } from "@/utils/timer";
 
 function createInitialState(): PersistedLuckyDrawState {
   const saved = loadLuckyDrawState();
@@ -41,6 +43,10 @@ function createInitialState(): PersistedLuckyDrawState {
       capsuleShakeCount: 3,
       animationSpeed: "normal",
       backgroundTheme: "aurora-village",
+      claimTimerEnabled: true,
+      claimTimerSeconds: DEFAULT_CLAIM_TIMER_SECONDS,
+      claimTimerAutoStart: true,
+      claimTimerAutoRedraw: true,
     },
   };
 }
@@ -292,12 +298,22 @@ export function useLuckyDraw() {
           partial.drawCount !== undefined
             ? sanitizeDrawCount(partial.drawCount) ?? prev.settings.drawCount
             : prev.settings.drawCount;
+        const nextClaimTimerSeconds =
+          partial.claimTimerSeconds !== undefined
+            ? sanitizeTimerSeconds(
+                partial.claimTimerSeconds,
+                prev.settings.claimTimerSeconds,
+                5,
+                300,
+              )
+            : prev.settings.claimTimerSeconds;
         return {
           ...prev,
           settings: {
             ...prev.settings,
             ...partial,
             drawCount: nextDrawCount,
+            claimTimerSeconds: nextClaimTimerSeconds,
           },
         };
       });
@@ -542,6 +558,102 @@ export function useLuckyDraw() {
     return undone;
   }, [state.history]);
 
+  const forfeitWinner = useCallback(
+    (
+      recordId: string,
+      winnerIndex: number,
+      restorePrizeName = false,
+    ): { ok: boolean; forfeited?: Participant; roundRemoved?: boolean } => {
+      const targetRecord = state.history.find((r) => r.id === recordId);
+      if (
+        !targetRecord ||
+        winnerIndex < 0 ||
+        winnerIndex >= targetRecord.winners.length
+      ) {
+        return { ok: false };
+      }
+
+      const forfeited = targetRecord.winners[winnerIndex];
+      const remainingWinners = targetRecord.winners.filter(
+        (_, idx) => idx !== winnerIndex,
+      );
+      const roundRemoved = remainingWinners.length === 0;
+      const updatedRecord: DrawRecord | null = roundRemoved
+        ? null
+        : { ...targetRecord, winners: remainingWinners };
+
+      setState((prev) => ({
+        ...prev,
+        history: roundRemoved
+          ? prev.history.filter((r) => r.id !== recordId)
+          : prev.history.map((r) =>
+              r.id === recordId && updatedRecord ? updatedRecord : r,
+            ),
+        excludedParticipants: prev.excludedParticipants.includes(forfeited.raw)
+          ? prev.excludedParticipants
+          : [forfeited.raw, ...prev.excludedParticipants],
+        settings: restorePrizeName
+          ? { ...prev.settings, prizeName: targetRecord.prizeName }
+          : prev.settings,
+      }));
+
+      setActiveRecord((prev) => {
+        if (!prev || prev.id !== recordId) {
+          return prev;
+        }
+        return updatedRecord;
+      });
+
+      return { ok: true, forfeited, roundRemoved };
+    },
+    [state.history],
+  );
+
+  const forfeitRoundForRedraw = useCallback(
+    (
+      recordId: string,
+    ): { ok: boolean; forfeitedWinners: Participant[]; prizeName: string } => {
+      const targetRecord = state.history.find((r) => r.id === recordId);
+      if (!targetRecord) {
+        return { ok: false, forfeitedWinners: [], prizeName: "" };
+      }
+
+      const forfeitedWinners = targetRecord.winners;
+
+      setState((prev) => {
+        const existingExcluded = new Set(prev.excludedParticipants);
+        const newlyExcluded: string[] = [];
+        for (const winner of forfeitedWinners) {
+          if (!existingExcluded.has(winner.raw)) {
+            existingExcluded.add(winner.raw);
+            newlyExcluded.push(winner.raw);
+          }
+        }
+        return {
+          ...prev,
+          history: prev.history.filter((r) => r.id !== recordId),
+          excludedParticipants: [
+            ...newlyExcluded,
+            ...prev.excludedParticipants,
+          ],
+          settings: {
+            ...prev.settings,
+            prizeName: targetRecord.prizeName,
+          },
+        };
+      });
+
+      setActiveRecord((prev) => (prev && prev.id === recordId ? null : prev));
+
+      return {
+        ok: true,
+        forfeitedWinners,
+        prizeName: targetRecord.prizeName,
+      };
+    },
+    [state.history],
+  );
+
   const restoreExcludedParticipant = useCallback((raw: string) => {
     setState((prev) => ({
       ...prev,
@@ -613,6 +725,8 @@ export function useLuckyDraw() {
     selectNextAvailablePrize,
     rerollWinner,
     undoLastRound,
+    forfeitWinner,
+    forfeitRoundForRedraw,
     restoreExcludedParticipant,
     clearExcludedParticipants,
     replaceParticipants,

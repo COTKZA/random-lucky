@@ -5,10 +5,12 @@ import {
   FastForwardIcon,
   FilterIcon,
   RefreshIcon,
+  TimerIcon,
   UndoIcon,
 } from "@/components/icons/Icons";
 import {
   ANIMATION_SPEED_OPTIONS,
+  CLAIM_TIMER_PRESET_SECONDS,
   DRAW_COUNT_OPTIONS,
   SHAKE_COUNT_OPTIONS,
 } from "@/constants/brand";
@@ -51,6 +53,9 @@ export function DrawControlTab({
   const [customDrawInput, setCustomDrawInput] = useState(
     String(settings.drawCount),
   );
+  const [customClaimTimerInput, setCustomClaimTimerInput] = useState(
+    String(settings.claimTimerSeconds),
+  );
 
   const selectedDeptSet = useMemo(
     () => new Set(settings.selectedDepartments),
@@ -72,6 +77,15 @@ export function DrawControlTab({
     if (Number.isFinite(parsed) && parsed >= 1) {
       const clamped = Math.min(50, Math.floor(parsed));
       onUpdateSettings({ drawCount: clamped });
+    }
+  };
+
+  const handleApplyCustomClaimTimer = (valueStr: string) => {
+    setCustomClaimTimerInput(valueStr);
+    const parsed = Number(valueStr);
+    if (Number.isFinite(parsed) && parsed >= 5) {
+      const clamped = Math.min(300, Math.floor(parsed));
+      onUpdateSettings({ claimTimerSeconds: clamped });
     }
   };
 
@@ -371,6 +385,151 @@ export function DrawControlTab({
                   {dept.eligible}/{dept.total}
                 </span>
               </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Winner Claim Countdown Timer Settings */}
+      <div className="space-y-3 rounded-2xl border border-white/12 bg-[#191C2C]/70 p-4">
+        <div className="flex items-center gap-2">
+          <TimerIcon className="h-4 w-4 text-[#D4C39A]" />
+          <span className="text-sm font-semibold text-[#EFE6CE]">
+            จับเวลารายงานตัวผู้โชคดี
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-white">
+              แสดงตัวจับเวลารายงานตัวในหน้าผลรางวัล
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#E0E0E3]/65">
+              นับถอยหลังให้ผู้โชคดีมารายงานตัวรับรางวัลก่อนกดสุ่มแทน
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.claimTimerEnabled}
+            disabled={isDrawing}
+            onClick={() =>
+              onUpdateSettings({
+                claimTimerEnabled: !settings.claimTimerEnabled,
+              })
+            }
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
+              settings.claimTimerEnabled ? "bg-[#B39F71]" : "bg-white/20"
+            } disabled:opacity-50`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                settings.claimTimerEnabled ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-white">
+              เริ่มจับเวลาอัตโนมัติเมื่อได้ผู้โชคดี
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.claimTimerAutoStart}
+            disabled={isDrawing || !settings.claimTimerEnabled}
+            onClick={() =>
+              onUpdateSettings({
+                claimTimerAutoStart: !settings.claimTimerAutoStart,
+              })
+            }
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
+              settings.claimTimerAutoStart ? "bg-[#B39F71]" : "bg-white/20"
+            } disabled:opacity-50`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                settings.claimTimerAutoStart ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-white">
+              สุ่มใหม่อัตโนมัติทันทีเมื่อหมดเวลา
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#E0E0E3]/65">
+              หากผู้โชคดีมารายงานตัวไม่ทันเวลา ระบบจะสละสิทธิ์และสุ่มใหม่ทันที
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.claimTimerAutoRedraw}
+            disabled={isDrawing || !settings.claimTimerEnabled}
+            onClick={() =>
+              onUpdateSettings({
+                claimTimerAutoRedraw: !settings.claimTimerAutoRedraw,
+              })
+            }
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
+              settings.claimTimerAutoRedraw ? "bg-[#B39F71]" : "bg-white/20"
+            } disabled:opacity-50`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                settings.claimTimerAutoRedraw
+                  ? "translate-x-6"
+                  : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <span className="text-xs text-[#E0E0E3]/75">
+            ระยะเวลารายงานตัว (5–300 วินาที)
+          </span>
+          <input
+            type="number"
+            min={5}
+            max={300}
+            value={customClaimTimerInput}
+            disabled={isDrawing || !settings.claimTimerEnabled}
+            aria-label="ระยะเวลารายงานตัวเป็นวินาที"
+            onChange={(e) => handleApplyCustomClaimTimer(e.target.value)}
+            onBlur={() =>
+              setCustomClaimTimerInput(String(settings.claimTimerSeconds))
+            }
+            className="w-20 rounded-lg border border-[#B39F71]/45 bg-[#24283D] px-2.5 py-1 text-center text-xs font-bold text-[#EFE6CE] focus:border-[#D4C39A] focus:outline-none disabled:opacity-50"
+          />
+        </div>
+
+        <div className="grid grid-cols-5 gap-1.5">
+          {CLAIM_TIMER_PRESET_SECONDS.map((sec) => {
+            const active = settings.claimTimerSeconds === sec;
+            return (
+              <button
+                key={sec}
+                type="button"
+                disabled={isDrawing || !settings.claimTimerEnabled}
+                onClick={() => {
+                  setCustomClaimTimerInput(String(sec));
+                  onUpdateSettings({ claimTimerSeconds: sec });
+                }}
+                className={`rounded-xl border py-1.5 text-[11px] font-semibold transition ${
+                  active
+                    ? "border-[#D4C39A] bg-[#B39F71]/25 text-[#EFE6CE]"
+                    : "border-white/10 bg-white/5 text-[#E0E0E3]/80 hover:bg-white/10"
+                } disabled:opacity-45`}
+              >
+                {sec} วิ
+              </button>
             );
           })}
         </div>
