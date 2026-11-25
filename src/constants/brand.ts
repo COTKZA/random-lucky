@@ -25,6 +25,13 @@ export const BRAND_COLORS = {
   ledReady: "#34D399",
   ledDrawing: "#D4C39A",
 
+  christmasRed: "#B32636",
+  christmasRedBright: "#D63447",
+  christmasPine: "#1E5945",
+  christmasPineLight: "#2A7359",
+  snowWhite: "#F0F5FB",
+  warmLight: "#FFE29A",
+
   hex: {
     navyDeepest: 0x191c2c,
     navyDark: 0x24283d,
@@ -42,6 +49,12 @@ export const BRAND_COLORS = {
     pearlMuted: 0xe0e0e3,
     ledReady: 0x34d399,
     ledDrawing: 0xd4c39a,
+    christmasRed: 0xb32636,
+    christmasRedBright: 0xd63447,
+    christmasPine: 0x1e5945,
+    christmasPineLight: 0x2a7359,
+    snowWhite: 0xf0f5fb,
+    warmLight: 0xffe29a,
   },
 } as const;
 

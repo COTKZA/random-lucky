@@ -20,9 +20,10 @@ const CONFETTI_PALETTE: readonly string[] = [
   BRAND_COLORS.goldPrimary,
   BRAND_COLORS.goldLight,
   BRAND_COLORS.goldChampagne,
+  BRAND_COLORS.christmasRedBright,
+  BRAND_COLORS.christmasPineLight,
   BRAND_COLORS.white,
   BRAND_COLORS.navyHighlight,
-  BRAND_COLORS.navyGlow,
 ];
 
 /**

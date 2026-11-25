@@ -36,7 +36,8 @@ interface GachaSceneOptions {
 
 const CAPSULE_RADIUS = 0.158;
 const CAPSULE_COUNT = 60;
-const SPARKLE_COUNT = 180;
+const SPARKLE_COUNT = 160;
+const SNOW_COUNT = 220;
 const RAYCAST_THROTTLE_MS = 40;
 const SLEEP_SPEED_THRESHOLD = 0.45;
 const SLEEP_IDLE_SECONDS = 0.6;
@@ -51,9 +52,10 @@ const CHAMBER_MAX = new THREE.Vector3(1.02, 3.92, 0.82);
 
 const CAPSULE_COLORS: readonly number[] = [
   BRAND_COLORS.hex.white,
-  BRAND_COLORS.hex.pearl,
   BRAND_COLORS.hex.goldPrimary,
+  BRAND_COLORS.hex.christmasRed,
   BRAND_COLORS.hex.navyPrimary,
+  BRAND_COLORS.hex.christmasPine,
   BRAND_COLORS.hex.goldLight,
 ];
 
@@ -69,6 +71,37 @@ function createSparkleSpriteTexture(): THREE.CanvasTexture {
   grad.addColorStop(1, "rgba(179, 159, 113, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createSnowflakeSpriteTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d")!;
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+  grad.addColorStop(0.45, "rgba(232, 242, 255, 0.65)");
+  grad.addColorStop(1, "rgba(232, 242, 255, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+
+  ctx.save();
+  ctx.translate(32, 32);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 6; i += 1) {
+    ctx.rotate(Math.PI / 3);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -18);
+    ctx.stroke();
+  }
+  ctx.restore();
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -129,6 +162,12 @@ export class GachaScene3D {
   private sparklePoints: THREE.Points;
   private sparklePositions: Float32Array;
   private sparkleSpeeds: Float32Array;
+  private snowPoints: THREE.Points;
+  private snowPositions: Float32Array;
+  private snowSpeeds: Float32Array;
+  private snowPhases: Float32Array;
+  private garlandWarmLightMat: THREE.MeshStandardMaterial;
+  private festiveElapsed: number;
 
   private ledController: LedScreenController;
   private redrawables: RedrawableTexture[];
@@ -265,14 +304,31 @@ export class GachaScene3D {
     this.controls.addEventListener("start", this.handleControlStart);
     this.controls.addEventListener("end", this.handleControlEnd);
 
-    // 4. Lights & Studio Floor & Sparkles
+    // 4. Lights, Studio Floor, Christmas Props & Snowfall
     this.setupLighting();
     this.setupStudioStage();
+
+    this.garlandWarmLightMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.warmLight,
+        emissive: BRAND_COLORS.hex.warmLight,
+        emissiveIntensity: 1.6,
+        roughness: 0.2,
+      }),
+    );
+    this.festiveElapsed = 0;
+    this.setupChristmasStageProps();
 
     this.sparklePositions = new Float32Array(SPARKLE_COUNT * 3);
     this.sparkleSpeeds = new Float32Array(SPARKLE_COUNT);
     this.sparklePoints = this.createSparkleField();
     this.scene.add(this.sparklePoints);
+
+    this.snowPositions = new Float32Array(SNOW_COUNT * 3);
+    this.snowSpeeds = new Float32Array(SNOW_COUNT);
+    this.snowPhases = new Float32Array(SNOW_COUNT);
+    this.snowPoints = this.createSnowField();
+    this.scene.add(this.snowPoints);
 
     // 5. Machine Assembly & Textures
     this.ledController = createLedScreenController(
@@ -326,6 +382,7 @@ export class GachaScene3D {
     this.buildMachine();
     this.buildCapsules();
     this.buildHeroCapsule();
+    this.decorateMachineChristmas();
     this.scene.add(this.machineGroup);
 
     // 6. Font reload sync for canvas textures
@@ -387,8 +444,8 @@ export class GachaScene3D {
     this.scene.add(keyLight);
 
     const goldRim = new THREE.DirectionalLight(
-      BRAND_COLORS.hex.goldLight,
-      1.75,
+      BRAND_COLORS.hex.warmLight,
+      1.95,
     );
     goldRim.position.set(-5.2, 5.4, -4.4);
     this.scene.add(goldRim);
@@ -446,6 +503,552 @@ export class GachaScene3D {
     outerRing.rotation.x = Math.PI / 2;
     outerRing.position.y = 0.01;
     this.scene.add(outerRing);
+  }
+
+  /**
+   * Adds Christmas snowy floor rim, floor ring lights, two 3D pine trees, and 6 gift boxes.
+   */
+  private setupChristmasStageProps(): void {
+    const snowMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.snowWhite,
+        roughness: 0.78,
+        metalness: 0.02,
+      }),
+    );
+
+    // Soft snowy border around stage perimeter
+    const snowRimGeo = this.track(new THREE.TorusGeometry(6.95, 0.28, 10, 64));
+    const snowRim = new THREE.Mesh(snowRimGeo, snowMat);
+    snowRim.rotation.x = Math.PI / 2;
+    snowRim.scale.set(1, 1, 0.35);
+    snowRim.position.y = 0.02;
+    snowRim.receiveShadow = true;
+    this.scene.add(snowRim);
+
+    // Low rounded snow drifts around rear & sides
+    const moundGeo = this.track(new THREE.SphereGeometry(1, 18, 12));
+    const moundSpecs: Array<[number, number, number, number]> = [
+      [-4.6, -2.8, 1.15, 0.22],
+      [-2.8, -3.7, 1.35, 0.24],
+      [0.1, -4.1, 1.25, 0.2],
+      [2.9, -3.5, 1.3, 0.24],
+      [4.5, -2.3, 1.05, 0.21],
+      [-4.1, 1.5, 0.85, 0.16],
+      [4.2, 1.6, 0.9, 0.17],
+    ];
+    for (const [mx, mz, rxz, ry] of moundSpecs) {
+      const mound = new THREE.Mesh(moundGeo, snowMat);
+      mound.position.set(mx, 0.01, mz);
+      mound.scale.set(rxz, ry, rxz * 0.82);
+      mound.receiveShadow = true;
+      this.scene.add(mound);
+    }
+
+    // 36 Glowing Fairy Bulbs spaced along the floor rings (2 InstancedMeshes)
+    const floorBulbGeo = this.track(new THREE.SphereGeometry(0.048, 10, 8));
+    const redBulbMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.christmasRedBright,
+        emissive: BRAND_COLORS.hex.christmasRedBright,
+        emissiveIntensity: 1.45,
+        roughness: 0.2,
+      }),
+    );
+
+    const warmCount = 18;
+    const redCount = 18;
+    const warmFloorLights = this.track(
+      new THREE.InstancedMesh(floorBulbGeo, this.garlandWarmLightMat, warmCount),
+    );
+    const redFloorLights = this.track(
+      new THREE.InstancedMesh(floorBulbGeo, redBulbMat, redCount),
+    );
+
+    for (let i = 0; i < 36; i += 1) {
+      const angle = (i / 36) * Math.PI * 2;
+      const radius = i % 2 === 0 ? 2.55 : 3.35;
+      this.tempMatrix.makeTranslation(
+        Math.cos(angle) * radius,
+        0.045,
+        Math.sin(angle) * radius,
+      );
+      if (i % 2 === 0) {
+        warmFloorLights.setMatrixAt(i / 2, this.tempMatrix);
+      } else {
+        redFloorLights.setMatrixAt((i - 1) / 2, this.tempMatrix);
+      }
+    }
+    warmFloorLights.instanceMatrix.needsUpdate = true;
+    redFloorLights.instanceMatrix.needsUpdate = true;
+    this.scene.add(warmFloorLights);
+    this.scene.add(redFloorLights);
+
+    // 2 Layered 3D Christmas Trees flanking the rear corners
+    const trunkGeo = this.track(new THREE.CylinderGeometry(0.14, 0.19, 0.52, 12));
+    const trunkMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: 0x543522,
+        roughness: 0.85,
+      }),
+    );
+    const pineMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.christmasPine,
+        roughness: 0.72,
+        metalness: 0.05,
+      }),
+    );
+    const tierGeos = [
+      this.track(new THREE.ConeGeometry(0.82, 1.15, 18)),
+      this.track(new THREE.ConeGeometry(0.64, 0.96, 18)),
+      this.track(new THREE.ConeGeometry(0.45, 0.82, 18)),
+    ];
+    const snowCapGeos = [
+      this.track(new THREE.TorusGeometry(0.69, 0.045, 8, 20)),
+      this.track(new THREE.TorusGeometry(0.53, 0.038, 8, 20)),
+      this.track(new THREE.TorusGeometry(0.36, 0.032, 8, 20)),
+    ];
+    const starGeo = this.track(new THREE.OctahedronGeometry(0.16, 0));
+    const starMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.goldChampagne,
+        emissive: BRAND_COLORS.hex.goldPrimary,
+        emissiveIntensity: 1.5,
+        metalness: 0.85,
+        roughness: 0.15,
+      }),
+    );
+    const ornamentGeo = this.track(new THREE.SphereGeometry(0.068, 12, 10));
+    const goldOrnMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.goldLight,
+        emissive: BRAND_COLORS.hex.goldPrimary,
+        emissiveIntensity: 0.35,
+        metalness: 0.9,
+        roughness: 0.18,
+      }),
+    );
+
+    const treeSpecs: Array<{ x: number; z: number; scale: number }> = [
+      { x: -3.15, z: -1.65, scale: 1.08 },
+      { x: 3.05, z: -1.45, scale: 0.88 },
+    ];
+
+    const goldOrnaments = this.track(
+      new THREE.InstancedMesh(ornamentGeo, goldOrnMat, 24),
+    );
+    const redOrnaments = this.track(
+      new THREE.InstancedMesh(ornamentGeo, redBulbMat, 24),
+    );
+    let goldOrnIdx = 0;
+    let redOrnIdx = 0;
+
+    for (const spec of treeSpecs) {
+      const tree = new THREE.Group();
+      tree.position.set(spec.x, 0, spec.z);
+      tree.scale.setScalar(spec.scale);
+
+      const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+      trunk.position.y = 0.26;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const tierHeights = [0.95, 1.56, 2.12];
+      const tierRadii = [0.68, 0.52, 0.36];
+      tierGeos.forEach((geo, idx) => {
+        const cone = new THREE.Mesh(geo, pineMat);
+        cone.position.y = tierHeights[idx];
+        cone.castShadow = true;
+        cone.receiveShadow = true;
+        tree.add(cone);
+
+        const cap = new THREE.Mesh(snowCapGeos[idx], snowMat);
+        cap.rotation.x = Math.PI / 2;
+        cap.position.y = tierHeights[idx] - (idx === 0 ? 0.44 : idx === 1 ? 0.36 : 0.3);
+        tree.add(cap);
+
+        // 8 ornaments per tier (4 gold + 4 red)
+        for (let o = 0; o < 8; o += 1) {
+          const theta = (o / 8) * Math.PI * 2 + idx * 0.4;
+          const r = tierRadii[idx];
+          const wx = spec.x + Math.cos(theta) * r * spec.scale;
+          const wy = (tierHeights[idx] - 0.16) * spec.scale;
+          const wz = spec.z + Math.sin(theta) * r * spec.scale;
+          this.tempQuat.identity();
+          this.tempScale.setScalar(spec.scale);
+          this.tempMatrix.compose(
+            new THREE.Vector3(wx, wy, wz),
+            this.tempQuat,
+            this.tempScale,
+          );
+          if (o % 2 === 0 && goldOrnIdx < 24) {
+            goldOrnaments.setMatrixAt(goldOrnIdx, this.tempMatrix);
+            goldOrnIdx += 1;
+          } else if (redOrnIdx < 24) {
+            redOrnaments.setMatrixAt(redOrnIdx, this.tempMatrix);
+            redOrnIdx += 1;
+          }
+        }
+      });
+
+      const star = new THREE.Mesh(starGeo, starMat);
+      star.position.y = 2.66;
+      star.scale.set(1, 1.25, 0.45);
+      tree.add(star);
+
+      this.scene.add(tree);
+    }
+    this.tempScale.set(1, 1, 1);
+    goldOrnaments.instanceMatrix.needsUpdate = true;
+    redOrnaments.instanceMatrix.needsUpdate = true;
+    this.scene.add(goldOrnaments);
+    this.scene.add(redOrnaments);
+
+    // 6 Wrapped Christmas Gift Boxes flanking the machine (keeping front chute clear)
+    const giftSpecs: Array<{
+      x: number;
+      z: number;
+      w: number;
+      h: number;
+      d: number;
+      rotY: number;
+      boxColor: number;
+      ribbonColor: number;
+    }> = [
+      {
+        x: -2.05,
+        z: 0.25,
+        w: 0.62,
+        h: 0.54,
+        d: 0.62,
+        rotY: 0.28,
+        boxColor: BRAND_COLORS.hex.christmasRed,
+        ribbonColor: BRAND_COLORS.hex.goldLight,
+      },
+      {
+        x: -2.58,
+        z: -0.35,
+        w: 0.48,
+        h: 0.42,
+        d: 0.48,
+        rotY: -0.22,
+        boxColor: BRAND_COLORS.hex.christmasPine,
+        ribbonColor: BRAND_COLORS.hex.goldChampagne,
+      },
+      {
+        x: -1.78,
+        z: -0.58,
+        w: 0.42,
+        h: 0.36,
+        d: 0.42,
+        rotY: 0.48,
+        boxColor: BRAND_COLORS.hex.pearl,
+        ribbonColor: BRAND_COLORS.hex.christmasRedBright,
+      },
+      {
+        x: 2.02,
+        z: 0.2,
+        w: 0.58,
+        h: 0.5,
+        d: 0.58,
+        rotY: -0.34,
+        boxColor: BRAND_COLORS.hex.christmasPine,
+        ribbonColor: BRAND_COLORS.hex.goldLight,
+      },
+      {
+        x: 2.55,
+        z: -0.38,
+        w: 0.46,
+        h: 0.4,
+        d: 0.46,
+        rotY: 0.2,
+        boxColor: BRAND_COLORS.hex.christmasRed,
+        ribbonColor: BRAND_COLORS.hex.goldChampagne,
+      },
+      {
+        x: 1.82,
+        z: -0.62,
+        w: 0.44,
+        h: 0.38,
+        d: 0.44,
+        rotY: -0.18,
+        boxColor: BRAND_COLORS.hex.goldPrimary,
+        ribbonColor: BRAND_COLORS.hex.navyPrimary,
+      },
+    ];
+
+    const bowLoopGeo = this.track(new THREE.TorusGeometry(0.085, 0.025, 8, 16));
+    const bowKnotGeo = this.track(new THREE.SphereGeometry(0.042, 10, 8));
+
+    for (const g of giftSpecs) {
+      const giftGroup = new THREE.Group();
+      giftGroup.position.set(g.x, g.h / 2, g.z);
+      giftGroup.rotation.y = g.rotY;
+
+      const boxGeo = this.track(new RoundedBoxGeometry(g.w, g.h, g.d, 2, 0.04));
+      const boxMat = this.track(
+        new THREE.MeshStandardMaterial({
+          color: g.boxColor,
+          roughness: 0.42,
+          metalness: g.boxColor === BRAND_COLORS.hex.goldPrimary ? 0.55 : 0.08,
+        }),
+      );
+      const boxMesh = new THREE.Mesh(boxGeo, boxMat);
+      boxMesh.castShadow = true;
+      boxMesh.receiveShadow = true;
+      giftGroup.add(boxMesh);
+
+      const ribbonMat = this.track(
+        new THREE.MeshStandardMaterial({
+          color: g.ribbonColor,
+          roughness: 0.25,
+          metalness: 0.55,
+        }),
+      );
+
+      const band1Geo = this.track(
+        new THREE.BoxGeometry(g.w + 0.02, g.h + 0.02, 0.085),
+      );
+      const band2Geo = this.track(
+        new THREE.BoxGeometry(0.085, g.h + 0.02, g.d + 0.02),
+      );
+      giftGroup.add(new THREE.Mesh(band1Geo, ribbonMat));
+      giftGroup.add(new THREE.Mesh(band2Geo, ribbonMat));
+
+      const knot = new THREE.Mesh(bowKnotGeo, ribbonMat);
+      knot.position.y = g.h / 2 + 0.025;
+      giftGroup.add(knot);
+
+      for (const dir of [-1, 1]) {
+        const loop = new THREE.Mesh(bowLoopGeo, ribbonMat);
+        loop.position.set(dir * 0.075, g.h / 2 + 0.055, 0);
+        loop.rotation.z = dir * -0.45;
+        loop.rotation.y = Math.PI / 6;
+        giftGroup.add(loop);
+      }
+
+      this.scene.add(giftGroup);
+    }
+  }
+
+  private createSnowField(): THREE.Points {
+    for (let i = 0; i < SNOW_COUNT; i += 1) {
+      const radius = 1.2 + Math.random() * 6.4;
+      const theta = Math.random() * Math.PI * 2;
+      this.snowPositions[i * 3] = Math.cos(theta) * radius;
+      this.snowPositions[i * 3 + 1] = 0.2 + Math.random() * 6.5;
+      this.snowPositions[i * 3 + 2] = Math.sin(theta) * radius;
+      this.snowSpeeds[i] = 0.35 + Math.random() * 0.48;
+      this.snowPhases[i] = Math.random() * Math.PI * 2;
+    }
+
+    const geo = this.track(new THREE.BufferGeometry());
+    geo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(this.snowPositions, 3),
+    );
+
+    const snowTex = this.track(createSnowflakeSpriteTexture());
+    const mat = this.track(
+      new THREE.PointsMaterial({
+        size: 0.14,
+        map: snowTex,
+        color: BRAND_COLORS.hex.snowWhite,
+        transparent: true,
+        opacity: 0.82,
+        depthWrite: false,
+      }),
+    );
+
+    return new THREE.Points(geo, mat);
+  }
+
+  /**
+   * Adds pine garland, holly berries, twinkling lights, Santa hat, bow, and snow to the machine.
+   */
+  private decorateMachineChristmas(): void {
+    // 1. Pine Garland + Berries + Twinkling Bulbs along upper bezel (y = 4.09)
+    const garlandPoints: Array<[number, number, number]> = [];
+    const frontCount = 13;
+    for (let i = 0; i < frontCount; i += 1) {
+      const t = i / (frontCount - 1);
+      const x = -1.24 + t * 2.48;
+      const sag = Math.sin(t * Math.PI) * 0.06;
+      garlandPoints.push([x, 4.08 - sag, 1.13]);
+    }
+    const sideCount = 10;
+    for (let i = 1; i < sideCount; i += 1) {
+      const t = i / sideCount;
+      const z = 1.1 - t * 2.15;
+      const sag = Math.sin(t * Math.PI) * 0.05;
+      garlandPoints.push([-1.33, 4.08 - sag, z]);
+      garlandPoints.push([1.33, 4.08 - sag, z]);
+    }
+
+    const tuftGeo = this.track(new THREE.DodecahedronGeometry(0.11, 0));
+    const pineMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.christmasPine,
+        roughness: 0.78,
+      }),
+    );
+    const garlandInst = this.track(
+      new THREE.InstancedMesh(tuftGeo, pineMat, garlandPoints.length),
+    );
+
+    const berryGeo = this.track(new THREE.SphereGeometry(0.036, 8, 8));
+    const berryMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.christmasRedBright,
+        emissive: BRAND_COLORS.hex.christmasRed,
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
+      }),
+    );
+    const berryPositions: Array<[number, number, number]> = [];
+    const bulbPositions: Array<[number, number, number]> = [];
+
+    garlandPoints.forEach(([gx, gy, gz], idx) => {
+      this.tempQuat.setFromEuler(
+        new THREE.Euler(idx * 0.6, idx * 0.9, idx * 0.4),
+      );
+      this.tempScale.set(1.15, 0.85, 1.0);
+      this.tempMatrix.compose(
+        new THREE.Vector3(gx, gy, gz),
+        this.tempQuat,
+        this.tempScale,
+      );
+      garlandInst.setMatrixAt(idx, this.tempMatrix);
+
+      if (idx % 2 === 0) {
+        bulbPositions.push([gx, gy - 0.06, gz + (gz > 1 ? 0.04 : 0)]);
+      } else {
+        berryPositions.push([gx, gy + 0.04, gz + (gz > 1 ? 0.04 : 0)]);
+      }
+    });
+    this.tempScale.set(1, 1, 1);
+    garlandInst.instanceMatrix.needsUpdate = true;
+    this.machineGroup.add(garlandInst);
+
+    const berryInst = this.track(
+      new THREE.InstancedMesh(berryGeo, berryMat, berryPositions.length),
+    );
+    berryPositions.forEach(([bx, by, bz], i) => {
+      this.tempMatrix.makeTranslation(bx, by, bz);
+      berryInst.setMatrixAt(i, this.tempMatrix);
+    });
+    berryInst.instanceMatrix.needsUpdate = true;
+    this.machineGroup.add(berryInst);
+
+    const bulbGeo = this.track(new THREE.SphereGeometry(0.042, 10, 8));
+    const bulbInst = this.track(
+      new THREE.InstancedMesh(
+        bulbGeo,
+        this.garlandWarmLightMat,
+        bulbPositions.length,
+      ),
+    );
+    bulbPositions.forEach(([lx, ly, lz], i) => {
+      this.tempMatrix.makeTranslation(lx, ly, lz);
+      bulbInst.setMatrixAt(i, this.tempMatrix);
+    });
+    bulbInst.instanceMatrix.needsUpdate = true;
+    this.machineGroup.add(bulbInst);
+
+    // 2. 3D Santa Hat perched playfully on top-left corner of machine roof
+    const santaHat = new THREE.Group();
+    santaHat.position.set(-0.88, 4.92, 0.25);
+    santaHat.rotation.set(0.08, 0.18, 0.26);
+
+    const furMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.9,
+      }),
+    );
+    const velvetRedMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: 0xb61d2d,
+        roughness: 0.72,
+      }),
+    );
+
+    const brimGeo = this.track(new THREE.TorusGeometry(0.34, 0.095, 12, 28));
+    const brim = new THREE.Mesh(brimGeo, furMat);
+    brim.rotation.x = Math.PI / 2;
+    brim.castShadow = true;
+    santaHat.add(brim);
+
+    const hatBaseGeo = this.track(new THREE.CylinderGeometry(0.16, 0.34, 0.45, 24));
+    const hatBase = new THREE.Mesh(hatBaseGeo, velvetRedMat);
+    hatBase.position.y = 0.22;
+    hatBase.castShadow = true;
+    santaHat.add(hatBase);
+
+    const hatTipGeo = this.track(new THREE.ConeGeometry(0.165, 0.46, 22));
+    const hatTip = new THREE.Mesh(hatTipGeo, velvetRedMat);
+    hatTip.position.set(-0.14, 0.56, 0.04);
+    hatTip.rotation.z = 0.62;
+    hatTip.castShadow = true;
+    santaHat.add(hatTip);
+
+    const pomGeo = this.track(new THREE.SphereGeometry(0.095, 14, 12));
+    const pom = new THREE.Mesh(pomGeo, furMat);
+    pom.position.set(-0.29, 0.74, 0.05);
+    pom.castShadow = true;
+    santaHat.add(pom);
+    this.machineGroup.add(santaHat);
+
+    // 3. Festive Red & Gold Bow on top-right marquee corner
+    const bowGroup = new THREE.Group();
+    bowGroup.position.set(1.12, 4.82, 1.13);
+    bowGroup.rotation.z = -0.22;
+
+    const bowRedMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.christmasRedBright,
+        roughness: 0.35,
+        metalness: 0.18,
+      }),
+    );
+    const bowGoldMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.goldLight,
+        metalness: 0.8,
+        roughness: 0.22,
+      }),
+    );
+    const bowLoopGeo = this.track(new THREE.TorusGeometry(0.13, 0.042, 10, 20));
+    for (const dir of [-1, 1]) {
+      const loop = new THREE.Mesh(bowLoopGeo, bowRedMat);
+      loop.position.set(dir * 0.11, 0.04, 0);
+      loop.rotation.z = dir * -0.45;
+      bowGroup.add(loop);
+    }
+    const bowTailGeo = this.track(new THREE.BoxGeometry(0.06, 0.24, 0.025));
+    for (const dir of [-1, 1]) {
+      const tail = new THREE.Mesh(bowTailGeo, bowRedMat);
+      tail.position.set(dir * 0.075, -0.14, 0);
+      tail.rotation.z = dir * 0.3;
+      bowGroup.add(tail);
+    }
+    const bowCenterGeo = this.track(new THREE.SphereGeometry(0.065, 14, 12));
+    bowGroup.add(new THREE.Mesh(bowCenterGeo, bowGoldMat));
+    this.machineGroup.add(bowGroup);
+
+    // 4. Soft snow accent along top-right roof edge
+    const roofSnowMat = this.track(
+      new THREE.MeshStandardMaterial({
+        color: BRAND_COLORS.hex.snowWhite,
+        roughness: 0.8,
+      }),
+    );
+    const roofSnowGeo = this.track(new THREE.SphereGeometry(1, 14, 10));
+    const roofSnow = new THREE.Mesh(roofSnowGeo, roofSnowMat);
+    roofSnow.position.set(0.62, 4.91, 0.28);
+    roofSnow.scale.set(0.58, 0.06, 0.45);
+    this.machineGroup.add(roofSnow);
   }
 
   private createSparkleField(): THREE.Points {
@@ -872,7 +1475,7 @@ export class GachaScene3D {
   }
 
   /**
-   * Builds 60 two-tone capsules using 7 InstancedMeshes (5 top colors + 1 shared bottom + 1 shared seam ring).
+   * Builds 60 two-tone capsules using 8 InstancedMeshes (6 festive top colors + 1 shared bottom + 1 shared seam ring).
    */
   private buildCapsules(): void {
     const topHemiGeo = this.track(
@@ -1494,6 +2097,11 @@ export class GachaScene3D {
 
     const rawDt = this.clock.getDelta();
     const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+    this.festiveElapsed += dt;
+
+    // Gentle Christmas fairy light twinkle
+    this.garlandWarmLightMat.emissiveIntensity =
+      1.45 + Math.sin(this.festiveElapsed * 2.8) * 0.5;
 
     // Update floating golden sparkles
     for (let i = 0; i < SPARKLE_COUNT; i += 1) {
@@ -1505,6 +2113,19 @@ export class GachaScene3D {
     }
     this.sparklePoints.geometry.attributes.position.needsUpdate = true;
     this.sparklePoints.rotation.y += dt * 0.03;
+
+    // Update falling Christmas snowflakes with gentle wind sway
+    for (let i = 0; i < SNOW_COUNT; i += 1) {
+      const xIdx = i * 3;
+      const yIdx = i * 3 + 1;
+      this.snowPositions[yIdx] -= this.snowSpeeds[i] * dt;
+      this.snowPositions[xIdx] +=
+        Math.sin(this.festiveElapsed * 1.15 + this.snowPhases[i]) * 0.16 * dt;
+      if (this.snowPositions[yIdx] < 0.08) {
+        this.snowPositions[yIdx] = 6.6;
+      }
+    }
+    this.snowPoints.geometry.attributes.position.needsUpdate = true;
 
     // Machine shake
     if (this.shakeIntensity > 0.0005) {

@@ -177,6 +177,12 @@ export function createMarqueeTexture(anisotropy = 4): RedrawableTexture {
     }
     ctx.restore();
 
+    // Subtle festive snowflakes across marquee background
+    drawSnowflake(ctx, 880, 72, 20, "rgba(239, 230, 206, 0.25)");
+    drawSnowflake(ctx, 940, 128, 15, "rgba(239, 230, 206, 0.2)");
+    drawSnowflake(ctx, 760, 148, 13, "rgba(239, 230, 206, 0.18)");
+    drawSnowflake(ctx, 76, 66, 14, "rgba(239, 230, 206, 0.22)");
+
     // Inner champagne gold frame
     ctx.strokeStyle = BRAND_COLORS.goldPrimary;
     ctx.lineWidth = 5;
@@ -187,6 +193,10 @@ export function createMarqueeTexture(anisotropy = 4): RedrawableTexture {
     ctx.lineWidth = 1.5;
     drawRoundedRect(ctx, 28, 28, w - 56, h - 56, 16);
     ctx.stroke();
+
+    // Holly leaf accents at upper corners
+    drawHollyCorner(ctx, 50, 48, 0.9, false);
+    drawHollyCorner(ctx, w - 50, 48, 0.9, true);
 
     // Official brand logo
     const logoImg = getBrandLogoImage(() => draw());
@@ -218,8 +228,8 @@ export function createMarqueeTexture(anisotropy = 4): RedrawableTexture {
 
     ctx.fillStyle = BRAND_COLORS.navyDeepest;
     ctx.textAlign = "center";
-    ctx.font = '700 29px "Prompt", sans-serif';
-    ctx.fillText("★  NEW YEAR LUCKY DRAW 2027  ★", 593, 230);
+    ctx.font = '700 24px "Prompt", sans-serif';
+    ctx.fillText("★  MERRY CHRISTMAS & NEW YEAR 2027  ★", 593, 230);
 
     texture.needsUpdate = true;
   };
@@ -516,8 +526,77 @@ export function createKnobFaceTexture(anisotropy = 4): RedrawableTexture {
   return { texture, redraw: draw };
 }
 
+function drawSnowflake(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  color: string,
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1.2, radius * 0.11);
+  ctx.lineCap = "round";
+
+  for (let i = 0; i < 6; i += 1) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 3);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -radius);
+    ctx.moveTo(0, -radius * 0.55);
+    ctx.lineTo(-radius * 0.24, -radius * 0.78);
+    ctx.moveTo(0, -radius * 0.55);
+    ctx.lineTo(radius * 0.24, -radius * 0.78);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawHollyCorner(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale = 1,
+  flipX = false,
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(flipX ? -scale : scale, scale);
+
+  // Two pine-green holly leaves
+  ctx.fillStyle = BRAND_COLORS.christmasPineLight;
+  ctx.strokeStyle = BRAND_COLORS.goldLight;
+  ctx.lineWidth = 1.4;
+  for (const angle of [-0.45, 0.35]) {
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.ellipse(16, 0, 16, 7.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Three festive red holly berries
+  ctx.fillStyle = BRAND_COLORS.christmasRedBright;
+  for (const [bx, by] of [
+    [-2, -2],
+    [5, -5],
+    [3, 4],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(bx, by, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 /**
- * Tilted festive NEW YEAR badge sticker for lower body.
+ * Tilted festive MERRY X'MAS badge sticker for lower body.
  */
 export function createNewYearStickerTexture(
   anisotropy = 4,
@@ -532,7 +611,8 @@ export function createNewYearStickerTexture(
     ctx.clearRect(0, 0, 512, 256);
 
     const grad = ctx.createLinearGradient(0, 0, 512, 256);
-    grad.addColorStop(0, BRAND_COLORS.navyPrimary);
+    grad.addColorStop(0, BRAND_COLORS.christmasRed);
+    grad.addColorStop(0.55, "#8E1B28");
     grad.addColorStop(1, BRAND_COLORS.navyDark);
     ctx.fillStyle = grad;
     drawRoundedRect(ctx, 18, 22, 476, 212, 34);
@@ -543,13 +623,16 @@ export function createNewYearStickerTexture(
     drawRoundedRect(ctx, 18, 22, 476, 212, 34);
     ctx.stroke();
 
+    drawSnowflake(ctx, 74, 82, 20, "rgba(239, 230, 206, 0.35)");
+    drawSnowflake(ctx, 438, 174, 22, "rgba(239, 230, 206, 0.35)");
+
     ctx.fillStyle = BRAND_COLORS.goldChampagne;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '700 66px "Playfair Display", Georgia, serif';
-    ctx.fillText("NEW YEAR", 256, 108);
+    ctx.font = '700 54px "Playfair Display", Georgia, serif';
+    ctx.fillText("MERRY X'MAS", 256, 108);
 
-    ctx.fillStyle = BRAND_COLORS.goldPrimary;
+    ctx.fillStyle = BRAND_COLORS.goldLight;
     ctx.font = '700 34px "Prompt", sans-serif';
     ctx.fillText("★ 2027 ★", 256, 178);
 
@@ -561,7 +644,7 @@ export function createNewYearStickerTexture(
 }
 
 /**
- * 3D hinged chute flap texture with PUSH label.
+ * 3D hinged chute flap texture with PUSH label and snowflakes.
  */
 export function createPushFlapTexture(anisotropy = 4): RedrawableTexture {
   const canvas = document.createElement("canvas");
@@ -581,6 +664,9 @@ export function createPushFlapTexture(anisotropy = 4): RedrawableTexture {
     ctx.lineWidth = 8;
     drawRoundedRect(ctx, 16, 16, 480, 224, 24);
     ctx.stroke();
+
+    drawSnowflake(ctx, 68, 68, 18, "rgba(212, 195, 154, 0.4)");
+    drawSnowflake(ctx, 444, 68, 18, "rgba(212, 195, 154, 0.4)");
 
     ctx.fillStyle = BRAND_COLORS.goldChampagne;
     ctx.textAlign = "center";
@@ -605,7 +691,7 @@ export function createPushFlapTexture(anisotropy = 4): RedrawableTexture {
 }
 
 /**
- * Vertical graphic panel texture: LUCKY DRAW / 2027 EDITION.
+ * Vertical graphic panel texture: CHRISTMAS / LUCKY DRAW 2027.
  */
 export function createEditionSideTexture(anisotropy = 4): RedrawableTexture {
   const canvas = document.createElement("canvas");
@@ -623,6 +709,9 @@ export function createEditionSideTexture(anisotropy = 4): RedrawableTexture {
     drawRoundedRect(ctx, 16, 16, 224, 736, 22);
     ctx.stroke();
 
+    drawSnowflake(ctx, 128, 72, 24, "rgba(239, 230, 206, 0.42)");
+    drawSnowflake(ctx, 128, 696, 24, "rgba(239, 230, 206, 0.42)");
+
     ctx.save();
     ctx.translate(128, 384);
     ctx.rotate(-Math.PI / 2);
@@ -630,12 +719,12 @@ export function createEditionSideTexture(anisotropy = 4): RedrawableTexture {
     ctx.textBaseline = "middle";
 
     ctx.fillStyle = BRAND_COLORS.goldChampagne;
-    ctx.font = '700 44px "Playfair Display", Georgia, serif';
-    ctx.fillText("LUCKY DRAW", 0, -24);
+    ctx.font = '700 42px "Playfair Display", Georgia, serif';
+    ctx.fillText("CHRISTMAS", 0, -24);
 
-    ctx.fillStyle = BRAND_COLORS.goldPrimary;
-    ctx.font = '600 28px "Prompt", sans-serif';
-    ctx.fillText("2027 EDITION", 0, 28);
+    ctx.fillStyle = BRAND_COLORS.goldLight;
+    ctx.font = '600 26px "Prompt", sans-serif';
+    ctx.fillText("LUCKY DRAW 2027", 0, 28);
     ctx.restore();
 
     texture.needsUpdate = true;
