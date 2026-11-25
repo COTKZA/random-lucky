@@ -1,5 +1,5 @@
 import {
-  Lock,
+  LogOut,
   Maximize2,
   Minimize2,
   Moon,
@@ -162,7 +162,7 @@ export function AppShell() {
                     title="ล็อกออกจากโหมดผู้จัดงาน (Admin)"
                     className="flex h-8 cursor-pointer items-center gap-1.5 px-2.5 text-xs font-medium text-[var(--wl-text-muted)] transition-colors hover:bg-rose-500/15 hover:text-rose-300"
                   >
-                    <Lock className="h-3.5 w-3.5" />
+                    <LogOut className="h-3.5 w-3.5" />
                     <span className="hidden lg:inline">ล็อก</span>
                   </button>
                 </>
