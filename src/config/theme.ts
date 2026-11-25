@@ -65,7 +65,7 @@ export const THEME_CONFIG: AppThemeConfig = {
   projectName: "Happy New Year",
   eventYear: "2027",
   eventHeadline: "Happy New Year 2027",
-  eventSubtitle: "ต้อนรับปีใหม่ 2027",
+  eventSubtitle: "ยินต้อนรับปีใหม่ 2027",
   companyName: "The Carpet Maker (Thailand) Co., Ltd.",
   companyTagline: "Luxury Handcrafted Carpets • Est. 1986 • Ban Phai, Khon Kaen",
   celebrationWish: "ขอให้โชคดีตลอดปี 2027",

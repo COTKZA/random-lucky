@@ -9,11 +9,26 @@ export { normalizeParticipants, type NormalizedParticipantsResult };
  * Uses Vite's raw eager glob to read src/data/data.json (strictly read-only)
  * without crashing builds if the file is absent on a fresh clone.
  */
-const realDataModules = import.meta.glob<string>("../data/data.json", {
+const realDataModules = import.meta.glob<string>("@/data/data.json", {
   eager: true,
   query: "?raw",
   import: "default",
 });
+
+/**
+ * Returns a fast deterministic fingerprint of src/data/data.json so the app can
+ * automatically refresh cached participant names/departments when data.json is edited.
+ */
+export function getBundledDataSignature(): string {
+  const rawContents: string | undefined = Object.values(realDataModules)[0];
+  if (typeof rawContents !== "string") return "missing";
+  let h = 2166136261;
+  for (let i = 0; i < rawContents.length; i++) {
+    h ^= rawContents.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `${rawContents.length}:${(h >>> 0).toString(16)}`;
+}
 
 export function loadInitialParticipants(): NormalizedParticipantsResult {
   const rawContents: string | undefined = Object.values(realDataModules)[0];

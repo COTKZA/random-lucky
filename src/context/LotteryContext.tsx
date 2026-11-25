@@ -10,6 +10,7 @@ import {
 import { DEFAULT_PRIZES } from "@/config/defaultPrizes";
 import { THEME_CONFIG } from "@/config/theme";
 import {
+  getBundledDataSignature,
   loadInitialParticipants,
   parseUploadedParticipantsJson,
 } from "@/lib/loadParticipants";
@@ -53,6 +54,7 @@ function createFreshState(): AppPersistedState {
 
   return {
     version: STATE_VERSION,
+    dataSignature: getBundledDataSignature(),
     participants,
     loadReport: report,
     prizes,
@@ -116,6 +118,31 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppPersistedState>(() => {
     const saved = loadPersistedState();
     if (saved) {
+      const currentSig = getBundledDataSignature();
+      if (
+        saved.loadReport.source === "data.json" &&
+        saved.dataSignature !== currentSig
+      ) {
+        const fresh = loadInitialParticipants();
+        const prevById = new Map(saved.participants.map((p) => [p.id, p]));
+        const mergedParticipants = fresh.participants.map((p) => {
+          const prev = prevById.get(p.id);
+          return prev
+            ? {
+                ...p,
+                present: prev.present,
+                disqualified: prev.disqualified,
+              }
+            : p;
+        });
+        return {
+          ...saved,
+          dataSignature: currentSig,
+          participants: mergedParticipants,
+          loadReport: fresh.report,
+          settings: { ...DEFAULT_SETTINGS, ...saved.settings },
+        };
+      }
       return {
         ...saved,
         settings: { ...DEFAULT_SETTINGS, ...saved.settings },

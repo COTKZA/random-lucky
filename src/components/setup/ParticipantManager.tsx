@@ -57,17 +57,37 @@ export function ParticipantManager() {
   );
 
   const departments = useMemo(() => {
-    const set = new Set<string>();
+    const groups = new Map<string, { key: string; label: string; count: number }>();
     for (const p of state.participants) {
-      if (p.department) set.add(p.department);
+      const clean = p.department.trim();
+      if (!clean) continue;
+      const key = clean
+        .replace(/\s*&\s*/g, "&")
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+      const existing = groups.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        groups.set(key, { key, label: clean, count: 1 });
+      }
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "th"));
+    return Array.from(groups.values()).sort((a, b) =>
+      a.label.localeCompare(b.label, "th"),
+    );
   }, [state.participants]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return state.participants.filter((p) => {
-      if (deptFilter !== "all" && p.department !== deptFilter) return false;
+      if (deptFilter !== "all") {
+        const pKey = p.department
+          .trim()
+          .replace(/\s*&\s*/g, "&")
+          .replace(/\s+/g, " ")
+          .toLowerCase();
+        if (pKey !== deptFilter) return false;
+      }
       if (statusFilter === "present" && !p.present) return false;
       if (statusFilter === "absent" && p.present) return false;
       if (statusFilter === "won" && !wonSet.has(p.id)) return false;
@@ -288,9 +308,10 @@ export function ParticipantManager() {
             />
             <input
               type="text"
+              list="cmt-departments-list"
               value={newDept}
               onChange={(e) => setNewDept(e.target.value)}
-              placeholder="แผนก (ไม่บังคับ)"
+              placeholder="แผนก (เลือกหรือพิมพ์ใหม่)"
               className="sm:col-span-3 border border-[var(--wl-border)] bg-[var(--wl-bg)]/55 px-3 py-2 text-sm text-[var(--wl-text)] outline-none focus:border-[var(--wl-accent)]"
             />
             <div className="sm:col-span-2 flex items-center justify-between gap-2">
@@ -347,11 +368,16 @@ export function ParticipantManager() {
             >
               <option value="all">ทุกแผนก ({departments.length})</option>
               {departments.map((d) => (
-                <option key={d} value={d}>
-                  {d}
+                <option key={d.key} value={d.key}>
+                  {d.label} ({d.count})
                 </option>
               ))}
             </select>
+            <datalist id="cmt-departments-list">
+              {departments.map((d) => (
+                <option key={d.key} value={d.label} />
+              ))}
+            </datalist>
 
             <select
               value={statusFilter}
@@ -490,6 +516,7 @@ export function ParticipantManager() {
                         {isEditing ? (
                           <input
                             type="text"
+                            list="cmt-departments-list"
                             value={editDept}
                             onChange={(e) => setEditDept(e.target.value)}
                             className="w-full border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs"

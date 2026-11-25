@@ -97,6 +97,7 @@ export interface PendingDrawCandidate {
 
 export interface AppPersistedState {
   version: number;
+  dataSignature?: string;
   participants: Participant[];
   loadReport: LoadReport;
   prizes: Prize[];

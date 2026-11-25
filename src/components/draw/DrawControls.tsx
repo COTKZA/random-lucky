@@ -158,7 +158,7 @@ export function DrawControls({
           type="button"
           onClick={onStartDraw}
           disabled={!canDraw}
-          className={`flex flex-1 cursor-pointer items-center justify-center gap-3 px-7 py-3 font-thai text-base font-semibold tracking-wide lg:flex-none ${
+          className={`flex flex-1 cursor-pointer items-center justify-center gap-3 px-8 py-3 font-thai text-base font-semibold tracking-wide lg:min-w-[228px] lg:flex-none ${
             canDraw
               ? "btn-atelier-primary"
               : "cursor-not-allowed border border-[var(--wl-border)] bg-[var(--wl-bg)]/50 text-[var(--wl-text-muted)] opacity-75"
