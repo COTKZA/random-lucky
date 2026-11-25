@@ -1,0 +1,198 @@
+import {
+  DEFAULT_PRIZE_NAME,
+  DRAW_COUNT_OPTIONS,
+  PRIZE_PRESETS,
+  STORAGE_KEY,
+  STORAGE_VERSION,
+} from "@/constants/brand";
+import type {
+  DrawCount,
+  DrawRecord,
+  LuckyDrawSettings,
+  Participant,
+  PersistedLuckyDrawState,
+  PrizeItem,
+} from "@/types/luckyDraw";
+
+function isDrawCount(value: unknown): value is DrawCount {
+  return (
+    typeof value === "number" &&
+    (DRAW_COUNT_OPTIONS as readonly number[]).includes(value)
+  );
+}
+
+function normalizeWinner(input: unknown): Participant | null {
+  if (!input || typeof input !== "object") {
+    return null;
+  }
+  const obj = input as Record<string, unknown>;
+  if (typeof obj.raw !== "string" || typeof obj.name !== "string") {
+    return null;
+  }
+  return {
+    raw: obj.raw,
+    code: typeof obj.code === "string" ? obj.code : "",
+    name: obj.name,
+    department: typeof obj.department === "string" ? obj.department : "",
+  };
+}
+
+function normalizeRecord(input: unknown): DrawRecord | null {
+  if (!input || typeof input !== "object") {
+    return null;
+  }
+  const obj = input as Record<string, unknown>;
+  if (
+    typeof obj.id !== "string" ||
+    typeof obj.round !== "number" ||
+    typeof obj.timestamp !== "string" ||
+    typeof obj.prizeName !== "string" ||
+    !Array.isArray(obj.winners)
+  ) {
+    return null;
+  }
+
+  const winners: Participant[] = [];
+  for (const w of obj.winners) {
+    const normalized = normalizeWinner(w);
+    if (normalized) {
+      winners.push(normalized);
+    }
+  }
+
+  return {
+    id: obj.id,
+    round: obj.round,
+    timestamp: obj.timestamp,
+    prizeName: obj.prizeName,
+    winners,
+  };
+}
+
+function clampPrizeQuantity(value: unknown, fallback = 1): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return fallback;
+  }
+  return Math.max(1, Math.min(9999, Math.floor(value)));
+}
+
+function normalizePrizePresets(input: unknown): PrizeItem[] {
+  if (!Array.isArray(input)) {
+    return PRIZE_PRESETS.map((p) => ({ ...p }));
+  }
+  const seen = new Set<string>();
+  const normalized: PrizeItem[] = [];
+  for (const item of input) {
+    if (typeof item === "string") {
+      const trimmed = item.trim();
+      if (trimmed.length > 0 && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        const matchingDefault = PRIZE_PRESETS.find((p) => p.name === trimmed);
+        normalized.push({
+          name: trimmed,
+          quantity: matchingDefault?.quantity ?? 1,
+        });
+      }
+    } else if (item && typeof item === "object") {
+      const obj = item as Record<string, unknown>;
+      if (typeof obj.name === "string") {
+        const trimmed = obj.name.trim();
+        if (trimmed.length > 0 && !seen.has(trimmed)) {
+          seen.add(trimmed);
+          normalized.push({
+            name: trimmed,
+            quantity: clampPrizeQuantity(obj.quantity, 1),
+          });
+        }
+      }
+    }
+  }
+  return normalized.length > 0
+    ? normalized
+    : PRIZE_PRESETS.map((p) => ({ ...p }));
+}
+
+function normalizeSettings(input: unknown): LuckyDrawSettings {
+  const obj =
+    input && typeof input === "object"
+      ? (input as Record<string, unknown>)
+      : {};
+  return {
+    prizeName:
+      typeof obj.prizeName === "string" && obj.prizeName.trim().length > 0
+        ? obj.prizeName
+        : DEFAULT_PRIZE_NAME,
+    prizePresets: normalizePrizePresets(obj.prizePresets),
+    drawCount: isDrawCount(obj.drawCount) ? obj.drawCount : 1,
+    noRepeat: typeof obj.noRepeat === "boolean" ? obj.noRepeat : true,
+    soundEnabled:
+      typeof obj.soundEnabled === "boolean" ? obj.soundEnabled : true,
+  };
+}
+
+/**
+ * Loads and validates persisted Lucky Draw state from localStorage.
+ */
+export function loadLuckyDrawState(): PersistedLuckyDrawState | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") {
+      return null;
+    }
+    const obj = parsed as Record<string, unknown>;
+    if (obj.version !== STORAGE_VERSION || !Array.isArray(obj.participants)) {
+      return null;
+    }
+
+    const participants = obj.participants.filter(
+      (item): item is string =>
+        typeof item === "string" && item.trim().length > 0,
+    );
+
+    const history: DrawRecord[] = [];
+    if (Array.isArray(obj.history)) {
+      for (const item of obj.history) {
+        const normalized = normalizeRecord(item);
+        if (normalized) {
+          history.push(normalized);
+        }
+      }
+    }
+
+    return {
+      version: STORAGE_VERSION,
+      participants,
+      history,
+      settings: normalizeSettings(obj.settings),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Persists Lucky Draw state to localStorage safely.
+ */
+export function saveLuckyDrawState(state: PersistedLuckyDrawState): boolean {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Clears saved Lucky Draw state from localStorage.
+ */
+export function clearLuckyDrawState(): void {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors in restricted environments.
+  }
+}

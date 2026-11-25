@@ -1,7 +1,431 @@
-const Home = () => {
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AdminDrawer } from "@/components/AdminDrawer";
+import {
+  ConfettiCanvas,
+  type ConfettiCanvasHandle,
+} from "@/components/ConfettiCanvas";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import {
+  Scene3DCanvas,
+  type Scene3DCanvasHandle,
+} from "@/components/Scene3DCanvas";
+import { StageHud } from "@/components/StageHud";
+import { ToastContainer } from "@/components/ToastContainer";
+import { WinnerModal } from "@/components/WinnerModal";
+import { SoundEngine } from "@/engines/soundEngine";
+import { useLuckyDraw } from "@/hooks/useLuckyDraw";
+import { useToasts } from "@/hooks/useToasts";
+import type {
+  ConfirmDialogOptions,
+  MachineHudSnapshot,
+} from "@/types/luckyDraw";
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
   return (
-    <div>Home</div>
-  )
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    target.isContentEditable
+  );
 }
 
-export default Home
+export default function Home() {
+  const {
+    participants,
+    history,
+    settings,
+    remainingCount,
+    totalCount,
+    totalWinnersCount,
+    prizeAwardedCounts,
+    activePrizeTotal,
+    activePrizeRemaining,
+    isDrawing,
+    activeRecord,
+    lockDraw,
+    unlockDraw,
+    commitDrawWinners,
+    closeWinnerModal,
+    updateSettings,
+    addPrizePreset,
+    updatePrizePreset,
+    deletePrizePreset,
+    replaceParticipants,
+    resetToSampleParticipants,
+    clearHistory,
+    exportHistoryCsv,
+  } = useLuckyDraw();
+
+  const { toasts, addToast, dismissToast } = useToasts();
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [confirmDialog, setConfirmDialog] =
+    useState<ConfirmDialogOptions | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const sceneRef = useRef<Scene3DCanvasHandle | null>(null);
+  const confettiRef = useRef<ConfettiCanvasHandle | null>(null);
+  const soundRef = useRef<SoundEngine | null>(null);
+
+  useEffect(() => {
+    const sound = new SoundEngine(settings.soundEnabled);
+    soundRef.current = sound;
+    return () => {
+      sound.dispose();
+      soundRef.current = null;
+    };
+    // Only instantiate and dispose SoundEngine once on mount/unmount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    soundRef.current?.setEnabled(settings.soundEnabled);
+  }, [settings.soundEnabled]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, []);
+
+  const machineSnapshot = useMemo<MachineHudSnapshot>(
+    () => ({
+      prizeName: settings.prizeName,
+      remainingCount,
+      totalCount,
+      drawCount: settings.drawCount,
+      isDrawing,
+      prizeRemaining: activePrizeRemaining,
+      prizeTotal: activePrizeTotal,
+    }),
+    [
+      settings.prizeName,
+      settings.drawCount,
+      remainingCount,
+      totalCount,
+      isDrawing,
+      activePrizeRemaining,
+      activePrizeTotal,
+    ],
+  );
+
+  const handleStartDraw = useCallback(async () => {
+    if (activePrizeRemaining !== null && activePrizeRemaining <= 0) {
+      addToast(
+        `รางวัล "${settings.prizeName}" แจกครบจำนวนแล้ว กรุณาเลือกรางวัลอื่นหรือเพิ่มจำนวนรางวัล`,
+        "warning",
+      );
+      return;
+    }
+
+    if (remainingCount === 0) {
+      addToast(
+        "ไม่มีผู้มีสิทธิ์คงเหลือ กรุณาเพิ่มรายชื่อหรือล้างประวัติการสุ่ม",
+        "warning",
+      );
+      return;
+    }
+
+    if (!lockDraw()) {
+      return;
+    }
+
+    closeWinnerModal();
+
+    try {
+      const sound = soundRef.current;
+      if (sceneRef.current && sound) {
+        await sceneRef.current.playDrawSequence(sound);
+      }
+
+      const record = commitDrawWinners();
+      if (!record) {
+        addToast("ไม่สามารถสุ่มผู้โชคดีได้ กรุณาตรวจสอบรายชื่อ", "warning");
+        return;
+      }
+
+      confettiRef.current?.burst(record.winners.length > 1 ? 1.25 : 1);
+      soundRef.current?.playFanfare();
+    } finally {
+      unlockDraw();
+    }
+  }, [
+    addToast,
+    closeWinnerModal,
+    commitDrawWinners,
+    lockDraw,
+    remainingCount,
+    activePrizeRemaining,
+    settings.prizeName,
+    unlockDraw,
+  ]);
+
+  const handleCloseWinnerModal = useCallback(() => {
+    closeWinnerModal();
+    sceneRef.current?.resetHeroCapsule();
+  }, [closeWinnerModal]);
+
+  const handleSpinAgain = useCallback(() => {
+    sceneRef.current?.resetHeroCapsule();
+    void handleStartDraw();
+  }, [handleStartDraw]);
+
+  const handleToggleSound = useCallback(() => {
+    const next = !settings.soundEnabled;
+    updateSettings({ soundEnabled: next });
+    addToast(next ? "เปิดเสียงเอฟเฟกต์แล้ว" : "ปิดเสียงเอฟเฟกต์แล้ว", "info");
+  }, [addToast, settings.soundEnabled, updateSettings]);
+
+  const handleResetCamera = useCallback(() => {
+    sceneRef.current?.resetCamera();
+  }, []);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      addToast("เบราว์เซอร์ไม่อนุญาตให้สลับโหมดเต็มจอในขณะนี้", "warning");
+    }
+  }, [addToast]);
+
+  const handleSaveParticipants = useCallback(
+    (list: string[]) => {
+      replaceParticipants(list);
+      addToast(
+        `บันทึกรายชื่อสำเร็จ ${list.length.toLocaleString("th-TH")} คน`,
+        "success",
+      );
+    },
+    [addToast, replaceParticipants],
+  );
+
+  const handleRequestResetSample = useCallback(() => {
+    setConfirmDialog({
+      title: "รีเซ็ตเป็นรายชื่อตัวอย่าง 600 คน?",
+      message:
+        "รายชื่อปัจจุบันทั้งหมดจะถูกแทนที่ด้วยพนักงานตัวอย่าง 600 คน (TCM-001 ถึง TCM-600 พร้อมแผนก)",
+      confirmLabel: "รีเซ็ตรายชื่อ",
+      tone: "gold",
+      onConfirm: () => {
+        const count = resetToSampleParticipants();
+        addToast(
+          `รีเซ็ตเป็นรายชื่อตัวอย่าง ${count.toLocaleString("th-TH")} คนแล้ว`,
+          "success",
+        );
+      },
+    });
+  }, [addToast, resetToSampleParticipants]);
+
+  const handleRequestClearHistory = useCallback(() => {
+    setConfirmDialog({
+      title: "ยืนยันการล้างประวัติการสุ่ม?",
+      message:
+        "ประวัติการสุ่มรางวัลทั้งหมดจะถูกลบ และผู้ที่เคยได้รับรางวัลจะกลับมามีสิทธิ์ลุ้นใหม่อีกครั้ง",
+      confirmLabel: "ล้างประวัติทั้งหมด",
+      tone: "danger",
+      onConfirm: () => {
+        clearHistory();
+        sceneRef.current?.resetHeroCapsule();
+        addToast("ล้างประวัติการสุ่มทั้งหมดเรียบร้อยแล้ว", "success");
+      },
+    });
+  }, [addToast, clearHistory]);
+
+  const handleExportCsv = useCallback(() => {
+    exportHistoryCsv();
+    addToast("ส่งออกผลรางวัลเป็นไฟล์ CSV แล้ว", "success");
+  }, [addToast, exportHistoryCsv]);
+
+  const handleAddPrizePreset = useCallback(
+    (name: string, quantity: number): boolean => {
+      const res = addPrizePreset(name, quantity);
+      if (!res.ok) {
+        const msg =
+          res.reason === "duplicate"
+            ? "มีชื่อรางวัลนี้อยู่ในรายการแล้ว"
+            : res.reason === "invalidQuantity"
+              ? "กรุณาระบุจำนวนรางวัลตั้งแต่ 1 ขึ้นไป"
+              : "กรุณาระบุชื่อรางวัลก่อนเพิ่ม";
+        addToast(msg, "warning");
+        return false;
+      }
+      addToast(
+        `เพิ่มรางวัล "${name.trim()}" (${quantity} รางวัล) แล้ว`,
+        "success",
+      );
+      return true;
+    },
+    [addPrizePreset, addToast],
+  );
+
+  const handleUpdatePrizePreset = useCallback(
+    (index: number, newName: string, newQuantity: number): boolean => {
+      const res = updatePrizePreset(index, newName, newQuantity);
+      if (!res.ok) {
+        const msg =
+          res.reason === "duplicate"
+            ? "มีชื่อรางวัลนี้อยู่ในรายการแล้ว"
+            : res.reason === "invalidQuantity"
+              ? "กรุณาระบุจำนวนรางวัลตั้งแต่ 1 ขึ้นไป"
+              : "กรุณาระบุชื่อรางวัลให้ถูกต้อง";
+        addToast(msg, "warning");
+        return false;
+      }
+      addToast(
+        `อัปเดต "${newName.trim()}" (${newQuantity} รางวัล) แล้ว`,
+        "success",
+      );
+      return true;
+    },
+    [addToast, updatePrizePreset],
+  );
+
+  const handleDeletePrizePreset = useCallback(
+    (index: number) => {
+      const res = deletePrizePreset(index);
+      if (!res.ok) {
+        addToast("ต้องมีรายการรางวัลอย่างน้อย 1 รายการ", "warning");
+        return;
+      }
+      addToast("ลบรายการรางวัลเรียบร้อยแล้ว", "info");
+    },
+    [addToast, deletePrizePreset],
+  );
+
+  // Global keyboard shortcuts: Space to draw, Escape to dismiss overlays
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (confirmDialog) {
+          event.preventDefault();
+          setConfirmDialog(null);
+          return;
+        }
+        if (activeRecord) {
+          event.preventDefault();
+          handleCloseWinnerModal();
+          return;
+        }
+        if (adminOpen) {
+          event.preventDefault();
+          setAdminOpen(false);
+        }
+        return;
+      }
+
+      if (event.code === "Space" && !event.repeat) {
+        if (
+          isEditableElement(event.target) ||
+          confirmDialog ||
+          adminOpen ||
+          activeRecord ||
+          isDrawing
+        ) {
+          return;
+        }
+        event.preventDefault();
+        void handleStartDraw();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [
+    activeRecord,
+    adminOpen,
+    confirmDialog,
+    handleCloseWinnerModal,
+    handleStartDraw,
+    isDrawing,
+  ]);
+
+  return (
+    <main className="relative h-dvh w-screen overflow-hidden select-none">
+      {/* 3D Interactive Gacha Stage */}
+      <Scene3DCanvas
+        ref={sceneRef}
+        snapshot={machineSnapshot}
+        onKnobClick={() => {
+          void handleStartDraw();
+        }}
+      />
+
+      {/* Confetti Celebration Overlay */}
+      <ConfettiCanvas ref={confettiRef} />
+
+      {/* Stage HUD */}
+      <StageHud
+        prizeName={settings.prizeName}
+        prizeRemaining={activePrizeRemaining}
+        prizeTotal={activePrizeTotal}
+        remainingCount={remainingCount}
+        totalCount={totalCount}
+        totalWinnersCount={totalWinnersCount}
+        soundEnabled={settings.soundEnabled}
+        isFullscreen={isFullscreen}
+        isDrawing={isDrawing}
+        onToggleSound={handleToggleSound}
+        onResetCamera={handleResetCamera}
+        onToggleFullscreen={() => {
+          void handleToggleFullscreen();
+        }}
+        onOpenAdmin={() => setAdminOpen(true)}
+      />
+
+      {/* Winner Celebration Modal */}
+      <WinnerModal
+        record={activeRecord}
+        remainingCount={remainingCount}
+        prizeRemaining={activePrizeRemaining}
+        prizeTotal={activePrizeTotal}
+        onClose={handleCloseWinnerModal}
+        onSpinAgain={handleSpinAgain}
+      />
+
+      {/* Admin Slide-Over Drawer */}
+      <AdminDrawer
+        open={adminOpen}
+        participants={participants}
+        history={history}
+        settings={settings}
+        totalCount={totalCount}
+        remainingCount={remainingCount}
+        totalWinnersCount={totalWinnersCount}
+        prizeAwardedCounts={prizeAwardedCounts}
+        isDrawing={isDrawing}
+        onClose={() => setAdminOpen(false)}
+        onUpdateSettings={updateSettings}
+        onAddPrizePreset={handleAddPrizePreset}
+        onUpdatePrizePreset={handleUpdatePrizePreset}
+        onDeletePrizePreset={handleDeletePrizePreset}
+        onSaveParticipants={handleSaveParticipants}
+        onRequestResetSample={handleRequestResetSample}
+        onRequestClearHistory={handleRequestClearHistory}
+        onExportCsv={handleExportCsv}
+        onImportError={(msg) => addToast(msg, "error")}
+      />
+
+      {/* Custom Confirmation Dialog */}
+      <ConfirmDialog
+        dialog={confirmDialog}
+        onClose={() => setConfirmDialog(null)}
+      />
+
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+    </main>
+  );
+}

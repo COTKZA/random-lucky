@@ -1,0 +1,71 @@
+import type { PrizeItem } from "@/types/luckyDraw";
+
+export const BRAND_COLORS = {
+  navyDeepest: "#191C2C",
+  navyDark: "#24283D",
+  navyPrimary: "#363A55",
+  navyHighlight: "#474C6D",
+  navyGlow: "#585E84",
+  studioFloor: "#22263B",
+
+  goldDarkest: "#7E6E49",
+  goldDark: "#9E8B5F",
+  goldPrimary: "#B39F71",
+  goldLight: "#D4C39A",
+  goldChampagne: "#EFE6CE",
+
+  white: "#FFFFFF",
+  pearl: "#F1F1F3",
+  pearlMuted: "#E0E0E3",
+
+  ledReady: "#34D399",
+  ledDrawing: "#D4C39A",
+
+  hex: {
+    navyDeepest: 0x191c2c,
+    navyDark: 0x24283d,
+    navyPrimary: 0x363a55,
+    navyHighlight: 0x474c6d,
+    navyGlow: 0x585e84,
+    studioFloor: 0x22263b,
+    goldDarkest: 0x7e6e49,
+    goldDark: 0x9e8b5f,
+    goldPrimary: 0xb39f71,
+    goldLight: 0xd4c39a,
+    goldChampagne: 0xefe6ce,
+    white: 0xffffff,
+    pearl: 0xf1f1f3,
+    pearlMuted: 0xe0e0e3,
+    ledReady: 0x34d399,
+    ledDrawing: 0xd4c39a,
+  },
+} as const;
+
+export const COMPANY_NAME = "The Carpet Maker Thailand";
+export const EVENT_TITLE = "New Year Lucky Draw 2027";
+export const DEFAULT_PRIZE_NAME = "รางวัลพิเศษ New Year 2027";
+
+export const PRIZE_PRESETS: readonly PrizeItem[] = [
+  { name: "รางวัลใหญ่ Grand Prize 2027", quantity: 1 },
+  { name: "รางวัลทองคำแท่ง / ทองรูปพรรณ", quantity: 3 },
+  { name: "รางวัลพิเศษ New Year 2027", quantity: 10 },
+  { name: "รางวัลขวัญใจพนักงาน", quantity: 20 },
+];
+
+export const SAMPLE_DEPARTMENTS: readonly string[] = [
+  "ฝ่ายผลิต",
+  "ฝ่ายออกแบบ",
+  "ฝ่ายควบคุมคุณภาพ",
+  "ฝ่ายย้อมสีและเส้นใย",
+  "ฝ่ายคลังสินค้า",
+  "ฝ่ายขายและการตลาด",
+  "ฝ่ายบัญชีและการเงิน",
+  "ฝ่ายทรัพยากรบุคคล",
+  "ฝ่ายวิศวกรรม",
+  "ฝ่ายไอที",
+];
+
+export const DRAW_COUNT_OPTIONS = [1, 3, 5, 10] as const;
+export const DEFAULT_SAMPLE_COUNT = 600;
+export const STORAGE_KEY = "tcm_lucky_draw_2027_v1";
+export const STORAGE_VERSION = 1;

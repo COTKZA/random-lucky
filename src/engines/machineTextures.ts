@@ -1,0 +1,553 @@
+import * as THREE from "three";
+import { BRAND_COLORS } from "@/constants/brand";
+import type { MachineHudSnapshot } from "@/types/luckyDraw";
+
+function configureTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function drawCarpetEmblem(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  // Outer crest ring
+  ctx.strokeStyle = BRAND_COLORS.goldPrimary;
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 48, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(212, 195, 154, 0.45)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 41, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Unrolled carpet drape
+  ctx.fillStyle = "rgba(179, 159, 113, 0.25)";
+  ctx.strokeStyle = BRAND_COLORS.goldLight;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(-24, 18);
+  ctx.lineTo(-10, -14);
+  ctx.lineTo(24, -14);
+  ctx.lineTo(10, 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Rolled cylinder top
+  ctx.fillStyle = BRAND_COLORS.goldPrimary;
+  ctx.strokeStyle = BRAND_COLORS.goldChampagne;
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, -14, -22, 38, 12, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Roll core
+  ctx.fillStyle = BRAND_COLORS.goldChampagne;
+  ctx.beginPath();
+  ctx.arc(24, -16, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = BRAND_COLORS.navyPrimary;
+  ctx.beginPath();
+  ctx.arc(24, -16, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Stand legs & base
+  ctx.strokeStyle = BRAND_COLORS.goldPrimary;
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-22, 26);
+  ctx.lineTo(22, 26);
+  ctx.moveTo(-14, 18);
+  ctx.lineTo(-14, 26);
+  ctx.moveTo(12, 18);
+  ctx.lineTo(12, 26);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+export interface RedrawableTexture {
+  texture: THREE.CanvasTexture;
+  redraw: () => void;
+}
+
+/**
+ * Top marquee lightbox texture with diamond lattice, gold carpet emblem,
+ * THE CARPET MAKER / THAILAND, and ★ NEW YEAR LUCKY DRAW 2027 ★.
+ */
+export function createMarqueeTexture(): RedrawableTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 320;
+  const ctx = canvas.getContext("2d")!;
+  const texture = configureTexture(canvas);
+
+  const draw = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, BRAND_COLORS.navyHighlight);
+    bgGrad.addColorStop(0.5, BRAND_COLORS.navyPrimary);
+    bgGrad.addColorStop(1, BRAND_COLORS.navyDark);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle diamond lattice pattern
+    ctx.save();
+    ctx.strokeStyle = "rgba(179, 159, 113, 0.14)";
+    ctx.lineWidth = 1.5;
+    const step = 42;
+    for (let x = -h; x < w + h; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h, h);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x + h, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Inner champagne gold frame
+    ctx.strokeStyle = BRAND_COLORS.goldPrimary;
+    ctx.lineWidth = 5;
+    drawRoundedRect(ctx, 18, 18, w - 36, h - 36, 22);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(239, 230, 206, 0.45)";
+    ctx.lineWidth = 1.5;
+    drawRoundedRect(ctx, 28, 28, w - 56, h - 56, 16);
+    ctx.stroke();
+
+    // Carpet roll on stand emblem
+    drawCarpetEmblem(ctx, 138, 134, 1.38);
+
+    // Brand typography
+    ctx.fillStyle = BRAND_COLORS.white;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 54px "Playfair Display", Georgia, serif';
+    ctx.fillText("THE CARPET MAKER", 238, 102);
+
+    ctx.fillStyle = BRAND_COLORS.pearl;
+    ctx.font = '600 28px "Playfair Display", Georgia, serif';
+    ctx.fillText("T H A I L A N D", 242, 158);
+
+    // Bottom gold ribbon strip
+    const pillGrad = ctx.createLinearGradient(236, 0, 940, 0);
+    pillGrad.addColorStop(0, BRAND_COLORS.goldDark);
+    pillGrad.addColorStop(0.5, BRAND_COLORS.goldLight);
+    pillGrad.addColorStop(1, BRAND_COLORS.goldDark);
+    ctx.fillStyle = pillGrad;
+    drawRoundedRect(ctx, 238, 200, 710, 58, 29);
+    ctx.fill();
+
+    ctx.fillStyle = BRAND_COLORS.navyDeepest;
+    ctx.textAlign = "center";
+    ctx.font = '700 29px "Prompt", sans-serif';
+    ctx.fillText("★  NEW YEAR LUCKY DRAW 2027  ★", 593, 230);
+
+    texture.needsUpdate = true;
+  };
+
+  draw();
+  return { texture, redraw: draw };
+}
+
+/**
+ * Glass chamber inner backdrop with subtle TCM watermark.
+ */
+export function createChamberBackdropTexture(): RedrawableTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d")!;
+  const texture = configureTexture(canvas);
+
+  const draw = () => {
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const grad = ctx.createRadialGradient(
+      w / 2,
+      h * 0.42,
+      80,
+      w / 2,
+      h / 2,
+      w * 0.72,
+    );
+    grad.addColorStop(0, BRAND_COLORS.white);
+    grad.addColorStop(0.65, BRAND_COLORS.pearl);
+    grad.addColorStop(1, "#D8DAE3");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Diagonal watermark pattern
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(-Math.PI / 8);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '600 32px "Playfair Display", Georgia, serif';
+
+    for (let y = -700; y <= 700; y += 135) {
+      const offsetX = (Math.round(y / 135) % 2) * 260;
+      for (let x = -900; x <= 900; x += 680) {
+        ctx.fillStyle = "rgba(54, 58, 85, 0.085)";
+        ctx.fillText(
+          "THE CARPET MAKER THAILAND • NEW YEAR 2027",
+          x + offsetX,
+          y,
+        );
+      }
+    }
+    ctx.restore();
+
+    // Subtle center crest watermark
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    drawCarpetEmblem(ctx, w / 2, h / 2, 2.7);
+    ctx.restore();
+
+    texture.needsUpdate = true;
+  };
+
+  draw();
+  return { texture, redraw: draw };
+}
+
+export interface LedScreenController {
+  texture: THREE.CanvasTexture;
+  update: (snapshot: MachineHudSnapshot) => void;
+  redraw: () => void;
+}
+
+/**
+ * Capsule-shaped center LED display showing prize, remaining count, and draw batch size.
+ */
+export function createLedScreenController(
+  initialSnapshot: MachineHudSnapshot,
+): LedScreenController {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const texture = configureTexture(canvas);
+  let lastSnapshot = initialSnapshot;
+
+  const render = (snapshot: MachineHudSnapshot) => {
+    lastSnapshot = snapshot;
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Dark capsule screen body
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, "#1D2136");
+    bgGrad.addColorStop(0.5, "#151829");
+    bgGrad.addColorStop(1, "#101322");
+    ctx.fillStyle = bgGrad;
+    drawRoundedRect(ctx, 14, 14, w - 28, h - 28, 114);
+    ctx.fill();
+
+    // Glowing gold border
+    ctx.strokeStyle = snapshot.isDrawing
+      ? BRAND_COLORS.goldChampagne
+      : BRAND_COLORS.goldPrimary;
+    ctx.lineWidth = 6;
+    drawRoundedRect(ctx, 14, 14, w - 28, h - 28, 114);
+    ctx.stroke();
+
+    // Top status pill
+    ctx.fillStyle = snapshot.isDrawing
+      ? "rgba(212, 195, 154, 0.2)"
+      : "rgba(52, 211, 153, 0.16)";
+    drawRoundedRect(ctx, w / 2 - 140, 32, 280, 36, 18);
+    ctx.fill();
+
+    ctx.fillStyle = snapshot.isDrawing
+      ? BRAND_COLORS.goldChampagne
+      : BRAND_COLORS.ledReady;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '600 20px "Prompt", sans-serif';
+    ctx.fillText(
+      snapshot.isDrawing ? "● กำลังหมุนสุ่มรางวัล..." : "● พร้อมจับรางวัล",
+      w / 2,
+      50,
+    );
+
+    // Prize name (auto-shrink for long text)
+    const prize = snapshot.prizeName.trim() || "New Year Lucky Draw 2027";
+    let fontSize = 46;
+    ctx.font = `700 ${fontSize}px "Prompt", sans-serif`;
+    while (fontSize > 26 && ctx.measureText(prize).width > w - 150) {
+      fontSize -= 2;
+      ctx.font = `700 ${fontSize}px "Prompt", sans-serif`;
+    }
+    ctx.fillStyle = BRAND_COLORS.white;
+    ctx.fillText(prize, w / 2, 122);
+
+    // Bottom info line
+    ctx.fillStyle = BRAND_COLORS.goldLight;
+    ctx.font = '500 24px "Prompt", sans-serif';
+    const quotaSuffix =
+      snapshot.prizeTotal !== undefined &&
+      snapshot.prizeTotal !== null &&
+      snapshot.prizeRemaining !== undefined &&
+      snapshot.prizeRemaining !== null
+        ? `   •   เหลือรางวัล ${snapshot.prizeRemaining}/${snapshot.prizeTotal}`
+        : "";
+    ctx.fillText(
+      `เหลือสิทธิ์ ${snapshot.remainingCount.toLocaleString("th-TH")}/${snapshot.totalCount.toLocaleString("th-TH")} คน${quotaSuffix}   •   สุ่ม ${snapshot.drawCount} คน`,
+      w / 2,
+      190,
+    );
+
+    texture.needsUpdate = true;
+  };
+
+  render(initialSnapshot);
+
+  return {
+    texture,
+    update: render,
+    redraw: () => render(lastSnapshot),
+  };
+}
+
+/**
+ * Rotary knob circular face with Champagne Gold turn arrows.
+ */
+export function createKnobFaceTexture(): RedrawableTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d")!;
+  const texture = configureTexture(canvas);
+
+  const draw = () => {
+    const c = 256;
+    const grad = ctx.createRadialGradient(c - 30, c - 30, 20, c, c, 250);
+    grad.addColorStop(0, BRAND_COLORS.navyHighlight);
+    grad.addColorStop(0.7, BRAND_COLORS.navyPrimary);
+    grad.addColorStop(1, BRAND_COLORS.navyDeepest);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Outer gold ring
+    ctx.strokeStyle = BRAND_COLORS.goldPrimary;
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.arc(c, c, 214, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Circular gold turn arrows
+    ctx.strokeStyle = BRAND_COLORS.goldLight;
+    ctx.fillStyle = BRAND_COLORS.goldLight;
+    ctx.lineWidth = 12;
+    ctx.lineCap = "round";
+
+    for (const baseAngle of [0, Math.PI]) {
+      ctx.save();
+      ctx.translate(c, c);
+      ctx.rotate(baseAngle);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 152, -0.75, 0.8);
+      ctx.stroke();
+
+      const tipAngle = 0.86;
+      const tipX = Math.cos(tipAngle) * 152;
+      const tipY = Math.sin(tipAngle) * 152;
+      ctx.translate(tipX, tipY);
+      ctx.rotate(tipAngle + Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.lineTo(18, 12);
+      ctx.lineTo(-18, 12);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    ctx.fillStyle = BRAND_COLORS.goldChampagne;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 34px "Playfair Display", Georgia, serif';
+    ctx.fillText("TURN", c, c + 84);
+
+    texture.needsUpdate = true;
+  };
+
+  draw();
+  return { texture, redraw: draw };
+}
+
+/**
+ * Tilted festive NEW YEAR badge sticker for lower body.
+ */
+export function createNewYearStickerTexture(): RedrawableTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const texture = configureTexture(canvas);
+
+  const draw = () => {
+    ctx.clearRect(0, 0, 512, 256);
+
+    const grad = ctx.createLinearGradient(0, 0, 512, 256);
+    grad.addColorStop(0, BRAND_COLORS.navyPrimary);
+    grad.addColorStop(1, BRAND_COLORS.navyDark);
+    ctx.fillStyle = grad;
+    drawRoundedRect(ctx, 18, 22, 476, 212, 34);
+    ctx.fill();
+
+    ctx.strokeStyle = BRAND_COLORS.goldLight;
+    ctx.lineWidth = 8;
+    drawRoundedRect(ctx, 18, 22, 476, 212, 34);
+    ctx.stroke();
+
+    ctx.fillStyle = BRAND_COLORS.goldChampagne;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 66px "Playfair Display", Georgia, serif';
+    ctx.fillText("NEW YEAR", 256, 108);
+
+    ctx.fillStyle = BRAND_COLORS.goldPrimary;
+    ctx.font = '700 34px "Prompt", sans-serif';
+    ctx.fillText("★ 2027 ★", 256, 178);
+
+    texture.needsUpdate = true;
+  };
+
+  draw();
+  return { texture, redraw: draw };
+}
+
+/**
+ * 3D hinged chute flap texture with PUSH label.
+ */
+export function createPushFlapTexture(): RedrawableTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const texture = configureTexture(canvas);
+
+  const draw = () => {
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#3D425F");
+    grad.addColorStop(1, "#23273B");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
+
+    ctx.strokeStyle = BRAND_COLORS.goldPrimary;
+    ctx.lineWidth = 8;
+    drawRoundedRect(ctx, 16, 16, 480, 224, 24);
+    ctx.stroke();
+
+    ctx.fillStyle = BRAND_COLORS.goldChampagne;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '700 68px "Playfair Display", Georgia, serif';
+    ctx.fillText("PUSH", 256, 114);
+
+    // Down arrow
+    ctx.fillStyle = BRAND_COLORS.goldPrimary;
+    ctx.beginPath();
+    ctx.moveTo(232, 168);
+    ctx.lineTo(280, 168);
+    ctx.lineTo(256, 202);
+    ctx.closePath();
+    ctx.fill();
+
+    texture.needsUpdate = true;
+  };
+
+  draw();
+  return { texture, redraw: draw };
+}
+
+/**
+ * Vertical graphic panel texture: LUCKY DRAW / 2027 EDITION.
+ */
+export function createEditionSideTexture(): RedrawableTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 768;
+  const ctx = canvas.getContext("2d")!;
+  const texture = configureTexture(canvas);
+
+  const draw = () => {
+    ctx.fillStyle = BRAND_COLORS.navyPrimary;
+    ctx.fillRect(0, 0, 256, 768);
+
+    ctx.strokeStyle = BRAND_COLORS.goldPrimary;
+    ctx.lineWidth = 6;
+    drawRoundedRect(ctx, 16, 16, 224, 736, 22);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(128, 384);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillStyle = BRAND_COLORS.goldChampagne;
+    ctx.font = '700 44px "Playfair Display", Georgia, serif';
+    ctx.fillText("LUCKY DRAW", 0, -24);
+
+    ctx.fillStyle = BRAND_COLORS.goldPrimary;
+    ctx.font = '600 28px "Prompt", sans-serif';
+    ctx.fillText("2027 EDITION", 0, 28);
+    ctx.restore();
+
+    texture.needsUpdate = true;
+  };
+
+  draw();
+  return { texture, redraw: draw };
+}
