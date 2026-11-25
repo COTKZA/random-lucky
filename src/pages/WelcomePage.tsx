@@ -8,7 +8,7 @@ import { useLottery } from "@/context/LotteryContext";
 export function WelcomePage() {
   const { state, eligibleParticipants, updateSettings } = useLottery();
   const { isAdmin } = useAdminAuth();
-  const totalPrizes = state.prizes.reduce((sum, p) => sum + p.count, 0);
+  // const totalPrizes = state.prizes.reduce((sum, p) => sum + p.count, 0);
   const isLight = state.settings.themeMode === "light";
 
   const yarnSwatches = [
