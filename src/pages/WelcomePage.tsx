@@ -160,7 +160,7 @@ export function WelcomePage() {
                 </dd>
               </div>
 
-              <div className="flex items-baseline justify-between gap-4 py-3.5 sm:py-4">
+              {/* <div className="flex items-baseline justify-between gap-4 py-3.5 sm:py-4">
                 <dt className="text-[var(--wl-text-muted)]">จำนวนรางวัลทั้งหมด</dt>
                 <dd className="tabular-nums font-thai text-2xl font-semibold text-[var(--wl-text)]">
                   {totalPrizes}
@@ -168,7 +168,7 @@ export function WelcomePage() {
                     รางวัล ({state.prizes.length} หมวด)
                   </span>
                 </dd>
-              </div>
+              </div> */}
 
               <div className="flex items-baseline justify-between gap-4 py-3.5 sm:py-4">
                 <dt className="text-[var(--wl-text-muted)]">ผู้เข้าร่วมงาน</dt>
