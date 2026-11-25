@@ -66,32 +66,6 @@ export function drawSecureWinners(
 }
 
 /**
- * Randomly assigns `goldCount` distinct participant IDs as Golden Yarn Balls
- * purely for visual & bonus celebration effects (never affects win probability).
- */
-export function assignGoldenBallIds(
-  participantIds: readonly string[],
-  goldCount: number,
-): string[] {
-  if (participantIds.length === 0 || goldCount <= 0) {
-    return [];
-  }
-  const actualCount = Math.min(goldCount, participantIds.length);
-  const pool = [...participantIds];
-  const chosen: string[] = [];
-
-  for (let i = 0; i < actualCount; i++) {
-    const pickIdx = i + secureRandomInt(pool.length - i);
-    const id = pool[pickIdx]!;
-    pool[pickIdx] = pool[i]!;
-    pool[i] = id;
-    chosen.push(id);
-  }
-
-  return chosen;
-}
-
-/**
  * Generates a compact random ID using Web Crypto.
  */
 export function generateSecureId(prefix: string): string {

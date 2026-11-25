@@ -79,7 +79,6 @@ export function ResultsPage() {
 
   const totalPrizeQuota = state.prizes.reduce((sum, p) => sum + p.count, 0);
   const redrawnCount = state.logs.filter((l) => l.status === "redrawn").length;
-  const goldWonCount = state.winners.filter((w) => w.isGoldBall).length;
 
   const handleExportWinners = () => {
     const csv = buildWinnersCsv(state.winners);
@@ -158,10 +157,10 @@ export function ResultsPage() {
         </div>
         <div className="bg-[var(--wl-surface)] px-5 py-3.5">
           <div className="text-xs text-[var(--wl-text-muted)]">
-            ผู้โชคดีจากลูกบอลสีทอง
+            แผนกที่ได้รับรางวัล
           </div>
           <div className="tabular-nums font-thai mt-1 text-xl font-semibold text-[var(--wl-accent-text)]">
-            {goldWonCount} คน
+            {winnersByDepartment.length} แผนก
           </div>
         </div>
       </div>
@@ -308,16 +307,9 @@ export function ResultsPage() {
                             ? `#${w.ballLabel} · ${w.participantId}`
                             : `#${w.ballLabel}`}
                         </span>
-                        <div className="flex items-center gap-2">
-                          {w.isGoldBall && (
-                            <span className="border border-[var(--wl-accent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--wl-accent-text)]">
-                              ลูกทอง
-                            </span>
-                          )}
-                          <span className="tabular-nums text-[var(--wl-text-muted)]">
-                            #{group.items.length - idx}
-                          </span>
-                        </div>
+                        <span className="tabular-nums text-[var(--wl-text-muted)]">
+                          #{group.items.length - idx}
+                        </span>
                       </div>
                       <div className="font-thai mt-1.5 text-base font-semibold text-[var(--wl-text)]">
                         {w.participantName}

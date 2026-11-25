@@ -38,7 +38,6 @@ export function DrawPage() {
   const {
     state,
     eligibleParticipants,
-    goldenBallSet,
     activePrize,
     getRemainingCountForPrize,
     commitDrawOutcomes,
@@ -117,21 +116,20 @@ export function DrawPage() {
       return;
     }
 
-    const isSpecial =
-      picked[0]?.prize.tier === "grand" || picked.some((c) => c.isGoldBall);
+    const isGrand = picked[0]?.prize.tier === "grand";
     const trayPauseMs = picked.length > 1 ? 420 : 180;
 
     schedule(() => {
       setPhase("revealing");
-      cabinetRef.current?.setPhase("revealing", { isGrand: isSpecial });
+      cabinetRef.current?.setPhase("revealing", { isGrand });
       setPendingCandidates(picked);
       soundManager.playBallPop();
 
       // Fire carpet ribbon confetti + celebration music right as the carpet unfurls
       schedule(() => {
         cancelConfettiRef.current?.();
-        cancelConfettiRef.current = fireYarnConfetti(isSpecial);
-        soundManager.playCelebrate(isSpecial);
+        cancelConfettiRef.current = fireYarnConfetti(isGrand);
+        soundManager.playCelebrate(isGrand);
       }, 500);
     }, trayPauseMs);
   }, [schedule]);
@@ -162,7 +160,6 @@ export function DrawPage() {
 
     const candidates: PendingDrawCandidate[] = chosenParticipants.map((p) => ({
       participant: p,
-      isGoldBall: goldenBallSet.has(p.id),
       prize: activePrize,
       status: "pending",
     }));
@@ -220,7 +217,6 @@ export function DrawPage() {
     clearSequenceTimers,
     state.settings.batchSize,
     state.settings.windDurationSec,
-    goldenBallSet,
     schedule,
   ]);
 
@@ -241,7 +237,6 @@ export function DrawPage() {
         current.map((c) => ({
           participant: c.participant,
           prize: c.prize,
-          isGoldBall: c.isGoldBall,
           status: absentIds.has(c.participant.id) ? "redrawn" : "confirmed",
         })),
         batchId,
@@ -272,7 +267,6 @@ export function DrawPage() {
       current.map((c) => ({
         participant: c.participant,
         prize: c.prize,
-        isGoldBall: c.isGoldBall,
         status: "redrawn",
       })),
       batchId,
@@ -355,7 +349,6 @@ export function DrawPage() {
           <LoomCabinet
             ref={cabinetRef}
             eligibleParticipants={eligibleParticipants}
-            goldenBallSet={goldenBallSet}
             phase={phase}
             windDurationSec={state.settings.windDurationSec}
             isGrandPrize={activePrize?.tier === "grand"}

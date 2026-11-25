@@ -57,8 +57,6 @@ function RevealModalContent({
   const isBatch = candidates.length > 1;
   const primary = candidates[0]!;
   const isGrand = primary.prize.tier === "grand";
-  const hasGoldBall = candidates.some((c) => c.isGoldBall);
-  const isSpecial = isGrand || hasGoldBall;
   const isExpired = timerEnabled && unrolled && remainingSec === 0;
   const isUrgent = timerEnabled && unrolled && remainingSec > 0 && remainingSec <= 10;
   const isCounting = timerEnabled && unrolled && !isPaused && remainingSec > 0;
@@ -158,13 +156,13 @@ function RevealModalContent({
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          background: isSpecial
+          background: isGrand
             ? "radial-gradient(ellipse 68% 52% at 50% 0%, rgba(175,156,113,0.28) 0%, transparent 72%)"
             : "radial-gradient(ellipse 60% 44% at 50% 0%, rgba(175,156,113,0.16) 0%, transparent 68%)",
         }}
       />
 
-      {/* Beat 1: Expanding Yarn Ball from Golden Conduit */}
+      {/* Beat 1: Expanding Yarn Ball from Pneumatic Conduit */}
       {!unrolled && (
         <motion.div
           key="expanding-yarn-ball"
@@ -218,7 +216,7 @@ function RevealModalContent({
           {/* Main Tapestry Surface */}
           <div
             className={`carpet-reveal-fabric relative flex flex-1 flex-col items-center justify-between border-y-2 px-8 py-10 text-center shadow-[0_32px_90px_rgba(8,10,20,0.75)] sm:px-14 sm:py-12 ${
-              isSpecial
+              isGrand
                 ? "border-[#dfd2b2] bg-[#363a55]"
                 : "border-[#af9c71] bg-[#2e324a]"
             }`}
@@ -268,9 +266,9 @@ function RevealModalContent({
                   alt={THEME_CONFIG.companyName}
                   className="h-9 w-auto object-contain"
                 />
-                {isSpecial && (
+                {isGrand && (
                   <span className="border border-[#dfd2b2] bg-[#af9c71]/25 px-3.5 py-1 text-xs font-semibold tracking-[0.18em] uppercase text-white">
-                    {isGrand ? "Grand Prize" : "Golden Yarn Ball"}
+                    Grand Prize
                   </span>
                 )}
               </div>
@@ -392,23 +390,14 @@ function RevealModalContent({
                         className={`group flex cursor-pointer flex-col justify-between p-4 text-left transition-colors ${
                           isMarkedAbsent
                             ? "bg-[#2a1d26] opacity-75 hover:bg-[#33222d]"
-                            : item.isGoldBall
-                              ? "bg-[#3d4261] hover:bg-[#454b6e]"
-                              : "bg-[#262a40] hover:bg-[#2f3450]"
+                            : "bg-[#262a40] hover:bg-[#2f3450]"
                         }`}
                       >
                         <div className="w-full">
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <div className="flex items-center gap-1.5">
-                              <span className="tabular-nums font-mono font-semibold text-[#dfd2b2]">
-                                #{item.participant.ballLabel}
-                              </span>
-                              {item.isGoldBall && (
-                                <span className="border border-[#dfd2b2] px-1.5 py-0.5 text-[10px] font-medium text-[#dfd2b2]">
-                                  ลูกทอง
-                                </span>
-                              )}
-                            </div>
+                            <span className="tabular-nums font-mono font-semibold text-[#dfd2b2]">
+                              #{item.participant.ballLabel}
+                            </span>
 
                             <span
                               className={`inline-flex shrink-0 items-center gap-1 border px-2 py-0.5 text-[10px] font-medium ${

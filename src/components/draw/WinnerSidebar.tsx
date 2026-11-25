@@ -78,12 +78,12 @@ export function WinnerSidebar() {
           </div>
         ) : (
           visibleWinners.map((winner, index) => {
-            const isSpecial = winner.prizeTier === "grand" || winner.isGoldBall;
+            const isGrand = winner.prizeTier === "grand";
             return (
               <div
                 key={winner.recordId}
                 className={`px-5 py-3.5 transition-colors hover:bg-[var(--wl-accent)]/[0.06] ${
-                  isSpecial ? "bg-[var(--wl-accent)]/[0.09]" : ""
+                  isGrand ? "bg-[var(--wl-accent)]/[0.09]" : ""
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -96,11 +96,6 @@ export function WinnerSidebar() {
                     <span className="truncate text-[var(--wl-text-muted)]">
                       {winner.prizeName}
                     </span>
-                    {winner.isGoldBall && (
-                      <span className="shrink-0 border border-[var(--wl-accent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--wl-accent-text)]">
-                        ทอง
-                      </span>
-                    )}
                   </div>
                   <span className="tabular-nums shrink-0 text-[var(--wl-text-muted)]">
                     #{visibleWinners.length - index}

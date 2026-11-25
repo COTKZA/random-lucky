@@ -15,7 +15,6 @@ export function WelcomePage() {
     { name: "Botanical", hex: THEME_CONFIG.yarnBalls.regularColors[1] },
     { name: "Isan Clay", hex: THEME_CONFIG.yarnBalls.regularColors[2] },
     { name: "Indigo", hex: THEME_CONFIG.yarnBalls.regularColors[3] },
-    { name: "MonSilk™", hex: THEME_CONFIG.yarnBalls.goldColor },
   ];
 
   return (
@@ -182,11 +181,9 @@ export function WelcomePage() {
             <div className="mt-5 border-t border-[var(--wl-border)] pt-5">
               <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-[var(--wl-text-muted)]">
                 <span>Bespoke Yarn Palette</span>
-                <span className="tabular-nums">
-                  {THEME_CONFIG.yarnBalls.goldBallCount} MonSilk™ Gold
-                </span>
+                <span>4 Dye Shades</span>
               </div>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {yarnSwatches.map((swatch) => (
                   <div key={swatch.name} className="space-y-1.5">
                     <div

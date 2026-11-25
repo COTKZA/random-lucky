@@ -35,10 +35,10 @@ export function buildWinnersCsv(winners: readonly WinnerRecord[]): string {
     "ลำดับ",
     "รางวัล",
     "ระดับรางวัล",
-    "รหัสพนักงาน/เลขลูกบอล",
+    "เลขลูกบอล",
+    "รหัสพนักงาน",
     "ชื่อผู้โชคดี",
     "แผนก",
-    "ลูกบอลสีทอง",
     "เวลาที่สุ่ม",
   ];
 
@@ -46,10 +46,10 @@ export function buildWinnersCsv(winners: readonly WinnerRecord[]): string {
     idx + 1,
     w.prizeName,
     w.prizeTier,
+    w.ballLabel,
     w.participantId,
     w.participantName,
     w.department || "-",
-    w.isGoldBall ? "ใช่" : "ไม่ใช่",
     formatThaiDateTime(w.drawnAt),
   ]);
 
@@ -63,11 +63,11 @@ export function buildAuditLogsCsv(logs: readonly DrawLogEntry[]): string {
     "เวลา",
     "รางวัล",
     "ระดับรางวัล",
+    "เลขลูกบอล",
     "รหัสพนักงาน",
     "ชื่อ-นามสกุล",
     "แผนก",
     "สถานะ",
-    "ลูกบอลสีทอง",
   ];
 
   const rows = logs.map((entry, idx) => [
@@ -75,11 +75,11 @@ export function buildAuditLogsCsv(logs: readonly DrawLogEntry[]): string {
     formatThaiDateTime(entry.timestamp),
     entry.prizeName,
     entry.prizeTier,
+    entry.ballLabel,
     entry.participantId,
     entry.participantName,
     entry.department || "-",
     entry.status === "confirmed" ? "ยืนยัน" : "สุ่มใหม่ (ไม่อยู่ในงาน)",
-    entry.isGoldBall ? "ใช่" : "ไม่ใช่",
   ]);
 
   const lines = [headers, ...rows].map((row) => row.map(escapeCsvCell).join(","));

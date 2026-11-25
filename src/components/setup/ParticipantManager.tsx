@@ -19,7 +19,6 @@ const PAGE_SIZE = 50;
 export function ParticipantManager() {
   const {
     state,
-    goldenBallSet,
     uploadParticipantsJson,
     toggleParticipantPresent,
     setAllParticipantsPresent,
@@ -472,7 +471,6 @@ export function ParticipantManager() {
                 pageItems.map((p) => {
                   const isEditing = editingId === p.id;
                   const hasWon = wonSet.has(p.id);
-                  const isGold = goldenBallSet.has(p.id);
 
                   return (
                     <tr
@@ -503,14 +501,8 @@ export function ParticipantManager() {
                             className="w-24 border border-[var(--wl-accent)] bg-[var(--wl-bg)] px-2 py-1 text-xs text-[var(--wl-text)] outline-none"
                           />
                         ) : (
-                          <span className="inline-flex items-center gap-2 font-medium text-[var(--wl-text)]">
+                          <span className="font-medium text-[var(--wl-text)]">
                             {p.id}
-                            {isGold && (
-                              <span
-                                title="ลูกบอลสีทอง"
-                                className="h-2 w-2 rounded-full bg-[#af9c71]"
-                              />
-                            )}
                           </span>
                         )}
                       </td>

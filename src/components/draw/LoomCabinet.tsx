@@ -23,7 +23,6 @@ export interface LoomCabinetHandle {
 
 interface LoomCabinetProps {
   eligibleParticipants: readonly Participant[];
-  goldenBallSet: ReadonlySet<string>;
   phase: DrawPhase;
   windDurationSec: number;
   isGrandPrize: boolean;
@@ -47,7 +46,6 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
   function LoomCabinet(
     {
       eligibleParticipants,
-      goldenBallSet,
       phase,
       windDurationSec,
       isGrandPrize,
@@ -119,9 +117,9 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
 
     useEffect(() => {
       if (phase === "idle" || phase === "cascading") {
-        engineRef.current?.syncParticipants(eligibleParticipants, goldenBallSet);
+        engineRef.current?.syncParticipants(eligibleParticipants);
       }
-    }, [eligibleParticipants, goldenBallSet, phase]);
+    }, [eligibleParticipants, phase]);
 
     const windActive = phase === "agitating";
     const isBusy = phase !== "idle";
@@ -226,10 +224,11 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                       initial={{ y: 20, scale: 0.6, opacity: 0 }}
                       animate={{ y: 0, scale: 1, opacity: 1 }}
                       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                      className={`tabular-nums flex items-center gap-1.5 border px-3 py-1 font-mono text-sm font-semibold ${ball.isGold || isGrandPrize
-                        ? "border-[#efe5ce] bg-[#af9c71] text-[#1f2235]"
-                        : "border-[#af9c71]/70 bg-[#363a55] text-white"
-                        }`}
+                      className={`tabular-nums flex items-center gap-1.5 border px-3 py-1 font-mono text-sm font-semibold ${
+                        isGrandPrize
+                          ? "border-[#efe5ce] bg-[#af9c71] text-[#1f2235]"
+                          : "border-[#af9c71]/70 bg-[#363a55] text-white"
+                      }`}
                     >
                       <span>#{ball.ballLabel}</span>
                     </motion.div>

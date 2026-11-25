@@ -43,7 +43,6 @@ export interface WinnerRecord {
   ballLabel: string;
   participantName: string;
   department: string;
-  isGoldBall: boolean;
   drawnAt: string; // ISO timestamp
   batchId?: string;
 }
@@ -58,7 +57,6 @@ export interface DrawLogEntry {
   ballLabel: string;
   participantName: string;
   department: string;
-  isGoldBall: boolean;
   status: DrawLogStatus;
   batchId?: string;
 }
@@ -91,7 +89,6 @@ export interface DrawSettings {
 
 export interface PendingDrawCandidate {
   participant: Participant;
-  isGoldBall: boolean;
   prize: Prize;
   status: "pending" | "confirmed" | "redrawn";
 }
@@ -105,6 +102,5 @@ export interface AppPersistedState {
   activePrizeId: string;
   winners: WinnerRecord[];
   logs: DrawLogEntry[];
-  goldenBallIds: string[];
   settings: DrawSettings;
 }

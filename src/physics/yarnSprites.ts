@@ -44,7 +44,7 @@ function renderBaseYarnCanvas(
   radiusPx: number,
   dpr: number,
   variant: number,
-  isGold: boolean,
+  isGrandAccent: boolean,
 ): HTMLCanvasElement {
   const size = Math.ceil(radiusPx * 2 * dpr);
   const canvas = document.createElement("canvas");
@@ -72,7 +72,7 @@ function renderBaseYarnCanvas(
     cy,
     r * 1.05,
   );
-  if (isGold) {
+  if (isGrandAccent) {
     baseGrad.addColorStop(0, "#F8F2E4");
     baseGrad.addColorStop(0.28, "#D4C59E");
     baseGrad.addColorStop(0.68, "#AF9C71");
@@ -111,7 +111,7 @@ function renderBaseYarnCanvas(
       ctx.beginPath();
       ctx.moveTo(-r * 1.15, yOff + strandWidth * 0.45);
       ctx.quadraticCurveTo(0, ctrlY + strandWidth * 0.45, r * 1.15, yOff + strandWidth * 0.45);
-      ctx.strokeStyle = isGold
+      ctx.strokeStyle = isGrandAccent
         ? "rgba(84, 68, 36, 0.52)"
         : shadeRgb(rgb, -0.46);
       ctx.globalAlpha = 0.55;
@@ -121,7 +121,7 @@ function renderBaseYarnCanvas(
       ctx.beginPath();
       ctx.moveTo(-r * 1.15, yOff);
       ctx.quadraticCurveTo(0, ctrlY, r * 1.15, yOff);
-      ctx.strokeStyle = isGold
+      ctx.strokeStyle = isGrandAccent
         ? s % 2 === 0
           ? "#E8DCBC"
           : "#9E8B60"
@@ -133,8 +133,8 @@ function renderBaseYarnCanvas(
       ctx.beginPath();
       ctx.moveTo(-r * 1.1, yOff - strandWidth * 0.25);
       ctx.quadraticCurveTo(0, ctrlY - strandWidth * 0.25, r * 1.1, yOff - strandWidth * 0.25);
-      ctx.strokeStyle = isGold ? "#FAF5E8" : shadeRgb(rgb, 0.42);
-      ctx.globalAlpha = isGold ? 0.55 : 0.3;
+      ctx.strokeStyle = isGrandAccent ? "#FAF5E8" : shadeRgb(rgb, 0.42);
+      ctx.globalAlpha = isGrandAccent ? 0.55 : 0.3;
       ctx.lineWidth = Math.max(0.7, strandWidth * 0.34);
       ctx.stroke();
     }
@@ -153,7 +153,7 @@ function renderBaseYarnCanvas(
   );
   depthGrad.addColorStop(
     0,
-    isGold ? "rgba(255, 252, 240, 0.4)" : "rgba(255, 248, 236, 0.22)",
+    isGrandAccent ? "rgba(255, 252, 240, 0.4)" : "rgba(255, 248, 236, 0.22)",
   );
   depthGrad.addColorStop(0.55, "rgba(0, 0, 0, 0)");
   depthGrad.addColorStop(0.84, "rgba(18, 20, 32, 0.28)");
@@ -164,8 +164,8 @@ function renderBaseYarnCanvas(
   // 4. Crisp outer yarn-ball contour
   ctx.beginPath();
   ctx.arc(cx, cy, r - dpr * 0.4, 0, Math.PI * 2);
-  ctx.strokeStyle = isGold ? "rgba(239, 229, 206, 0.85)" : "rgba(24, 26, 40, 0.42)";
-  ctx.lineWidth = Math.max(1, dpr * (isGold ? 1.45 : 0.9));
+  ctx.strokeStyle = isGrandAccent ? "rgba(239, 229, 206, 0.85)" : "rgba(24, 26, 40, 0.42)";
+  ctx.lineWidth = Math.max(1, dpr * (isGrandAccent ? 1.45 : 0.9));
   ctx.stroke();
 
   ctx.restore();
@@ -181,7 +181,7 @@ function renderLabeledYarnSprite(
   label: string,
   radiusPx: number,
   dpr: number,
-  isGold: boolean,
+  isGrandAccent: boolean,
 ): HTMLCanvasElement {
   const size = baseCanvas.width;
   const canvas = document.createElement("canvas");
@@ -200,10 +200,10 @@ function renderLabeledYarnSprite(
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, badgeR, 0, Math.PI * 2);
-  ctx.fillStyle = isGold ? "rgba(38, 41, 62, 0.92)" : "rgba(248, 245, 238, 0.9)";
+  ctx.fillStyle = isGrandAccent ? "rgba(38, 41, 62, 0.92)" : "rgba(248, 245, 238, 0.9)";
   ctx.fill();
   ctx.lineWidth = Math.max(1, dpr * 1.05);
-  ctx.strokeStyle = isGold ? "#EFE5CE" : "rgba(42, 46, 68, 0.42)";
+  ctx.strokeStyle = isGrandAccent ? "#EFE5CE" : "rgba(42, 46, 68, 0.42)";
   ctx.stroke();
 
   const charCount = label.length;
@@ -213,7 +213,7 @@ function renderLabeledYarnSprite(
   ctx.font = `700 ${fontSize}px 'Kanit', 'Prompt', system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = isGold ? "#FFFFFF" : "#26293d";
+  ctx.fillStyle = isGrandAccent ? "#FFFFFF" : "#26293d";
   ctx.fillText(label, cx, cy + dpr * 0.5);
   ctx.restore();
 
@@ -251,31 +251,20 @@ export class YarnSpriteCache {
         );
       }
     }
-
-    const goldHex = THEME_CONFIG.yarnBalls.goldColor;
-    for (let v = 0; v < 2; v++) {
-      this.baseTextures.set(
-        `gold-${v}`,
-        renderBaseYarnCanvas(goldHex, quantizedRadius, clampedDpr, v, true),
-      );
-    }
   }
 
   public getBallSprite(
     participantId: string,
     ballLabel: string,
-    isGold: boolean,
   ): HTMLCanvasElement | undefined {
-    const key = `${participantId}|${ballLabel}|${isGold ? "G" : "R"}`;
+    const key = `${participantId}|${ballLabel}`;
     const existing = this.ballSprites.get(key);
     if (existing) {
       return existing;
     }
 
     const h = hashString(participantId);
-    const baseKey = isGold
-      ? `gold-${h % 2}`
-      : `reg-${h % THEME_CONFIG.yarnBalls.regularColors.length}-${(h >> 3) % 3}`;
+    const baseKey = `reg-${h % THEME_CONFIG.yarnBalls.regularColors.length}-${(h >> 3) % 3}`;
     const base = this.baseTextures.get(baseKey);
     if (!base) {
       return undefined;
@@ -286,23 +275,23 @@ export class YarnSpriteCache {
       ballLabel,
       this.cachedRadius,
       this.cachedDpr,
-      isGold,
+      false,
     );
     this.ballSprites.set(key, sprite);
     return sprite;
   }
 
   /**
-   * High-resolution (2x 96px radius) sprite rendered on-demand ONLY for the
+   * High-resolution (2x 64px radius) sprite rendered on-demand ONLY for the
    * winning ball(s) during the Mid-Air Number Tease & Glass Tube Shoot-Up so
    * the ball number stays razor-sharp when zoomed to ~96px diameter on 1080p.
    */
   public getHeroBallSprite(
     participantId: string,
     ballLabel: string,
-    isGold: boolean,
+    isGrandPrize: boolean,
   ): HTMLCanvasElement {
-    const key = `hero|${participantId}|${ballLabel}|${isGold ? "G" : "R"}`;
+    const key = `hero|${participantId}|${ballLabel}|${isGrandPrize ? "GP" : "R"}`;
     const existing = this.heroSprites.get(key);
     if (existing) {
       return existing;
@@ -314,14 +303,14 @@ export class YarnSpriteCache {
     }
 
     const h = hashString(participantId);
-    const baseHex = isGold
-      ? THEME_CONFIG.yarnBalls.goldColor
+    const baseHex = isGrandPrize
+      ? THEME_CONFIG.accent.primary
       : THEME_CONFIG.yarnBalls.regularColors[
           h % THEME_CONFIG.yarnBalls.regularColors.length
         ]!;
     const heroRadius = 64;
-    const base = renderBaseYarnCanvas(baseHex, heroRadius, 2, h % 3, isGold);
-    const sprite = renderLabeledYarnSprite(base, ballLabel, heroRadius, 2, isGold);
+    const base = renderBaseYarnCanvas(baseHex, heroRadius, 2, h % 3, isGrandPrize);
+    const sprite = renderLabeledYarnSprite(base, ballLabel, heroRadius, 2, isGrandPrize);
     this.heroSprites.set(key, sprite);
     return sprite;
   }

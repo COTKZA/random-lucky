@@ -3,11 +3,11 @@ import { THEME_CONFIG } from "@/config/theme";
 
 const STANDARD_COLORS = [
   ...THEME_CONFIG.yarnBalls.regularColors,
-  THEME_CONFIG.yarnBalls.goldColor,
+  THEME_CONFIG.accent.primary,
   "#FFFFFF",
 ];
 
-const GRAND_GOLD_COLORS = [
+const GRAND_PRIZE_COLORS = [
   "#af9c71",
   "#d4c59e",
   "#ffffff",
@@ -45,10 +45,10 @@ function getYarnRibbonShapes(): confetti.Shape[] {
  * Fires yarn-ribbon confetti bursts in the Carpet Maker palette.
  * Returns a cleanup callback to cancel delayed waves if overlay closes early.
  */
-export function fireYarnConfetti(isGrandOrGold: boolean): () => void {
+export function fireYarnConfetti(isGrandPrize: boolean): () => void {
   const timers: number[] = [];
   const shapes = getYarnRibbonShapes();
-  const colors = isGrandOrGold ? GRAND_GOLD_COLORS : STANDARD_COLORS;
+  const colors = isGrandPrize ? GRAND_PRIZE_COLORS : STANDARD_COLORS;
 
   const burst = (opts: confetti.Options) => {
     void confetti({
@@ -62,18 +62,18 @@ export function fireYarnConfetti(isGrandOrGold: boolean): () => void {
 
   // Immediate dual ribbon cannon from left & right stage wings
   burst({
-    particleCount: isGrandOrGold ? 90 : 55,
+    particleCount: isGrandPrize ? 90 : 55,
     angle: 60,
     spread: 62,
-    startVelocity: isGrandOrGold ? 58 : 48,
+    startVelocity: isGrandPrize ? 58 : 48,
     scalar: 1.25,
     origin: { x: 0.04, y: 0.72 },
   });
   burst({
-    particleCount: isGrandOrGold ? 90 : 55,
+    particleCount: isGrandPrize ? 90 : 55,
     angle: 120,
     spread: 62,
-    startVelocity: isGrandOrGold ? 58 : 48,
+    startVelocity: isGrandPrize ? 58 : 48,
     scalar: 1.25,
     origin: { x: 0.96, y: 0.72 },
   });
@@ -82,7 +82,7 @@ export function fireYarnConfetti(isGrandOrGold: boolean): () => void {
   timers.push(
     window.setTimeout(() => {
       burst({
-        particleCount: isGrandOrGold ? 85 : 45,
+        particleCount: isGrandPrize ? 85 : 45,
         spread: 110,
         startVelocity: 32,
         gravity: 0.85,
@@ -93,8 +93,8 @@ export function fireYarnConfetti(isGrandOrGold: boolean): () => void {
     }, 280),
   );
 
-  if (isGrandOrGold) {
-    // Extended luxury golden waves for Grand Prize / Golden Yarn Ball
+  if (isGrandPrize) {
+    // Extended luxury champagne-brass waves for Grand Prize
     const waveTimes = [680, 1180, 1750];
     for (const delay of waveTimes) {
       timers.push(

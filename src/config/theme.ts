@@ -48,10 +48,6 @@ export interface AppThemeConfig {
   yarnBalls: {
     /** Carpet Maker woven yarn palette: Cream, Sage Green, Terracotta, Deep Navy */
     regularColors: readonly [string, string, string, string];
-    /** Special golden yarn color for 5-10 lucky golden balls & grand prize glow */
-    goldColor: string;
-    /** Number of golden yarn balls mixed into the 500 balls (5-10) */
-    goldBallCount: number;
   };
   cabinet: {
     woodOuter: string;
@@ -115,8 +111,6 @@ export const THEME_CONFIG: AppThemeConfig = {
   },
   yarnBalls: {
     regularColors: ["#D9C5A3", "#8A9A7B", "#B5654A", "#2F4A5E"],
-    goldColor: "#af9c71",
-    goldBallCount: 8,
   },
   cabinet: {
     woodOuter: "#26293d",

@@ -7,14 +7,12 @@ const { Bodies, Body, Composite, Engine } = Matter;
 interface BallRecord {
   participantId: string;
   ballLabel: string;
-  isGold: boolean;
   body: Matter.Body;
 }
 
 interface ExtractingBall {
   participantId: string;
   ballLabel: string;
-  isGold: boolean;
   startX: number;
   startY: number;
   teaseX: number;
@@ -44,7 +42,7 @@ interface SparkMote {
   vy: number;
   alpha: number;
   size: number;
-  gold: boolean;
+  warm: boolean;
 }
 
 interface WindRibbon {
@@ -66,7 +64,6 @@ export interface SetPhaseOptions {
 export interface DockedBallEvent {
   participantId: string;
   ballLabel: string;
-  isGold: boolean;
 }
 
 export interface LoomEngineCallbacks {
@@ -348,10 +345,7 @@ export class LoomEngine {
     }
   }
 
-  public syncParticipants(
-    eligible: readonly Participant[],
-    goldenIds: ReadonlySet<string>,
-  ): void {
+  public syncParticipants(eligible: readonly Participant[]): void {
     const desiredIds = new Set(eligible.map((p) => p.id));
 
     for (const [id, rec] of this.balls.entries()) {
@@ -383,7 +377,6 @@ export class LoomEngine {
       const existing = this.balls.get(p.id);
       if (existing) {
         existing.ballLabel = p.ballLabel;
-        existing.isGold = goldenIds.has(p.id);
       } else {
         toAdd.push(p);
       }
@@ -428,11 +421,10 @@ export class LoomEngine {
       this.balls.set(p.id, {
         participantId: p.id,
         ballLabel: p.ballLabel,
-        isGold: goldenIds.has(p.id),
         body,
       });
       newBodies.push(body);
-      this.sprites.getBallSprite(p.id, p.ballLabel, goldenIds.has(p.id));
+      this.sprites.getBallSprite(p.id, p.ballLabel);
     }
 
     Composite.add(this.engine.world, newBodies);
@@ -532,7 +524,6 @@ export class LoomEngine {
         : centerX + (idx - winnerIds.length / 2) * 32;
       const startY = rec ? rec.body.position.y : this.height * 0.62;
       const startAngle = rec ? rec.body.angle : 0;
-      const isGold = rec?.isGold ?? false;
       const label = rec?.ballLabel ?? id;
 
       if (rec) {
@@ -541,12 +532,11 @@ export class LoomEngine {
       }
 
       // Pre-warm high-res hero sprite so zoomed ball number is crystal clear
-      this.sprites.getHeroBallSprite(id, label, isGold || isGrandPrize);
+      this.sprites.getHeroBallSprite(id, label, isGrandPrize);
 
       this.extracting.push({
         participantId: id,
         ballLabel: label,
-        isGold,
         startX,
         startY,
         teaseX: centerX,
@@ -557,7 +547,7 @@ export class LoomEngine {
         startTime: now + idx * staggerMs,
         teaseDurationMs: isSingle ? (isGrandPrize ? 1450 : 1220) : 560,
         shootDurationMs: isSingle ? 640 : 480,
-        isSpecialGlow: isGrandPrize || isGold,
+        isSpecialGlow: isGrandPrize,
         isSingleHero: isSingle,
         currentX: startX,
         currentY: startY,
@@ -738,7 +728,7 @@ export class LoomEngine {
           eb.currentRadius = startRad + (tubeFitRadius - startRad) * easeOutCubic(shrinkP);
           eb.currentAngle += 0.08 * shootP;
 
-          // Emit golden pneumatic trail sparks inside tube
+          // Emit champagne-brass pneumatic trail sparks inside tube
           if (!this.lowPerfMode && this.sparks.length < 130) {
             const count = eb.isSpecialGlow ? 2 : 1;
             for (let s = 0; s < count; s++) {
@@ -749,7 +739,7 @@ export class LoomEngine {
                 vy: 1.8 + this.nextAnimRand() * 2.6,
                 alpha: 0.92,
                 size: 1.8 + this.nextAnimRand() * 3,
-                gold: true,
+                warm: true,
               });
             }
           }
@@ -762,7 +752,6 @@ export class LoomEngine {
             this.callbacks.onBallDocked?.({
               participantId: eb.participantId,
               ballLabel: eb.ballLabel,
-              isGold: eb.isGold,
             });
           }
         }
@@ -788,7 +777,7 @@ export class LoomEngine {
         vy: -(4 + this.nextAnimRand() * 6),
         alpha: 0.5,
         size: 1.4 + this.nextAnimRand() * 2.2,
-        gold: this.nextAnimRand() > 0.35,
+        warm: this.nextAnimRand() > 0.35,
       });
     }
 
@@ -1087,7 +1076,6 @@ export class LoomEngine {
       const sprite = this.sprites.getBallSprite(
         rec.participantId,
         rec.ballLabel,
-        rec.isGold,
       );
       if (!sprite) continue;
 
@@ -1185,7 +1173,7 @@ export class LoomEngine {
       const heroSprite = this.sprites.getHeroBallSprite(
         lockedRec.participantId,
         lockedRec.ballLabel,
-        lockedRec.isGold || this.isGrandSpotlight,
+        this.isGrandSpotlight,
       );
       const drawR = r * 1.22;
       const cos = Math.cos(lockedRec.body.angle);
@@ -1195,13 +1183,13 @@ export class LoomEngine {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    // 7. Golden spark & wool-mote particles
+    // 7. Brass spark & wool-mote particles
     if (this.sparks.length > 0) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (const sp of this.sparks) {
         ctx.globalAlpha = Math.max(0, sp.alpha);
-        ctx.fillStyle = sp.gold ? "#efe5ce" : "#ffffff";
+        ctx.fillStyle = sp.warm ? "#efe5ce" : "#ffffff";
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
         ctx.fill();
@@ -1258,7 +1246,7 @@ export class LoomEngine {
       const heroSprite = this.sprites.getHeroBallSprite(
         eb.participantId,
         eb.ballLabel,
-        eb.isGold || eb.isSpecialGlow,
+        eb.isSpecialGlow,
       );
       const cos = Math.cos(eb.currentAngle);
       const sin = Math.sin(eb.currentAngle);

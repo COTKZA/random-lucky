@@ -14,10 +14,7 @@ import {
   loadInitialParticipants,
   parseUploadedParticipantsJson,
 } from "@/lib/loadParticipants";
-import {
-  assignGoldenBallIds,
-  generateSecureId,
-} from "@/lib/random";
+import { generateSecureId } from "@/lib/random";
 import { soundManager } from "@/lib/sound";
 import {
   clearPersistedState,
@@ -48,10 +45,6 @@ const DEFAULT_SETTINGS: DrawSettings = {
 function createFreshState(): AppPersistedState {
   const { participants, report } = loadInitialParticipants();
   const prizes = DEFAULT_PRIZES.map((p) => ({ ...p }));
-  const goldenBallIds = assignGoldenBallIds(
-    participants.map((p) => p.id),
-    THEME_CONFIG.yarnBalls.goldBallCount,
-  );
 
   return {
     version: STATE_VERSION,
@@ -62,7 +55,6 @@ function createFreshState(): AppPersistedState {
     activePrizeId: prizes[0]?.id ?? "",
     winners: [],
     logs: [],
-    goldenBallIds,
     settings: { ...DEFAULT_SETTINGS },
   };
 }
@@ -70,7 +62,6 @@ function createFreshState(): AppPersistedState {
 interface LotteryContextValue {
   state: AppPersistedState;
   eligibleParticipants: Participant[];
-  goldenBallSet: ReadonlySet<string>;
   activePrize: Prize | null;
   getRemainingCountForPrize: (prizeId: string) => number;
   getWonCountForPrize: (prizeId: string) => number;
@@ -100,7 +91,6 @@ interface LotteryContextValue {
     outcomes: Array<{
       participant: Participant;
       prize: Prize;
-      isGoldBall: boolean;
       status: "confirmed" | "redrawn";
     }>,
     batchId?: string,
@@ -204,11 +194,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
     });
   }, [state.participants, state.settings.noDuplicateWinners, wonParticipantIds]);
 
-  const goldenBallSet = useMemo(
-    () => new Set(state.goldenBallIds),
-    [state.goldenBallIds],
-  );
-
   const wonCountByPrize = useMemo(() => {
     const map = new Map<string, number>();
     for (const w of state.winners) {
@@ -240,15 +225,10 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
   const uploadParticipantsJson = useCallback((jsonText: string): LoadReport => {
     const result = parseUploadedParticipantsJson(jsonText);
     if (result.participants.length > 0 && !result.report.structureError) {
-      const newGold = assignGoldenBallIds(
-        result.participants.map((p) => p.id),
-        THEME_CONFIG.yarnBalls.goldBallCount,
-      );
       setState((prev) => ({
         ...prev,
         participants: result.participants,
         loadReport: result.report,
-        goldenBallIds: newGold,
       }));
     } else {
       setState((prev) => ({
@@ -348,9 +328,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
               }
             : p,
         ),
-        goldenBallIds: prev.goldenBallIds.map((gid) =>
-          gid === originalId ? cleanId : gid,
-        ),
       }));
 
       return { ok: true };
@@ -362,7 +339,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({
       ...prev,
       participants: prev.participants.filter((p) => p.id !== participantId),
-      goldenBallIds: prev.goldenBallIds.filter((gid) => gid !== participantId),
     }));
   }, []);
 
@@ -439,7 +415,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
       outcomes: Array<{
         participant: Participant;
         prize: Prize;
-        isGoldBall: boolean;
         status: "confirmed" | "redrawn";
       }>,
       batchId?: string,
@@ -463,7 +438,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
             ballLabel: item.participant.ballLabel,
             participantName: item.participant.name,
             department: item.participant.department,
-            isGoldBall: item.isGoldBall,
             status: item.status,
             batchId,
           });
@@ -478,7 +452,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
               ballLabel: item.participant.ballLabel,
               participantName: item.participant.name,
               department: item.participant.department,
-              isGoldBall: item.isGoldBall,
               drawnAt: nowIso,
               batchId,
             });
@@ -544,7 +517,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       eligibleParticipants,
-      goldenBallSet,
       activePrize,
       getRemainingCountForPrize,
       getWonCountForPrize,
@@ -568,7 +540,6 @@ export function LotteryProvider({ children }: { children: ReactNode }) {
     [
       state,
       eligibleParticipants,
-      goldenBallSet,
       activePrize,
       getRemainingCountForPrize,
       getWonCountForPrize,
