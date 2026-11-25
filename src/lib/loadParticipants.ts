@@ -8,7 +8,7 @@ export { normalizeParticipants, type NormalizedParticipantsResult };
 
 /**
  * Uses Vite's raw eager glob so the project builds cleanly even when
- * src/data/data.json is excluded by .gitignore (missing after clone) or empty.
+ * src/data/data.json is excluded by .gitignore (missing after clone/deploy) or empty.
  * Never writes back to data.json (strictly read-only).
  */
 const realDataModules = import.meta.glob<string>("../data/data.json", {
@@ -18,9 +18,23 @@ const realDataModules = import.meta.glob<string>("../data/data.json", {
 });
 
 export function loadInitialParticipants(): NormalizedParticipantsResult {
-  const rawContents = Object.values(realDataModules)[0];
+  const rawContents: string | undefined = Object.values(realDataModules)[0];
 
-  const trimmed = rawContents.trim();
+  if (typeof rawContents !== "string") {
+    return normalizeParticipants(sampleParticipantsRaw, "sample", {
+      usingSampleFallback: true,
+      fallbackReason: "ไม่พบไฟล์ src/data/data.json — กำลังใช้ข้อมูลตัวอย่าง (500 คน)",
+    });
+  }
+
+  const trimmed = rawContents.replace(/^\uFEFF/, "").trim();
+  if (!trimmed) {
+    return normalizeParticipants(sampleParticipantsRaw, "sample", {
+      usingSampleFallback: true,
+      fallbackReason: "ไฟล์ src/data/data.json ยังว่างอยู่ — กำลังใช้ข้อมูลตัวอย่าง (500 คน)",
+    });
+  }
+
   try {
     const parsed: unknown = JSON.parse(trimmed);
     return normalizeParticipants(parsed, "data.json", {

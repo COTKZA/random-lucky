@@ -22,7 +22,7 @@ export function AppShell() {
   const isLight = state.settings.themeMode === "light";
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative flex h-14 items-center gap-2 px-4 text-sm font-medium transition-colors ${
+    `relative flex h-14 items-center gap-1.5 px-2.5 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
       isActive
         ? "text-[var(--wl-text)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--wl-accent)] [html[data-theme='light']_&]:after:bg-[#363a55]"
         : "text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
@@ -48,15 +48,15 @@ export function AppShell() {
       {/* Architectural top navigation bar */}
       {!isWelcome && !hideChrome && (
         <header className="z-20 border-b border-[var(--wl-border)] bg-[var(--wl-surface)]">
-          <div className="mx-auto flex h-14 max-w-[1880px] items-center justify-between gap-6 px-6">
-            <NavLink to="/" className="flex items-center gap-3.5">
+          <div className="mx-auto flex h-14 max-w-[1880px] items-center justify-between gap-2 px-3 sm:gap-6 sm:px-6">
+            <NavLink to="/" className="flex shrink-0 items-center gap-3">
               <img
                 src={THEME_CONFIG.logoUrl}
                 alt={THEME_CONFIG.companyName}
-                className="h-8 w-auto object-contain"
+                className="h-7 w-auto object-contain sm:h-8"
               />
-              <span className="h-5 w-px bg-[var(--wl-border-strong)]" />
-              <div className="flex items-baseline gap-2 leading-none">
+              <span className="hidden h-5 w-px bg-[var(--wl-border-strong)] md:inline-block" />
+              <div className="hidden items-baseline gap-2 leading-none md:flex">
                 <span className="font-display text-base font-semibold tracking-tight text-[var(--wl-text)]">
                   {THEME_CONFIG.projectName}
                 </span>
@@ -66,19 +66,19 @@ export function AppShell() {
               </div>
             </NavLink>
 
-            <nav className="flex h-full items-center gap-1" aria-label="เมนูหลัก">
+            <nav className="flex h-full items-center gap-0.5 sm:gap-1" aria-label="เมนูหลัก">
               <NavLink to="/draw" className={navLinkClass}>
-                <span>เวทีจับรางวัล</span>
+                <span>จับรางวัล</span>
               </NavLink>
               <NavLink to="/setup" className={navLinkClass}>
                 <span>ตั้งค่า</span>
-                <span className="tabular-nums text-xs text-[var(--wl-text-muted)]">
+                <span className="tabular-nums hidden text-xs text-[var(--wl-text-muted)] sm:inline">
                   {state.participants.length}
                 </span>
               </NavLink>
               <NavLink to="/results" className={navLinkClass}>
                 <span>ผลรางวัล</span>
-                <span className="tabular-nums text-xs text-[var(--wl-text-muted)]">
+                <span className="tabular-nums hidden text-xs text-[var(--wl-text-muted)] sm:inline">
                   {state.winners.length}
                 </span>
               </NavLink>

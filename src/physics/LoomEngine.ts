@@ -162,8 +162,8 @@ export class LoomEngine {
   }
 
   public resize(cssWidth: number, cssHeight: number): void {
-    const safeW = Math.max(320, Math.round(cssWidth));
-    const safeH = Math.max(260, Math.round(cssHeight));
+    const safeW = Math.max(240, Math.round(cssWidth));
+    const safeH = Math.max(240, Math.round(cssHeight));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
 
     if (safeW === this.width && safeH === this.height && dpr === this.dpr) {
