@@ -1,7 +1,7 @@
 import type { AppPersistedState } from "@/types/lottery";
 
-export const STORAGE_KEY = "weave_of_luck_2027_state_v1";
-export const STATE_VERSION = 1;
+export const STORAGE_KEY = "weave_of_luck_2027_state_v2";
+export const STATE_VERSION = 2;
 
 export function loadPersistedState(): AppPersistedState | null {
   try {

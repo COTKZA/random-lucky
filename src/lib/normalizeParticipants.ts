@@ -134,15 +134,11 @@ function extractName(record: Record<string, unknown>): string {
 
 /**
  * Pure unified normalization & validation pipeline for participant JSON arrays.
- * Used identically for built-in data.json, fallback data.sample.json, and uploaded files.
+ * Used identically for built-in data.json and uploaded JSON files.
  */
 export function normalizeParticipants(
   raw: unknown,
   source: LoadReport["source"],
-  options?: {
-    usingSampleFallback?: boolean;
-    fallbackReason?: string;
-  },
 ): NormalizedParticipantsResult {
   const loadedAt = new Date().toISOString();
 
@@ -151,8 +147,6 @@ export function normalizeParticipants(
       participants: [],
       report: {
         source,
-        usingSampleFallback: options?.usingSampleFallback ?? false,
-        fallbackReason: options?.fallbackReason,
         totalRaw: 0,
         loadedCount: 0,
         skippedCount: 0,
@@ -250,8 +244,6 @@ export function normalizeParticipants(
     participants,
     report: {
       source,
-      usingSampleFallback: options?.usingSampleFallback ?? false,
-      fallbackReason: options?.fallbackReason,
       totalRaw: raw.length,
       loadedCount: participants.length,
       skippedCount: skippedItems.length,

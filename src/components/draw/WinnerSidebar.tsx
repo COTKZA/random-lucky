@@ -75,7 +75,9 @@ export function WinnerSidebar() {
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="tabular-nums font-mono font-semibold text-[var(--wl-accent)]">
-                      {winner.ballLabel}
+                      {winner.participantId !== winner.ballLabel
+                        ? `#${winner.ballLabel} · ${winner.participantId}`
+                        : winner.ballLabel}
                     </span>
                     <span className="truncate text-[var(--wl-text-muted)]">
                       {winner.prizeName}

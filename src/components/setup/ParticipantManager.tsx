@@ -169,11 +169,9 @@ export function ParticipantManager() {
               <span className="text-xs text-[var(--wl-text-muted)]">
                 แหล่งข้อมูล:{" "}
                 <strong className="font-medium text-[var(--wl-text)]">
-                  {loadReport.source === "data.json"
-                    ? "src/data/data.json"
-                    : loadReport.source === "upload"
-                      ? "ไฟล์ JSON ที่อัปโหลด"
-                      : "data.sample.json (ตัวอย่าง)"}
+                  {loadReport.source === "upload"
+                    ? "ไฟล์ JSON ที่อัปโหลด"
+                    : "รายชื่อพนักงาน CMT (src/data/data.json)"}
                 </strong>
               </span>
             </div>

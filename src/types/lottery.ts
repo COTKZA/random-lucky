@@ -70,9 +70,7 @@ export interface SkippedItem {
 }
 
 export interface LoadReport {
-  source: "data.json" | "sample" | "upload";
-  usingSampleFallback: boolean;
-  fallbackReason?: string;
+  source: "data.json" | "upload";
   totalRaw: number;
   loadedCount: number;
   skippedCount: number;

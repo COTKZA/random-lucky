@@ -141,11 +141,9 @@ export function WelcomePage() {
               <div className="flex items-baseline justify-between py-4">
                 <dt className="text-[var(--wl-text-muted)]">แหล่งรายชื่อปัจจุบัน</dt>
                 <dd className="font-medium text-[var(--wl-text)]">
-                  {state.loadReport.source === "data.json"
-                    ? "src/data/data.json"
-                    : state.loadReport.source === "upload"
-                      ? "ไฟล์ JSON ที่อัปโหลด"
-                      : "ข้อมูลตัวอย่าง (500 รายการ)"}
+                  {state.loadReport.source === "upload"
+                    ? "ไฟล์ JSON ที่อัปโหลด"
+                    : "รายชื่อพนักงาน CMT (data.json)"}
                 </dd>
               </div>
 

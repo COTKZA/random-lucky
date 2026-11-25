@@ -10,6 +10,12 @@ interface RevealOverlayProps {
   onRedrawAll: () => void;
 }
 
+function formatDepartmentText(department: string): string {
+  const clean = department.trim();
+  if (!clean) return "";
+  return clean.startsWith("แผนก") ? clean : `แผนก ${clean}`;
+}
+
 function RevealModalContent({
   candidates,
   onConfirmAll,
@@ -178,9 +184,16 @@ function RevealModalContent({
                   {primary.participant.name}
                 </h1>
 
-                {primary.participant.department && (
-                  <div className="font-thai text-2xl font-normal text-[#d5d8e8] sm:text-3xl xl:text-4xl">
-                    {primary.participant.department}
+                {primary.participant.department.trim() && (
+                  <div className="font-thai text-2xl font-normal text-[#f1f3fa] sm:text-3xl xl:text-4xl">
+                    {primary.participant.department.trim().startsWith("แผนก") ? (
+                      primary.participant.department.trim()
+                    ) : (
+                      <>
+                        <span className="text-[#dfd2b2]">แผนก</span>{" "}
+                        <span>{primary.participant.department.trim()}</span>
+                      </>
+                    )}
                   </div>
                 )}
 
@@ -226,6 +239,9 @@ function RevealModalContent({
                           <div className="flex items-center justify-between gap-2 text-xs">
                             <span className="tabular-nums font-mono font-semibold text-[#dfd2b2]">
                               #{item.participant.ballLabel}
+                              {item.participant.id !== item.participant.ballLabel
+                                ? ` · ${item.participant.id}`
+                                : ""}
                             </span>
                             {item.isGoldBall && (
                               <span className="border border-[#dfd2b2] px-1.5 py-0.5 text-[10px] font-medium text-[#dfd2b2]">
@@ -242,7 +258,7 @@ function RevealModalContent({
                             {item.participant.name}
                           </div>
                           <div className="mt-1 text-sm text-[#c8cde0]">
-                            {item.participant.department || "—"}
+                            {formatDepartmentText(item.participant.department) || "—"}
                           </div>
                         </div>
 

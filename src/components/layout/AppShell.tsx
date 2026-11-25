@@ -32,19 +32,6 @@ export function AppShell() {
     <div className="relative flex min-h-screen flex-col text-[var(--wl-text)]">
       <CarpetBackground />
 
-      {/* Quiet architectural sample-data notice ribbon */}
-      {/* {state.loadReport.usingSampleFallback && !hideChrome && (
-        <div className="z-30 flex items-center justify-center gap-2 border-b border-[var(--wl-border)] bg-[var(--wl-bg-secondary)] px-4 py-1.5 text-xs text-[var(--wl-text-muted)]">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--wl-accent)]" />
-          <span>
-            <strong className="font-semibold text-[var(--wl-text)]">
-              กำลังใช้ข้อมูลตัวอย่าง
-            </strong>{" "}
-            — {state.loadReport.fallbackReason}
-          </span>
-        </div>
-      )} */}
-
       {/* Architectural top navigation bar */}
       {!isWelcome && !hideChrome && (
         <header className="z-20 border-b border-[var(--wl-border)] bg-[var(--wl-surface)]">
