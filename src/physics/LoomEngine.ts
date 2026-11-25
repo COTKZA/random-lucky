@@ -17,17 +17,23 @@ interface ExtractingBall {
   isGold: boolean;
   startX: number;
   startY: number;
-  ctrlX: number;
-  ctrlY: number;
-  endX: number;
-  endY: number;
-  angle: number;
+  teaseX: number;
+  teaseY: number;
+  tubeEntryY: number;
+  tubeExitY: number;
+  startAngle: number;
   startTime: number;
-  durationMs: number;
+  teaseDurationMs: number;
+  shootDurationMs: number;
   isSpecialGlow: boolean;
+  isSingleHero: boolean;
   currentX: number;
   currentY: number;
-  progress: number;
+  currentAngle: number;
+  currentRadius: number;
+  inTube: boolean;
+  suctionSoundFired: boolean;
+  dockedNotified: boolean;
   done: boolean;
 }
 
@@ -41,13 +47,45 @@ interface SparkMote {
   gold: boolean;
 }
 
+interface WindRibbon {
+  x: number;
+  y: number;
+  speedY: number;
+  length: number;
+  phase: number;
+  alpha: number;
+}
+
+export interface SetPhaseOptions {
+  isGrand?: boolean;
+  windDurationMs?: number;
+  targetWinnerIds?: readonly string[];
+  spotlightDurationMs?: number;
+}
+
+export interface DockedBallEvent {
+  participantId: string;
+  ballLabel: string;
+  isGold: boolean;
+}
+
 export interface LoomEngineCallbacks {
   onFpsUpdate?: (fps: number) => void;
+  onBallShootStart?: () => void;
+  onBallDocked?: (ball: DockedBallEvent) => void;
   onExtractionComplete?: () => void;
 }
 
 const WALL_THICKNESS = 140;
 const FIXED_DT_MS = 1000 / 60;
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function easeInOutQuart(t: number): number {
+  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+}
 
 export class LoomEngine {
   private canvas: HTMLCanvasElement;
@@ -57,6 +95,7 @@ export class LoomEngine {
   private balls = new Map<string, BallRecord>();
   private extracting: ExtractingBall[] = [];
   private sparks: SparkMote[] = [];
+  private windRibbons: WindRibbon[] = [];
   private sprites = new YarnSpriteCache();
 
   private width = 900;
@@ -66,8 +105,19 @@ export class LoomEngine {
 
   private phase: DrawPhase = "idle";
   private windStrength = 0; // 0..1
+  private vortexBlend = 0; // 0..1 (transitions burst chaos -> swirling vortex)
   private spotlightAlpha = 0; // 0..1
   private elapsedSec = 0;
+  private phaseStartTime = 0;
+  private windDurationMs = 6000;
+  private spotlightDurationMs = 1500;
+  private targetWinnerIds: string[] = [];
+
+  // Hunting spotlight current world coordinates
+  private spotX = 450;
+  private spotY = 280;
+  private spotlightLocked = false;
+
   private rafId: number | null = null;
   private lastFrameTime = 0;
   private accumulatorMs = 0;
@@ -102,11 +152,36 @@ export class LoomEngine {
     });
 
     this.resize(canvas.clientWidth || 900, canvas.clientHeight || 560);
+    this.seedWindRibbons();
   }
 
   private nextAnimRand(): number {
     this.animSeed = (Math.imul(this.animSeed, 1664525) + 1013904223) >>> 0;
     return this.animSeed / 0x100000000;
+  }
+
+  private getTubeMetrics() {
+    const boreWidth = Math.max(46, Math.min(62, this.ballRadius * 3.5));
+    const tubeHeight = Math.max(88, Math.min(132, Math.round(this.height * 0.21)));
+    return {
+      centerX: this.width / 2,
+      boreWidth,
+      tubeHeight,
+    };
+  }
+
+  private seedWindRibbons(): void {
+    this.windRibbons = [];
+    for (let i = 0; i < 16; i++) {
+      this.windRibbons.push({
+        x: this.width * (0.08 + this.nextAnimRand() * 0.84),
+        y: this.height * this.nextAnimRand(),
+        speedY: 4.5 + this.nextAnimRand() * 5.5,
+        length: 48 + this.nextAnimRand() * 72,
+        phase: this.nextAnimRand() * Math.PI * 2,
+        alpha: 0.14 + this.nextAnimRand() * 0.22,
+      });
+    }
   }
 
   public start(): void {
@@ -120,7 +195,6 @@ export class LoomEngine {
       this.lastFrameTime = now;
       this.elapsedSec += rawDt / 1000;
 
-      // Update FPS every 600ms
       this.frameCounter++;
       if (now - this.fpsWindowStart >= 600) {
         const fps = Math.round((this.frameCounter * 1000) / (now - this.fpsWindowStart));
@@ -150,6 +224,7 @@ export class LoomEngine {
     this.balls.clear();
     this.extracting = [];
     this.sparks = [];
+    this.windRibbons = [];
     this.sprites.clear();
   }
 
@@ -175,13 +250,15 @@ export class LoomEngine {
     this.width = safeW;
     this.height = safeH;
     this.dpr = dpr;
+    this.spotX = safeW / 2;
+    this.spotY = safeH * 0.55;
 
     this.canvas.width = Math.round(safeW * dpr);
     this.canvas.height = Math.round(safeH * dpr);
 
     this.rebuildWalls();
+    this.seedWindRibbons();
 
-    // Scale existing ball positions proportionally into the new chamber bounds
     if (this.balls.size > 0 && oldW > 0 && oldH > 0) {
       const scaleX = safeW / oldW;
       const scaleY = safeH / oldH;
@@ -224,16 +301,21 @@ export class LoomEngine {
     const leftWall = Bodies.rectangle(-t / 2, h / 2, t, h + t * 2, wallOpts);
     const rightWall = Bodies.rectangle(w + t / 2, h / 2, t, h + t * 2, wallOpts);
 
-    // Angled bottom corner deflectors so balls slide toward the bottom air nozzles
     const cornerSize = Math.min(72, w * 0.075);
-    const leftCorner = Bodies.rectangle(cornerSize * 0.25, h - cornerSize * 0.25, cornerSize, 26, {
-      ...wallOpts,
-      angle: Math.PI / 5,
-    });
-    const rightCorner = Bodies.rectangle(w - cornerSize * 0.25, h - cornerSize * 0.25, cornerSize, 26, {
-      ...wallOpts,
-      angle: -Math.PI / 5,
-    });
+    const leftCorner = Bodies.rectangle(
+      cornerSize * 0.25,
+      h - cornerSize * 0.25,
+      cornerSize,
+      26,
+      { ...wallOpts, angle: Math.PI / 5 },
+    );
+    const rightCorner = Bodies.rectangle(
+      w - cornerSize * 0.25,
+      h - cornerSize * 0.25,
+      cornerSize,
+      26,
+      { ...wallOpts, angle: -Math.PI / 5 },
+    );
 
     this.walls = [floor, ceiling, leftWall, rightWall, leftCorner, rightCorner];
     Composite.add(this.engine.world, this.walls);
@@ -241,14 +323,12 @@ export class LoomEngine {
 
   private computeIdealRadius(ballCount: number): number {
     const count = Math.max(1, ballCount);
-    // Target ~56% pile fill so 500 balls have generous bouncing airspace above
     const chamberArea = this.width * this.height;
     const packingEfficiency = 0.78;
     const targetFill = 0.56;
     const maxRadius = Math.sqrt(
       (chamberArea * targetFill * packingEfficiency) / (count * Math.PI),
     );
-    // Keep diameter near 28-34px (radius 14-17px) on 1080p, scaling down gracefully on smaller viewports
     return Math.max(8.5, Math.min(17, Math.floor(maxRadius * 2) / 2));
   }
 
@@ -268,17 +348,12 @@ export class LoomEngine {
     }
   }
 
-  /**
-   * Synchronizes the physics world with the currently eligible participants.
-   * Only spawns new balls and removes eliminated/confirmed ones.
-   */
   public syncParticipants(
     eligible: readonly Participant[],
     goldenIds: ReadonlySet<string>,
   ): void {
     const desiredIds = new Set(eligible.map((p) => p.id));
 
-    // Remove balls no longer eligible
     for (const [id, rec] of this.balls.entries()) {
       if (!desiredIds.has(id)) {
         Composite.remove(this.engine.world, rec.body);
@@ -286,16 +361,14 @@ export class LoomEngine {
       }
     }
 
-    // Update target radius for the new count
     this.ballRadius = this.computeIdealRadius(eligible.length);
     this.sprites.configure(this.ballRadius, this.dpr);
 
-    // If radius changed significantly on existing bodies, rebuild cleanly
     const needsFreshSpawn =
       this.balls.size > 0 &&
       Math.abs(
-        ((this.balls.values().next().value?.body.circleRadius ?? this.ballRadius) -
-          this.ballRadius),
+        (this.balls.values().next().value?.body.circleRadius ?? this.ballRadius) -
+          this.ballRadius,
       ) > 1.25;
 
     if (needsFreshSpawn) {
@@ -359,18 +432,12 @@ export class LoomEngine {
         body,
       });
       newBodies.push(body);
-
-      // Warm up sprite cache incrementally
       this.sprites.getBallSprite(p.id, p.ballLabel, goldenIds.has(p.id));
     }
 
     Composite.add(this.engine.world, newBodies);
   }
 
-  /**
-   * Stage 1 Cascade: Drops all 500 yarn balls from upper hopper bands so they
-   * tumble down and pile onto the carpet base dramatically.
-   */
   public triggerCascadeDrop(): void {
     const records = Array.from(this.balls.values());
     if (records.length === 0) return;
@@ -390,7 +457,6 @@ export class LoomEngine {
           r * 2 + (col + 0.5) * (usableW / cols) + (this.nextAnimRand() - 0.5) * r,
         ),
       );
-      // Pack cleanly in upper 58% of the chamber so they fall & pile energetically
       const y = Math.max(
         r + 4,
         Math.min(
@@ -408,37 +474,64 @@ export class LoomEngine {
     }
   }
 
-  public setPhase(phase: DrawPhase, options?: { isGrand?: boolean }): void {
+  public setPhase(phase: DrawPhase, options?: SetPhaseOptions): void {
     this.phase = phase;
+    this.phaseStartTime = performance.now();
+
     if (options?.isGrand !== undefined) {
       this.isGrandSpotlight = options.isGrand;
     }
+    if (options?.windDurationMs !== undefined) {
+      this.windDurationMs = Math.max(3000, options.windDurationMs);
+    }
+    if (options?.spotlightDurationMs !== undefined) {
+      this.spotlightDurationMs = Math.max(800, options.spotlightDurationMs);
+    }
+    if (options?.targetWinnerIds !== undefined) {
+      this.targetWinnerIds = [...options.targetWinnerIds];
+    }
+
+    if (phase === "spotlight") {
+      this.spotlightLocked = false;
+    }
+
     if (phase === "idle") {
       this.extracting = [];
       this.extractionNotified = false;
       this.isGrandSpotlight = false;
+      this.targetWinnerIds = [];
+      this.spotlightLocked = false;
+      this.vortexBlend = 0;
     }
   }
 
   /**
-   * Stage 4 Extraction: Pulls the cryptographically pre-selected winner ball(s)
-   * out of the pile, lights them with golden aura, and glides them into the top golden suction tube.
+   * 2-Phase Theatrical Extraction:
+   * - Phase A: Winning ball levitates to center stage & enlarges upright so the entire hall
+   *   can read its ball number (#252) and erupt in anticipation!
+   * - Phase B: Ball aligns under the clear glass pneumatic tube and rockets straight up
+   *   THROUGH the transparent tube into the top brass receiver!
    */
   public startExtraction(winnerIds: readonly string[], isGrandPrize: boolean): void {
     this.phase = "ascending";
+    this.phaseStartTime = performance.now();
     this.isGrandSpotlight = isGrandPrize;
+    this.targetWinnerIds = [...winnerIds];
     this.extracting = [];
     this.extractionNotified = false;
 
     const now = performance.now();
-    const tubeX = this.width / 2;
-    const tubeY = -this.ballRadius * 2.4;
+    const { centerX, tubeHeight } = this.getTubeMetrics();
+    const isSingle = winnerIds.length === 1;
+    const staggerMs = winnerIds.length <= 5 ? 360 : 240;
 
     winnerIds.forEach((id, idx) => {
       const rec = this.balls.get(id);
-      const startX = rec ? rec.body.position.x : tubeX + (idx - winnerIds.length / 2) * 32;
+      const startX = rec
+        ? rec.body.position.x
+        : centerX + (idx - winnerIds.length / 2) * 32;
       const startY = rec ? rec.body.position.y : this.height * 0.62;
-      const angle = rec ? rec.body.angle : 0;
+      const startAngle = rec ? rec.body.angle : 0;
       const isGold = rec?.isGold ?? false;
       const label = rec?.ballLabel ?? id;
 
@@ -447,10 +540,8 @@ export class LoomEngine {
         this.balls.delete(id);
       }
 
-      // Curved suction trajectory sweeping toward center vortex then shooting up the tube
-      const sideBias = startX < tubeX ? -1 : 1;
-      const ctrlX = tubeX + sideBias * Math.min(120, Math.abs(startX - tubeX) * 0.55);
-      const ctrlY = Math.min(startY - 90, this.height * 0.28);
+      // Pre-warm high-res hero sprite so zoomed ball number is crystal clear
+      this.sprites.getHeroBallSprite(id, label, isGold || isGrandPrize);
 
       this.extracting.push({
         participantId: id,
@@ -458,17 +549,23 @@ export class LoomEngine {
         isGold,
         startX,
         startY,
-        ctrlX,
-        ctrlY,
-        endX: tubeX,
-        endY: tubeY,
-        angle,
-        startTime: now + idx * 230,
-        durationMs: 1380,
+        teaseX: centerX,
+        teaseY: isSingle ? Math.max(tubeHeight + 92, this.height * 0.45) : tubeHeight + 68,
+        tubeEntryY: tubeHeight,
+        tubeExitY: -this.ballRadius * 2.6,
+        startAngle,
+        startTime: now + idx * staggerMs,
+        teaseDurationMs: isSingle ? (isGrandPrize ? 1450 : 1220) : 560,
+        shootDurationMs: isSingle ? 640 : 480,
         isSpecialGlow: isGrandPrize || isGold,
+        isSingleHero: isSingle,
         currentX: startX,
         currentY: startY,
-        progress: 0,
+        currentAngle: startAngle,
+        currentRadius: this.ballRadius,
+        inTube: false,
+        suctionSoundFired: false,
+        dockedNotified: false,
         done: false,
       });
     });
@@ -479,17 +576,75 @@ export class LoomEngine {
     }
   }
 
+  private getPrimaryTargetPos(): { x: number; y: number } | null {
+    const primaryId = this.targetWinnerIds[0];
+    if (!primaryId) return null;
+    const rec = this.balls.get(primaryId);
+    if (rec) {
+      return { x: rec.body.position.x, y: rec.body.position.y };
+    }
+    const ext = this.extracting[0];
+    if (ext && !ext.done) {
+      return { x: ext.currentX, y: ext.currentY };
+    }
+    return null;
+  }
+
   private stepSimulation(rawDtMs: number, now: number): void {
-    // Smooth transitions for wind & spotlight
+    // 1. Wind & vortex progression
     const targetWind = this.phase === "agitating" ? 1 : 0;
-    const windLerp = this.phase === "agitating" ? 0.08 : 0.06;
+    const windLerp = this.phase === "agitating" ? 0.08 : 0.065;
     this.windStrength += (targetWind - this.windStrength) * windLerp;
 
-    const targetSpot =
-      this.phase === "spotlight" || this.phase === "ascending" ? 1 : 0;
-    this.spotlightAlpha += (targetSpot - this.spotlightAlpha) * 0.075;
+    if (this.phase === "agitating") {
+      const agitateP = Math.min(1, (now - this.phaseStartTime) / this.windDurationMs);
+      // Transition cleanly from chaotic multi-jet bounce (0..0.52) -> dramatic cyclone vortex (0.52..1.0)
+      const desiredVortex = agitateP > 0.5 ? Math.min(1, (agitateP - 0.5) / 0.25) : 0;
+      this.vortexBlend += (desiredVortex - this.vortexBlend) * 0.08;
+    } else {
+      this.vortexBlend += (0 - this.vortexBlend) * 0.1;
+    }
 
-    // Fixed-timestep physics accumulator
+    // 2. Hunting Spotlight sweep & real coordinate lock-on
+    const targetSpotAlpha =
+      this.phase === "spotlight" || this.phase === "ascending" ? 1 : 0;
+    this.spotlightAlpha += (targetSpotAlpha - this.spotlightAlpha) * 0.085;
+
+    if (this.phase === "spotlight") {
+      const p = Math.min(1, (now - this.phaseStartTime) / this.spotlightDurationMs);
+      const target = this.getPrimaryTargetPos() ?? {
+        x: this.width / 2,
+        y: this.height * 0.58,
+      };
+      if (p < 0.58) {
+        // Active sweep searching across the chamber
+        const sweepP = p / 0.58;
+        const sweepX =
+          this.width / 2 + Math.sin(sweepP * Math.PI * 2.5) * (this.width * 0.34);
+        const sweepY =
+          this.height * 0.58 + Math.cos(sweepP * Math.PI * 2) * (this.height * 0.14);
+        this.spotX += (sweepX - this.spotX) * 0.22;
+        this.spotY += (sweepY - this.spotY) * 0.22;
+      } else {
+        // Snap smoothly onto the cryptographically pre-selected winner ball
+        const lockP = easeOutCubic((p - 0.58) / 0.42);
+        this.spotX += (target.x - this.spotX) * (0.14 + lockP * 0.28);
+        this.spotY += (target.y - this.spotY) * (0.14 + lockP * 0.28);
+        if (lockP > 0.55) {
+          this.spotlightLocked = true;
+        }
+      }
+    } else if (this.phase === "ascending") {
+      const target = this.getPrimaryTargetPos() ?? {
+        x: this.width / 2,
+        y: this.height * 0.35,
+      };
+      this.spotX += (target.x - this.spotX) * 0.2;
+      this.spotY += (target.y - this.spotY) * 0.2;
+      this.spotlightLocked = true;
+    }
+
+    // 3. Fixed-timestep physics accumulator
     this.accumulatorMs += rawDtMs;
     let subSteps = 0;
     while (this.accumulatorMs >= FIXED_DT_MS && subSteps < 3) {
@@ -500,44 +655,115 @@ export class LoomEngine {
       subSteps++;
     }
 
-    // Update extracting winner balls along smooth quadratic bezier spline
+    // 4. Update rising air streamlines during agitation
+    if (this.windStrength > 0.05) {
+      for (const rib of this.windRibbons) {
+        rib.y -= rib.speedY * (0.6 + this.windStrength * 1.1);
+        rib.x += Math.sin(this.elapsedSec * 4 + rib.phase) * (1.2 + this.vortexBlend * 2.2);
+        if (rib.y + rib.length < 0) {
+          rib.y = this.height + 20;
+          rib.x = this.width * (0.08 + this.nextAnimRand() * 0.84);
+        }
+      }
+    }
+
+    // 5. Update 2-phase extracting winner balls (Levitate & Tease -> Glass Tube Shoot-Up)
     if (this.extracting.length > 0) {
+      const { boreWidth } = this.getTubeMetrics();
+      const tubeFitRadius = Math.min(this.ballRadius * 1.45, boreWidth * 0.42);
+      const heroTeaseRadius = Math.min(
+        50,
+        Math.max(this.ballRadius * 2.6, Math.min(this.width, this.height) * 0.088),
+      );
+
       let allDone = true;
       for (const eb of this.extracting) {
         if (now < eb.startTime) {
           allDone = false;
           continue;
         }
-        const tRaw = Math.min(1, (now - eb.startTime) / eb.durationMs);
-        // Dramatic ease: brief magnetic hover/glow then swift suction upward
-        const t =
-          tRaw < 0.25
-            ? 0.08 * (tRaw / 0.25)
-            : 0.08 + 0.92 * Math.pow((tRaw - 0.25) / 0.75, 2.15);
 
-        const inv = 1 - t;
-        eb.currentX = inv * inv * eb.startX + 2 * inv * t * eb.ctrlX + t * t * eb.endX;
-        eb.currentY = inv * inv * eb.startY + 2 * inv * t * eb.ctrlY + t * t * eb.endY;
-        eb.angle += 0.14;
-        eb.progress = tRaw;
-        eb.done = tRaw >= 1;
+        const elapsed = now - eb.startTime;
+        const totalDur = eb.teaseDurationMs + eb.shootDurationMs;
 
-        if (!eb.done) {
+        if (elapsed < eb.teaseDurationMs) {
+          // Sub-phase A: Levitate from pile to center showcase & enlarge upright for crowd tease
           allDone = false;
-          // Emit golden sparkle trail during suction
-          if (!this.lowPerfMode && this.sparks.length < 140) {
+          eb.inTube = false;
+          const p = elapsed / eb.teaseDurationMs;
+
+          if (eb.isSingleHero) {
+            // 0..0.52 lift & enlarge to hero size, 0.52..1.0 dramatic mid-air hover showing #number!
+            const liftP = Math.min(1, p / 0.52);
+            const easedLift = easeOutCubic(liftP);
+            const hoverBob =
+              p > 0.52 ? Math.sin(((p - 0.52) / 0.48) * Math.PI * 2) * 5 : 0;
+
+            eb.currentX = eb.startX + (eb.teaseX - eb.startX) * easedLift;
+            eb.currentY =
+              eb.startY + (eb.teaseY - eb.startY) * easedLift + hoverBob;
+            eb.currentRadius =
+              this.ballRadius + (heroTeaseRadius - this.ballRadius) * easedLift;
+            // Smoothly unwind spin to 0 rad so the ball number reads completely upright!
+            const targetAngle = Math.round(eb.startAngle / (Math.PI * 2)) * (Math.PI * 2);
+            eb.currentAngle =
+              eb.startAngle + (targetAngle - eb.startAngle) * easedLift;
+          } else {
+            // Batch mode: crisp glide toward mouth of tube while enlarging cleanly
+            const eased = easeOutCubic(p);
+            eb.currentX = eb.startX + (eb.teaseX - eb.startX) * eased;
+            eb.currentY = eb.startY + (eb.teaseY - eb.startY) * eased;
+            eb.currentRadius =
+              this.ballRadius + (tubeFitRadius * 1.15 - this.ballRadius) * eased;
+            const targetAngle = Math.round(eb.startAngle / (Math.PI * 2)) * (Math.PI * 2);
+            eb.currentAngle = eb.startAngle + (targetAngle - eb.startAngle) * eased;
+          }
+        } else if (elapsed < totalDur) {
+          // Sub-phase B: High-speed Pneumatic Shoot straight up THROUGH the transparent glass tube!
+          allDone = false;
+          if (!eb.suctionSoundFired) {
+            eb.suctionSoundFired = true;
+            this.callbacks.onBallShootStart?.();
+          }
+
+          const shootP = (elapsed - eb.teaseDurationMs) / eb.shootDurationMs;
+          const easedShoot = easeInOutQuart(shootP);
+
+          eb.currentX = eb.teaseX;
+          eb.currentY = eb.teaseY + (eb.tubeExitY - eb.teaseY) * easedShoot;
+          eb.inTube = eb.currentY <= eb.tubeEntryY + eb.currentRadius;
+
+          const startRad = eb.isSingleHero ? heroTeaseRadius : tubeFitRadius * 1.15;
+          const shrinkP = Math.min(1, shootP / 0.35);
+          eb.currentRadius = startRad + (tubeFitRadius - startRad) * easeOutCubic(shrinkP);
+          eb.currentAngle += 0.08 * shootP;
+
+          // Emit golden pneumatic trail sparks inside tube
+          if (!this.lowPerfMode && this.sparks.length < 130) {
             const count = eb.isSpecialGlow ? 2 : 1;
             for (let s = 0; s < count; s++) {
               this.sparks.push({
-                x: eb.currentX + (this.nextAnimRand() - 0.5) * this.ballRadius,
-                y: eb.currentY + (this.nextAnimRand() - 0.5) * this.ballRadius,
-                vx: (this.nextAnimRand() - 0.5) * 1.8,
-                vy: 0.6 + this.nextAnimRand() * 2.2,
-                alpha: 0.95,
-                size: 2 + this.nextAnimRand() * 3.5,
+                x: eb.currentX + (this.nextAnimRand() - 0.5) * eb.currentRadius * 0.9,
+                y: eb.currentY + eb.currentRadius * 0.7,
+                vx: (this.nextAnimRand() - 0.5) * 1.2,
+                vy: 1.8 + this.nextAnimRand() * 2.6,
+                alpha: 0.92,
+                size: 1.8 + this.nextAnimRand() * 3,
                 gold: true,
               });
             }
+          }
+        } else {
+          // Exited top of glass tube -> dock into showcase tray!
+          eb.done = true;
+          eb.inTube = false;
+          if (!eb.dockedNotified) {
+            eb.dockedNotified = true;
+            this.callbacks.onBallDocked?.({
+              participantId: eb.participantId,
+              ballLabel: eb.ballLabel,
+              isGold: eb.isGold,
+            });
           }
         }
       }
@@ -548,7 +774,7 @@ export class LoomEngine {
       }
     }
 
-    // Ambient golden air motes while wind is blowing
+    // 6. Ambient air motes while wind blows
     if (
       this.windStrength > 0.25 &&
       !this.lowPerfMode &&
@@ -560,8 +786,8 @@ export class LoomEngine {
         y: this.height - 6,
         vx: (this.nextAnimRand() - 0.5) * 2.5,
         vy: -(4 + this.nextAnimRand() * 6),
-        alpha: 0.55,
-        size: 1.5 + this.nextAnimRand() * 2.5,
+        alpha: 0.5,
+        size: 1.4 + this.nextAnimRand() * 2.2,
         gold: this.nextAnimRand() > 0.35,
       });
     }
@@ -571,8 +797,8 @@ export class LoomEngine {
       const sp = this.sparks[i]!;
       sp.x += sp.vx;
       sp.y += sp.vy;
-      sp.alpha -= 0.024;
-      if (sp.alpha <= 0 || sp.y < -20 || sp.y > this.height + 20) {
+      sp.alpha -= 0.025;
+      if (sp.alpha <= 0 || sp.y < -30 || sp.y > this.height + 20) {
         this.sparks.splice(i, 1);
       }
     }
@@ -584,20 +810,19 @@ export class LoomEngine {
     const t = this.elapsedSec;
 
     if (this.windStrength > 0.02) {
-      // Three oscillating bottom air nozzles + swirling cross-current
       const nozzle1X = w * (0.24 + 0.08 * Math.sin(t * 2.7));
       const nozzle2X = w * (0.5 + 0.12 * Math.cos(t * 2.1));
       const nozzle3X = w * (0.76 + 0.08 * Math.sin(t * 3.1 + 1.4));
       const jetRadius = w * 0.22;
+      const cx = w / 2;
+      const cy = h * 0.5;
 
       for (const rec of this.balls.values()) {
         const body = rec.body;
         const { x, y } = body.position;
         const mass = body.mass;
 
-        // Height factor: strongest jet impulse near the carpet floor
-        const floorProximity = Math.max(0.15, (y / h) * (y / h));
-
+        const floorProximity = Math.max(0.18, (y / h) * (y / h));
         const d1 = Math.abs(x - nozzle1X);
         const d2 = Math.abs(x - nozzle2X);
         const d3 = Math.abs(x - nozzle3X);
@@ -606,51 +831,55 @@ export class LoomEngine {
           Math.max(0, 1 - d2 / jetRadius) * 1.15 +
           Math.max(0, 1 - d3 / jetRadius);
 
-        // Swirling vortex: lift in center/jets, gently roll down edges for continuous churn
-        const dxCenter = (x - w / 2) / (w / 2); // -1..1
-        const dyCenter = (y - h / 2) / (h / 2); // -1..1
+        // Stage A: Multi-jet chaotic upward bounce
+        const burstUp = -(0.0031 + nearNozzle * 0.0046) * floorProximity;
+        const burstX =
+          -((y - cy) / (h / 2)) * 0.0016 * Math.sin(t * 1.6) +
+          (this.nextAnimRand() - 0.5) * 0.003;
+        const burstY = burstUp + (this.nextAnimRand() - 0.54) * 0.0022;
 
-        const upwardJet = -(0.0029 + nearNozzle * 0.0044) * floorProximity;
-        const swirlX =
-          (-dyCenter * 0.0018 * Math.sin(t * 1.6) - dxCenter * 0.0009) +
-          (this.nextAnimRand() - 0.5) * 0.0028;
-        const gustY = (this.nextAnimRand() - 0.54) * 0.0022;
+        // Stage B: Dramatic Cyclone Vortex swirling around center of vitrine
+        const rx = (x - cx) / (w * 0.5);
+        const ry = (y - cy) / (h * 0.5);
+        const dist = Math.max(0.15, Math.hypot(rx, ry));
+        // Tangential spin (-ry, rx) + anti-gravity lift + gentle inward cohesion
+        const vortexX = (-ry / dist) * 0.0042 - rx * 0.0014;
+        const vortexY = (rx / dist) * 0.0032 - 0.0029 * floorProximity - ry * 0.0009;
+
+        const vb = this.vortexBlend;
+        const fx = burstX * (1 - vb * 0.6) + vortexX * vb;
+        const fy = burstY * (1 - vb * 0.5) + vortexY * vb;
 
         Body.applyForce(body, body.position, {
-          x: swirlX * mass * this.windStrength,
-          y: (upwardJet + gustY) * mass * this.windStrength,
+          x: fx * mass * this.windStrength,
+          y: fy * mass * this.windStrength,
         });
 
-        // Subtle spin boost during turbulence
-        if (Math.abs(body.angularVelocity) < 0.2) {
+        if (Math.abs(body.angularVelocity) < 0.22) {
           Body.setAngularVelocity(
             body,
-            body.angularVelocity + (this.nextAnimRand() - 0.5) * 0.035 * this.windStrength,
+            body.angularVelocity +
+              (this.nextAnimRand() - 0.5) * (0.035 + vb * 0.03) * this.windStrength,
           );
         }
       }
     } else if (this.phase === "spotlight" || this.phase === "ascending") {
-      // Gentle calm damping during dramatic suspense
       for (const rec of this.balls.values()) {
         Body.setVelocity(rec.body, {
-          x: rec.body.velocity.x * 0.965,
-          y: rec.body.velocity.y * 0.965,
+          x: rec.body.velocity.x * 0.96,
+          y: rec.body.velocity.y * 0.96,
         });
       }
     }
   }
 
-  /**
-   * Anti-tunneling guarantee: caps max speed and hard-clamps coordinates
-   * strictly inside the visible chamber bounds.
-   */
   private enforceSafetyBounds(): void {
     const r = this.ballRadius;
     const minX = r + 1;
     const maxX = this.width - r - 1;
     const minY = r + 1;
     const maxY = this.height - r - 1;
-    const maxSpeed = Math.min(r * 0.88, 14.2);
+    const maxSpeed = Math.min(r * 0.92, 14.8);
     const maxSpeedSq = maxSpeed * maxSpeed;
 
     for (const rec of this.balls.values()) {
@@ -687,16 +916,107 @@ export class LoomEngine {
     }
   }
 
+  private drawGlassTubeBack(ctx: CanvasRenderingContext2D, active: boolean): void {
+    const { centerX, boreWidth, tubeHeight } = this.getTubeMetrics();
+    const left = centerX - boreWidth / 2;
+
+    ctx.save();
+    // Recessed transparent glass cylinder interior
+    const backGrad = ctx.createLinearGradient(left, 0, left + boreWidth, 0);
+    backGrad.addColorStop(0, "rgba(24, 27, 44, 0.42)");
+    backGrad.addColorStop(0.5, active ? "rgba(223, 210, 178, 0.16)" : "rgba(255, 255, 255, 0.06)");
+    backGrad.addColorStop(1, "rgba(24, 27, 44, 0.42)");
+    ctx.fillStyle = backGrad;
+    ctx.fillRect(left, 0, boreWidth, tubeHeight);
+
+    // Subtle rising vacuum suction streamlines inside glass tube when active
+    if (active) {
+      ctx.strokeStyle = "rgba(239, 229, 206, 0.35)";
+      ctx.lineWidth = 1.25;
+      for (let i = 0; i < 3; i++) {
+        const sx = centerX + (i - 1) * (boreWidth * 0.24);
+        const offset = ((this.elapsedSec * 190 + i * 38) % tubeHeight);
+        const yBottom = tubeHeight - offset;
+        ctx.beginPath();
+        ctx.moveTo(sx, yBottom);
+        ctx.lineTo(sx, Math.max(0, yBottom - 26));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  private drawGlassTubeFront(ctx: CanvasRenderingContext2D, active: boolean): void {
+    const { centerX, boreWidth, tubeHeight } = this.getTubeMetrics();
+    const left = centerX - boreWidth / 2;
+    const right = centerX + boreWidth / 2;
+
+    ctx.save();
+    // Curved front glass specular highlight strips (ball passes visibly BEHIND these!)
+    const leftSpec = ctx.createLinearGradient(left, 0, left + boreWidth * 0.3, 0);
+    leftSpec.addColorStop(0, "rgba(255, 255, 255, 0.26)");
+    leftSpec.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = leftSpec;
+    ctx.fillRect(left + 2, 0, boreWidth * 0.26, tubeHeight);
+
+    const rightSpec = ctx.createLinearGradient(right - boreWidth * 0.2, 0, right, 0);
+    rightSpec.addColorStop(0, "rgba(255, 255, 255, 0)");
+    rightSpec.addColorStop(1, "rgba(255, 255, 255, 0.16)");
+    ctx.fillStyle = rightSpec;
+    ctx.fillRect(right - boreWidth * 0.2, 0, boreWidth * 0.18, tubeHeight);
+
+    // Crisp vertical glass walls
+    ctx.strokeStyle = active
+      ? "rgba(239, 229, 206, 0.78)"
+      : "rgba(175, 156, 113, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(left, 0);
+    ctx.lineTo(left, tubeHeight);
+    ctx.moveTo(right, 0);
+    ctx.lineTo(right, tubeHeight);
+    ctx.stroke();
+
+    // Machined brushed-brass support collar rings along the glass tube
+    const ringYs = [6, Math.round(tubeHeight * 0.5), tubeHeight - 5];
+    for (let i = 0; i < ringYs.length; i++) {
+      const ry = ringYs[i]!;
+      const isBellMouth = i === ringYs.length - 1;
+      const ringW = isBellMouth ? boreWidth + 14 : boreWidth + 6;
+      const ringH = isBellMouth ? 8 : 5;
+      const rx = centerX - ringW / 2;
+
+      const brassGrad = ctx.createLinearGradient(rx, ry, rx + ringW, ry);
+      brassGrad.addColorStop(0, "#6f6041");
+      brassGrad.addColorStop(0.28, "#c9ba94");
+      brassGrad.addColorStop(0.5, active ? "#fbf6e9" : "#e5d8b8");
+      brassGrad.addColorStop(0.75, "#af9c71");
+      brassGrad.addColorStop(1, "#5e5035");
+
+      ctx.fillStyle = brassGrad;
+      ctx.fillRect(rx, ry, ringW, ringH);
+      ctx.strokeStyle = active ? "rgba(255,255,255,0.6)" : "rgba(42,46,68,0.45)";
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(rx, ry, ringW, ringH);
+    }
+
+    ctx.restore();
+  }
+
   private render(now: number): void {
     const ctx = this.ctx;
     const dpr = this.dpr;
     const w = this.width;
     const h = this.height;
+    const tubeActive =
+      this.phase === "spotlight" ||
+      this.phase === "ascending" ||
+      this.phase === "revealing";
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Subtle interior glass depth (stays crisp on both dark & light themes)
+    // 1. Subtle interior glass depth
     const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
     bgGrad.addColorStop(0, "rgba(255, 255, 255, 0.05)");
     bgGrad.addColorStop(0.6, "rgba(54, 58, 85, 0.04)");
@@ -704,23 +1024,66 @@ export class LoomEngine {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // 2. Subtle bottom air jet glow lines during agitation
+    // 2. Wind air-streamlines & vortex energy cues during agitation
     if (this.windStrength > 0.05) {
       ctx.save();
-      ctx.globalAlpha = this.windStrength * 0.28;
-      const jetGrad = ctx.createLinearGradient(0, h, 0, h * 0.45);
-      jetGrad.addColorStop(0, "rgba(212, 197, 158, 0.68)");
-      jetGrad.addColorStop(0.5, "rgba(175, 156, 113, 0.18)");
+      const jetGrad = ctx.createLinearGradient(0, h, 0, h * 0.42);
+      jetGrad.addColorStop(0, `rgba(212, 197, 158, ${0.26 * this.windStrength})`);
+      jetGrad.addColorStop(0.55, `rgba(175, 156, 113, ${0.08 * this.windStrength})`);
       jetGrad.addColorStop(1, "rgba(175, 156, 113, 0)");
       ctx.fillStyle = jetGrad;
-      ctx.fillRect(0, h * 0.45, w, h * 0.55);
+      ctx.fillRect(0, h * 0.42, w, h * 0.58);
+
+      if (!this.lowPerfMode) {
+        ctx.lineWidth = 1.2;
+        for (const rib of this.windRibbons) {
+          ctx.strokeStyle = `rgba(239, 229, 206, ${rib.alpha * this.windStrength})`;
+          ctx.beginPath();
+          ctx.moveTo(rib.x, rib.y);
+          ctx.quadraticCurveTo(
+            rib.x + Math.sin(this.elapsedSec * 5 + rib.phase) * 14,
+            rib.y + rib.length * 0.5,
+            rib.x,
+            rib.y + rib.length,
+          );
+          ctx.stroke();
+        }
+      }
+
+      // Subtle swirling cyclone ring indicator when Vortex ramps up in final 2.5s
+      if (this.vortexBlend > 0.05) {
+        const vr = Math.min(w, h) * 0.34;
+        ctx.translate(w / 2, h * 0.5);
+        ctx.rotate(this.elapsedSec * 2.8);
+        ctx.strokeStyle = `rgba(223, 210, 178, ${0.24 * this.vortexBlend})`;
+        ctx.lineWidth = 1.4;
+        for (let a = 0; a < 3; a++) {
+          const startA = (a * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, vr, startA, startA + 1.15);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
 
-    // 3. Fast batched draw of all 500 yarn balls using cached offscreen sprites (ZERO fillText)
+    // 3. Back layer of transparent Glass Pneumatic Suction Tube
+    this.drawGlassTubeBack(ctx, tubeActive);
+
+    // 4. Batched 60fps draw of all 534 yarn balls (ZERO fillText per frame!)
     const r = this.ballRadius;
     const diam = r * 2;
+    const lockedPrimaryId =
+      this.phase === "spotlight" && this.spotlightLocked
+        ? this.targetWinnerIds[0]
+        : null;
+    let lockedRec: BallRecord | null = null;
+
     for (const rec of this.balls.values()) {
+      if (lockedPrimaryId && rec.participantId === lockedPrimaryId) {
+        lockedRec = rec;
+        continue; // Draw the locked winner ON TOP of the dim layer!
+      }
       const sprite = this.sprites.getBallSprite(
         rec.participantId,
         rec.ballLabel,
@@ -737,47 +1100,108 @@ export class LoomEngine {
       ctx.drawImage(sprite, -r, -r, diam, diam);
     }
 
-    // Reset transform to logical CSS space
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // 4. Dramatic champagne-gold spotlight beam during suspense & extraction
+    // 5. Hunting Spotlight Beam + Stage Dimming over the 533 non-selected balls
     if (this.spotlightAlpha > 0.02) {
+      const { centerX, tubeHeight } = this.getTubeMetrics();
       ctx.save();
-      // Dim outer chamber edges to focus attention
-      ctx.fillStyle = `rgba(22, 25, 42, ${0.46 * this.spotlightAlpha})`;
+
+      // Dim the surrounding 533 balls so the locked winner leaps out dramatically
+      const dimOpacity =
+        this.phase === "ascending"
+          ? 0.58 * this.spotlightAlpha
+          : (this.spotlightLocked ? 0.52 : 0.36) * this.spotlightAlpha;
+      ctx.fillStyle = `rgba(22, 25, 42, ${dimOpacity})`;
       ctx.fillRect(0, 0, w, h);
 
-      // Volumetric champagne-gold cone descending from suction tube mouth
-      const sway = Math.sin(now * 0.0022) * (w * 0.035);
-      const beamGrad = ctx.createLinearGradient(w / 2, 0, w / 2, h);
+      // Volumetric champagne-brass spotlight cone tracking (spotX, spotY) from the glass tube bell-mouth
+      const coneHalfW = this.spotlightLocked ? 72 : 115;
+      const beamGrad = ctx.createLinearGradient(
+        centerX,
+        tubeHeight,
+        this.spotX,
+        this.spotY + 60,
+      );
       beamGrad.addColorStop(
         0,
         this.isGrandSpotlight
-          ? `rgba(242, 232, 206, ${0.52 * this.spotlightAlpha})`
-          : `rgba(212, 197, 158, ${0.4 * this.spotlightAlpha})`,
+          ? `rgba(248, 240, 218, ${0.46 * this.spotlightAlpha})`
+          : `rgba(223, 210, 178, ${0.34 * this.spotlightAlpha})`,
       );
-      beamGrad.addColorStop(0.65, `rgba(175, 156, 113, ${0.18 * this.spotlightAlpha})`);
+      beamGrad.addColorStop(0.7, `rgba(175, 156, 113, ${0.15 * this.spotlightAlpha})`);
       beamGrad.addColorStop(1, "rgba(175, 156, 113, 0)");
 
       ctx.globalCompositeOperation = "lighter";
       ctx.fillStyle = beamGrad;
       ctx.beginPath();
-      ctx.moveTo(w / 2 - 44, 0);
-      ctx.lineTo(w / 2 + 44, 0);
-      ctx.lineTo(w / 2 + w * 0.36 + sway, h);
-      ctx.lineTo(w / 2 - w * 0.36 + sway, h);
+      ctx.moveTo(centerX - 24, tubeHeight);
+      ctx.lineTo(centerX + 24, tubeHeight);
+      ctx.lineTo(this.spotX + coneHalfW, Math.min(h, this.spotY + 70));
+      ctx.lineTo(this.spotX - coneHalfW, Math.min(h, this.spotY + 70));
       ctx.closePath();
+      ctx.fill();
+
+      // Soft circular pool of light at the spotlight's focus point
+      const poolR = this.spotlightLocked ? 82 : 96;
+      const poolGrad = ctx.createRadialGradient(
+        this.spotX,
+        this.spotY,
+        4,
+        this.spotX,
+        this.spotY,
+        poolR,
+      );
+      poolGrad.addColorStop(0, `rgba(248, 240, 218, ${0.45 * this.spotlightAlpha})`);
+      poolGrad.addColorStop(0.5, `rgba(175, 156, 113, ${0.18 * this.spotlightAlpha})`);
+      poolGrad.addColorStop(1, "rgba(175, 156, 113, 0)");
+      ctx.fillStyle = poolGrad;
+      ctx.beginPath();
+      ctx.arc(this.spotX, this.spotY, poolR, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // 5. Golden spark & wool-mote particles
+    // 6. Highlight the locked-on winning ball ABOVE the dim overlay before it lifts!
+    if (lockedRec) {
+      const { x, y } = lockedRec.body.position;
+      const pulse = 1 + Math.sin(now * 0.014) * 0.09;
+      const ringR = r * 1.9 * pulse;
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(239, 229, 206, 0.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(175, 156, 113, 0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(x, y, ringR + 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const heroSprite = this.sprites.getHeroBallSprite(
+        lockedRec.participantId,
+        lockedRec.ballLabel,
+        lockedRec.isGold || this.isGrandSpotlight,
+      );
+      const drawR = r * 1.22;
+      const cos = Math.cos(lockedRec.body.angle);
+      const sin = Math.sin(lockedRec.body.angle);
+      ctx.setTransform(cos * dpr, sin * dpr, -sin * dpr, cos * dpr, x * dpr, y * dpr);
+      ctx.drawImage(heroSprite, -drawR, -drawR, drawR * 2, drawR * 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // 7. Golden spark & wool-mote particles
     if (this.sparks.length > 0) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (const sp of this.sparks) {
         ctx.globalAlpha = Math.max(0, sp.alpha);
-        ctx.fillStyle = sp.gold ? "#F5D984" : "#F5EFE6";
+        ctx.fillStyle = sp.gold ? "#efe5ce" : "#ffffff";
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
         ctx.fill();
@@ -785,69 +1209,87 @@ export class LoomEngine {
       ctx.restore();
     }
 
-    // 6. Glowing ascending winner ball(s) gliding into the top golden tube
+    // 8. Extracting Winner Ball(s): Mid-Air Number Tease + Shooting INSIDE the Glass Tube!
     for (const eb of this.extracting) {
       if (eb.done || now < eb.startTime) continue;
 
-      const scale = 1.05 + eb.progress * 0.45;
-      const drawR = r * scale;
+      const drawR = eb.currentRadius;
 
-      // Radiant golden aura around the winning ball
+      // Soft brass aura ring behind the ascending/teasing ball
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const glowRadius = drawR * (eb.isSpecialGlow ? 3.4 : 2.5);
-      const glow = ctx.createRadialGradient(
+      const auraR = drawR * (eb.isSpecialGlow ? 2.15 : 1.75);
+      const auraGrad = ctx.createRadialGradient(
         eb.currentX,
         eb.currentY,
-        drawR * 0.3,
+        drawR * 0.4,
         eb.currentX,
         eb.currentY,
-        glowRadius,
+        auraR,
       );
-      glow.addColorStop(0, "rgba(255, 246, 200, 0.95)");
-      glow.addColorStop(0.35, "rgba(201, 162, 77, 0.65)");
-      glow.addColorStop(1, "rgba(201, 162, 77, 0)");
-      ctx.fillStyle = glow;
+      auraGrad.addColorStop(0, "rgba(248, 240, 218, 0.72)");
+      auraGrad.addColorStop(0.45, "rgba(175, 156, 113, 0.34)");
+      auraGrad.addColorStop(1, "rgba(175, 156, 113, 0)");
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = auraGrad;
       ctx.beginPath();
-      ctx.arc(eb.currentX, eb.currentY, glowRadius, 0, Math.PI * 2);
+      ctx.arc(eb.currentX, eb.currentY, auraR, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      // Render winning ball sprite (switches to radiant gold sprite for special/grand highlight)
-      const sprite = this.sprites.getBallSprite(
+      // Architectural double reticle ring around the ball during mid-air tease!
+      if (!eb.inTube && eb.isSingleHero && drawR > this.ballRadius * 1.8) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(239, 229, 206, 0.72)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(eb.currentX, eb.currentY, drawR + 10, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = "rgba(175, 156, 113, 0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(eb.currentX, eb.currentY, drawR + 20, now * 0.0015, now * 0.0015 + Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Razor-sharp Hero Yarn Ball Sprite
+      const heroSprite = this.sprites.getHeroBallSprite(
         eb.participantId,
         eb.ballLabel,
         eb.isGold || eb.isSpecialGlow,
       );
-      if (sprite) {
-        const cos = Math.cos(eb.angle);
-        const sin = Math.sin(eb.angle);
-        ctx.setTransform(
-          cos * dpr,
-          sin * dpr,
-          -sin * dpr,
-          cos * dpr,
-          eb.currentX * dpr,
-          eb.currentY * dpr,
-        );
-        ctx.drawImage(sprite, -drawR, -drawR, drawR * 2, drawR * 2);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+      const cos = Math.cos(eb.currentAngle);
+      const sin = Math.sin(eb.currentAngle);
+      ctx.setTransform(
+        cos * dpr,
+        sin * dpr,
+        -sin * dpr,
+        cos * dpr,
+        eb.currentX * dpr,
+        eb.currentY * dpr,
+      );
+      ctx.drawImage(heroSprite, -drawR, -drawR, drawR * 2, drawR * 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    // 7. Subtle curved glass reflection highlight on left & right interior walls
-    ctx.save();
-    const glossLeft = ctx.createLinearGradient(0, 0, 44, 0);
-    glossLeft.addColorStop(0, "rgba(255, 248, 232, 0.11)");
-    glossLeft.addColorStop(1, "rgba(255, 248, 232, 0)");
-    ctx.fillStyle = glossLeft;
-    ctx.fillRect(0, 0, 44, h);
+    // 9. Front layer of transparent Glass Pneumatic Tube (drawn OVER the ball so ball passes INSIDE!)
+    this.drawGlassTubeFront(ctx, tubeActive);
 
-    const glossRight = ctx.createLinearGradient(w - 32, 0, w, 0);
-    glossRight.addColorStop(0, "rgba(255, 248, 232, 0)");
-    glossRight.addColorStop(1, "rgba(255, 248, 232, 0.08)");
+    // 10. Subtle curved glass reflection along left & right vitrine edges
+    ctx.save();
+    const glossLeft = ctx.createLinearGradient(0, 0, 38, 0);
+    glossLeft.addColorStop(0, "rgba(255, 255, 255, 0.09)");
+    glossLeft.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = glossLeft;
+    ctx.fillRect(0, 0, 38, h);
+
+    const glossRight = ctx.createLinearGradient(w - 28, 0, w, 0);
+    glossRight.addColorStop(0, "rgba(255, 255, 255, 0)");
+    glossRight.addColorStop(1, "rgba(255, 255, 255, 0.07)");
     ctx.fillStyle = glossRight;
-    ctx.fillRect(w - 32, 0, 32, h);
+    ctx.fillRect(w - 28, 0, 28, h);
     ctx.restore();
   }
 }

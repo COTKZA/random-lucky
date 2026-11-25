@@ -104,39 +104,36 @@ function renderBaseYarnCanvas(
     const curveBias = (b % 2 === 0 ? 1 : -1) * r * 0.28;
 
     for (let s = 0; s < strandCount; s++) {
-      const t = (s / (strandCount - 1)) * 2 - 1; // -1..1
+      const t = (s / (strandCount - 1)) * 2 - 1;
       const yOff = t * bandSpread * 0.65;
       const ctrlY = yOff + curveBias * (1 - Math.abs(t) * 0.45);
 
-      // Dark groove beneath strand
       ctx.beginPath();
       ctx.moveTo(-r * 1.15, yOff + strandWidth * 0.45);
       ctx.quadraticCurveTo(0, ctrlY + strandWidth * 0.45, r * 1.15, yOff + strandWidth * 0.45);
       ctx.strokeStyle = isGold
-        ? "rgba(84, 56, 8, 0.52)"
+        ? "rgba(84, 68, 36, 0.52)"
         : shadeRgb(rgb, -0.46);
       ctx.globalAlpha = 0.55;
       ctx.lineWidth = strandWidth * 1.1;
       ctx.stroke();
 
-      // Main wool thread
       ctx.beginPath();
       ctx.moveTo(-r * 1.15, yOff);
       ctx.quadraticCurveTo(0, ctrlY, r * 1.15, yOff);
       ctx.strokeStyle = isGold
         ? s % 2 === 0
-          ? "#F5DA82"
-          : "#B98B2E"
+          ? "#E8DCBC"
+          : "#9E8B60"
         : shadeRgb(rgb, s % 2 === 0 ? 0.16 : -0.14);
       ctx.globalAlpha = 0.85;
       ctx.lineWidth = strandWidth;
       ctx.stroke();
 
-      // Subtle bright wool highlight fiber
       ctx.beginPath();
       ctx.moveTo(-r * 1.1, yOff - strandWidth * 0.25);
       ctx.quadraticCurveTo(0, ctrlY - strandWidth * 0.25, r * 1.1, yOff - strandWidth * 0.25);
-      ctx.strokeStyle = isGold ? "#FFF8DC" : shadeRgb(rgb, 0.42);
+      ctx.strokeStyle = isGold ? "#FAF5E8" : shadeRgb(rgb, 0.42);
       ctx.globalAlpha = isGold ? 0.55 : 0.3;
       ctx.lineWidth = Math.max(0.7, strandWidth * 0.34);
       ctx.stroke();
@@ -154,18 +151,21 @@ function renderBaseYarnCanvas(
     cy,
     r,
   );
-  depthGrad.addColorStop(0, isGold ? "rgba(255, 250, 224, 0.42)" : "rgba(255, 248, 236, 0.22)");
+  depthGrad.addColorStop(
+    0,
+    isGold ? "rgba(255, 252, 240, 0.4)" : "rgba(255, 248, 236, 0.22)",
+  );
   depthGrad.addColorStop(0.55, "rgba(0, 0, 0, 0)");
-  depthGrad.addColorStop(0.84, "rgba(18, 12, 6, 0.28)");
-  depthGrad.addColorStop(1, "rgba(14, 9, 4, 0.56)");
+  depthGrad.addColorStop(0.84, "rgba(18, 20, 32, 0.28)");
+  depthGrad.addColorStop(1, "rgba(14, 16, 26, 0.56)");
   ctx.fillStyle = depthGrad;
   ctx.fillRect(0, 0, size, size);
 
   // 4. Crisp outer yarn-ball contour
   ctx.beginPath();
   ctx.arc(cx, cy, r - dpr * 0.4, 0, Math.PI * 2);
-  ctx.strokeStyle = isGold ? "rgba(255, 236, 168, 0.78)" : "rgba(24, 16, 10, 0.42)";
-  ctx.lineWidth = Math.max(1, dpr * (isGold ? 1.4 : 0.9));
+  ctx.strokeStyle = isGold ? "rgba(239, 229, 206, 0.85)" : "rgba(24, 26, 40, 0.42)";
+  ctx.lineWidth = Math.max(1, dpr * (isGold ? 1.45 : 0.9));
   ctx.stroke();
 
   ctx.restore();
@@ -173,8 +173,8 @@ function renderBaseYarnCanvas(
 }
 
 /**
- * Composites a pre-baked yarn base texture with a crisp woven number tag
- * ONCE per ball so the render loop never calls fillText() 500 times/frame.
+ * Composites a pre-baked yarn base texture with a crisp woven number medallion
+ * ONCE per ball so the render loop never calls fillText() 500+ times/frame.
  */
 function renderLabeledYarnSprite(
   baseCanvas: HTMLCanvasElement,
@@ -197,24 +197,23 @@ function renderLabeledYarnSprite(
   const r = radiusPx * dpr;
   const badgeR = r * 0.54;
 
-  // Woven medallion badge in center for instant legibility
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, badgeR, 0, Math.PI * 2);
-  ctx.fillStyle = isGold ? "rgba(34, 24, 10, 0.86)" : "rgba(248, 242, 232, 0.88)";
+  ctx.fillStyle = isGold ? "rgba(38, 41, 62, 0.92)" : "rgba(248, 245, 238, 0.9)";
   ctx.fill();
-  ctx.lineWidth = Math.max(1, dpr * 0.95);
-  ctx.strokeStyle = isGold ? "#F3D98B" : "rgba(42, 28, 16, 0.42)";
+  ctx.lineWidth = Math.max(1, dpr * 1.05);
+  ctx.strokeStyle = isGold ? "#EFE5CE" : "rgba(42, 46, 68, 0.42)";
   ctx.stroke();
 
-  // Crisp label text (fits E001..E500 or 1..500 cleanly)
   const charCount = label.length;
-  const fontScale = charCount <= 2 ? 0.56 : charCount === 3 ? 0.48 : charCount === 4 ? 0.41 : 0.35;
+  const fontScale =
+    charCount <= 2 ? 0.56 : charCount === 3 ? 0.48 : charCount === 4 ? 0.41 : 0.35;
   const fontSize = Math.max(8, Math.round(r * fontScale));
   ctx.font = `700 ${fontSize}px 'Kanit', 'Prompt', system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = isGold ? "#FBE6A4" : "#241B14";
+  ctx.fillStyle = isGold ? "#FFFFFF" : "#26293d";
   ctx.fillText(label, cx, cy + dpr * 0.5);
   ctx.restore();
 
@@ -224,6 +223,7 @@ function renderLabeledYarnSprite(
 export class YarnSpriteCache {
   private baseTextures = new Map<string, HTMLCanvasElement>();
   private ballSprites = new Map<string, HTMLCanvasElement>();
+  private heroSprites = new Map<string, HTMLCanvasElement>();
   private cachedRadius = 0;
   private cachedDpr = 1;
 
@@ -292,19 +292,43 @@ export class YarnSpriteCache {
     return sprite;
   }
 
-  public getGoldPreviewSprite(label: string, sizeRadius = 64): HTMLCanvasElement {
-    const base = renderBaseYarnCanvas(
-      THEME_CONFIG.yarnBalls.goldColor,
-      sizeRadius,
-      2,
-      0,
-      true,
-    );
-    return renderLabeledYarnSprite(base, label, sizeRadius, 2, true);
+  /**
+   * High-resolution (2x 96px radius) sprite rendered on-demand ONLY for the
+   * winning ball(s) during the Mid-Air Number Tease & Glass Tube Shoot-Up so
+   * the ball number stays razor-sharp when zoomed to ~96px diameter on 1080p.
+   */
+  public getHeroBallSprite(
+    participantId: string,
+    ballLabel: string,
+    isGold: boolean,
+  ): HTMLCanvasElement {
+    const key = `hero|${participantId}|${ballLabel}|${isGold ? "G" : "R"}`;
+    const existing = this.heroSprites.get(key);
+    if (existing) {
+      return existing;
+    }
+
+    // Keep hero sprite cache bounded across long events
+    if (this.heroSprites.size > 30) {
+      this.heroSprites.clear();
+    }
+
+    const h = hashString(participantId);
+    const baseHex = isGold
+      ? THEME_CONFIG.yarnBalls.goldColor
+      : THEME_CONFIG.yarnBalls.regularColors[
+          h % THEME_CONFIG.yarnBalls.regularColors.length
+        ]!;
+    const heroRadius = 64;
+    const base = renderBaseYarnCanvas(baseHex, heroRadius, 2, h % 3, isGold);
+    const sprite = renderLabeledYarnSprite(base, ballLabel, heroRadius, 2, isGold);
+    this.heroSprites.set(key, sprite);
+    return sprite;
   }
 
   public clear(): void {
     this.baseTextures.clear();
     this.ballSprites.clear();
+    this.heroSprites.clear();
   }
 }

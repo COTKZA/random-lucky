@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { RotateCcw } from "lucide-react";
 import {
   forwardRef,
   useEffect,
@@ -6,12 +8,16 @@ import {
   useState,
 } from "react";
 import { THEME_CONFIG } from "@/config/theme";
-import { LoomEngine } from "@/physics/LoomEngine";
+import {
+  LoomEngine,
+  type DockedBallEvent,
+  type SetPhaseOptions,
+} from "@/physics/LoomEngine";
 import type { DrawPhase, Participant } from "@/types/lottery";
 
 export interface LoomCabinetHandle {
   triggerCascadeDrop: () => void;
-  setPhase: (phase: DrawPhase, options?: { isGrand?: boolean }) => void;
+  setPhase: (phase: DrawPhase, options?: SetPhaseOptions) => void;
   startExtraction: (winnerIds: readonly string[], isGrandPrize: boolean) => void;
 }
 
@@ -19,10 +25,23 @@ interface LoomCabinetProps {
   eligibleParticipants: readonly Participant[];
   goldenBallSet: ReadonlySet<string>;
   phase: DrawPhase;
+  windDurationSec: number;
   isGrandPrize: boolean;
   bigScreenMode: boolean;
+  dockedBalls: readonly DockedBallEvent[];
+  onBallShootStart: () => void;
+  onBallDocked: (ball: DockedBallEvent) => void;
   onExtractionComplete: () => void;
 }
+
+const STAGE_STATUS_TEXT: Record<DrawPhase, string> = {
+  idle: "พร้อมจับรางวัล",
+  cascading: "กำลังปล่อยลูกไหมพรมลงตู้",
+  agitating: "แรงลมกำลังปั่นคละลูกบอล...",
+  spotlight: "สปอตไลต์กำลังล็อกเป้าหมาย...",
+  ascending: "กำลังดูดลูกบอลผู้โชคดีขึ้นท่อแก้ว!",
+  revealing: "เปิดผลรางวัล",
+};
 
 export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
   function LoomCabinet(
@@ -30,8 +49,12 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
       eligibleParticipants,
       goldenBallSet,
       phase,
+      windDurationSec,
       isGrandPrize,
       bigScreenMode,
+      dockedBalls,
+      onBallShootStart,
+      onBallDocked,
       onExtractionComplete,
     },
     ref,
@@ -39,12 +62,17 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
     const containerRef = useRef<HTMLDivElement | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const engineRef = useRef<LoomEngine | null>(null);
+
     const onExtractionRef = useRef(onExtractionComplete);
+    const onBallDockedRef = useRef(onBallDocked);
+    const onBallShootRef = useRef(onBallShootStart);
     const [fps, setFps] = useState(60);
 
     useEffect(() => {
       onExtractionRef.current = onExtractionComplete;
-    }, [onExtractionComplete]);
+      onBallDockedRef.current = onBallDocked;
+      onBallShootRef.current = onBallShootStart;
+    }, [onExtractionComplete, onBallDocked, onBallShootStart]);
 
     useImperativeHandle(
       ref,
@@ -64,6 +92,8 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
 
       const engine = new LoomEngine(canvas, {
         onFpsUpdate: (nextFps) => setFps(nextFps),
+        onBallShootStart: () => onBallShootRef.current(),
+        onBallDocked: (ball) => onBallDockedRef.current(ball),
         onExtractionComplete: () => onExtractionRef.current(),
       });
       engineRef.current = engine;
@@ -93,9 +123,8 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
       }
     }, [eligibleParticipants, goldenBallSet, phase]);
 
-    const tubeActive =
-      phase === "spotlight" || phase === "ascending" || phase === "revealing";
     const windActive = phase === "agitating";
+    const isBusy = phase !== "idle";
 
     return (
       <div className="relative flex h-full w-full flex-col select-none">
@@ -126,12 +155,28 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
               </div>
             </div>
 
-            {/* Right: Quiet Live Telemetry */}
+            {/* Center: Live Stage Choreography Status during active draw */}
+            {isBusy && (
+              <div className="hidden items-center gap-2 text-xs font-medium tracking-wide text-[#efe5ce] md:flex">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#dfd2b2]" />
+                <span>{STAGE_STATUS_TEXT[phase]}</span>
+              </div>
+            )}
+
+            {/* Right: Quiet Drop Trigger + Live Telemetry */}
             <div className="flex items-center gap-3 text-xs text-[#d5d8e8]">
-              <span className="hidden tracking-wide sm:inline">
-                {THEME_CONFIG.eventSubtitle}
-              </span>
-              <span className="hidden h-3 w-px bg-[#af9c71]/40 sm:inline-block" />
+              {!isBusy && eligibleParticipants.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => engineRef.current?.triggerCascadeDrop()}
+                  title="ปล่อยลูกบอล 534 ลูกร่วงลงกองใหม่"
+                  className="hidden cursor-pointer items-center gap-1.5 border border-[#af9c71]/40 px-2.5 py-1 text-[11px] font-medium text-[#dfd2b2] transition-colors hover:border-[#dfd2b2] hover:text-white sm:inline-flex"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>ปล่อยลูกใหม่</span>
+                </button>
+              )}
+
               <div className="tabular-nums flex items-center gap-2 font-medium text-white">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -143,34 +188,65 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                 <span className="text-[#c8cde0]">{fps} FPS</span>
               </div>
             </div>
+
+            {/* Subtle 2px Brass Phase Progress Line along bottom edge of header */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden bg-transparent">
+              {phase === "agitating" && (
+                <motion.div
+                  key="progress-agitating"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: windDurationSec, ease: "linear" }}
+                  style={{ transformOrigin: "left center" }}
+                  className="h-full w-full bg-[#dfd2b2]"
+                />
+              )}
+              {(phase === "spotlight" || phase === "ascending") && (
+                <div
+                  className={`h-full w-full ${
+                    isGrandPrize ? "bg-[#fbf3dc]" : "bg-[#af9c71]"
+                  }`}
+                />
+              )}
+            </div>
           </div>
 
-          {/* Inner Glass Chamber with Architectural Loom Warp Lines */}
-          <div className="relative flex flex-1 flex-col overflow-hidden border-x border-b border-[#af9c71]/45 bg-[#23263b] [html[data-theme='light']_&]:bg-[#f7f5ef]">
-            {/* Precision Machined Brass Suction Conduit centered at ceiling */}
-            <div className="pointer-events-none absolute top-0 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center">
-              <div
-                className="h-8 w-16 border-x border-b transition-colors duration-300"
-                style={{
-                  borderColor: tubeActive ? "#efe5ce" : "#af9c71",
-                  background:
-                    "linear-gradient(90deg, #746442 0%, #c1af85 30%, #efe5ce 50%, #af9c71 75%, #68593a 100%)",
-                }}
-              />
-              {/* Machined aperture collar */}
-              <div
-                className="h-2 w-20 border transition-all duration-300"
-                style={{
-                  borderColor: tubeActive ? "#ffffff" : "#af9c71",
-                  backgroundColor: tubeActive
-                    ? isGrandPrize
-                      ? "#efe5ce"
-                      : "#d4c59e"
-                    : "#8e7c55",
-                }}
-              />
-            </div>
+          {/* Live Top Extracted Ball Showcase Tray (visible as balls shoot up the glass tube!) */}
+          <AnimatePresence>
+            {dockedBalls.length > 0 && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                className="overflow-hidden border-x border-b border-[#af9c71]/55 bg-[#24283e]"
+              >
+                <div className="flex flex-wrap items-center justify-center gap-2.5 px-4 py-2.5">
+                  <span className="mr-1 text-[11px] font-medium tracking-wider uppercase text-[#dfd2b2]">
+                    ลูกบอลที่ถูกดูดขึ้นมา
+                  </span>
+                  {dockedBalls.map((ball) => (
+                    <motion.div
+                      key={ball.participantId}
+                      initial={{ y: 20, scale: 0.6, opacity: 0 }}
+                      animate={{ y: 0, scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      className={`tabular-nums flex items-center gap-1.5 border px-3 py-1 font-mono text-sm font-semibold ${
+                        ball.isGold || isGrandPrize
+                          ? "border-[#efe5ce] bg-[#af9c71] text-[#1f2235]"
+                          : "border-[#af9c71]/70 bg-[#363a55] text-white"
+                      }`}
+                    >
+                      <span>#{ball.ballLabel}</span>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
+          {/* Inner Glass Chamber with Layered Transparent Pneumatic Conduit */}
+          <div className="relative flex flex-1 flex-col overflow-hidden border-x border-b border-[#af9c71]/45 bg-[#23263b] [html[data-theme='light']_&]:bg-[#f7f5ef]">
             {/* Quiet vertical loom warp lines */}
             <div
               className="pointer-events-none absolute inset-0 opacity-[0.06] [html[data-theme='light']_&]:opacity-[0.14]"
@@ -180,7 +256,7 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
               }}
             />
 
-            {/* Physics Canvas Viewport */}
+            {/* Physics Canvas Viewport (renders both 534 balls AND the 2-layer glass suction tube!) */}
             <div
               ref={containerRef}
               className="relative min-h-[430px] flex-1 w-full overflow-hidden"
@@ -188,7 +264,7 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
               <canvas
                 ref={canvasRef}
                 className="absolute inset-0 block h-full w-full"
-                aria-label="ตู้จับรางวัลลูกบอลไหมพรม 500 ลูก"
+                aria-label="ตู้จับรางวัลลูกบอลไหมพรม 534 ลูก พร้อมท่อแก้วดูดลม"
               />
 
               {eligibleParticipants.length === 0 && (

@@ -12,6 +12,7 @@ import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { fireYarnConfetti } from "@/lib/confetti";
 import { drawSecureWinners, generateSecureId } from "@/lib/random";
 import { soundManager } from "@/lib/sound";
+import type { DockedBallEvent } from "@/physics/LoomEngine";
 import type { DrawPhase, PendingDrawCandidate } from "@/types/lottery";
 
 export function DrawPage() {
@@ -33,6 +34,7 @@ export function DrawPage() {
   const [pendingCandidates, setPendingCandidates] = useState<
     PendingDrawCandidate[]
   >([]);
+  const [dockedBalls, setDockedBalls] = useState<DockedBallEvent[]>([]);
 
   const hasDroppedOnceRef = useRef(false);
   const pendingRef = useRef<PendingDrawCandidate[]>([]);
@@ -51,7 +53,6 @@ export function DrawPage() {
     timersRef.current.push(id);
   }, []);
 
-  // Cleanup timers, confetti, and audio on unmount
   useEffect(() => {
     return () => {
       clearSequenceTimers();
@@ -73,7 +74,22 @@ export function DrawPage() {
     ),
   );
 
-  // Step 5 & 6 triggered when the winning ball finishes ascending up the golden tube
+  // Fires right as the ball rockets upward through the transparent glass tube
+  const handleBallShootStart = useCallback(() => {
+    soundManager.playSuction();
+  }, []);
+
+  // Fires as each winning ball exits the top of the glass tube into the showcase tray
+  const handleBallDocked = useCallback((ball: DockedBallEvent) => {
+    setDockedBalls((prev) => {
+      if (prev.some((b) => b.participantId === ball.participantId)) {
+        return prev;
+      }
+      return [...prev, ball];
+    });
+  }, []);
+
+  // Triggered once the final extracted ball finishes shooting through the top glass tube
   const handleExtractionComplete = useCallback(() => {
     const picked = pendingRef.current;
     if (picked.length === 0) {
@@ -83,21 +99,24 @@ export function DrawPage() {
 
     const isSpecial =
       picked[0]?.prize.tier === "grand" || picked.some((c) => c.isGoldBall);
+    const trayPauseMs = picked.length > 1 ? 420 : 180;
 
-    setPhase("revealing");
-    cabinetRef.current?.setPhase("revealing", { isGrand: isSpecial });
-    setPendingCandidates(picked);
-    soundManager.playBallPop();
-
-    // Fire carpet ribbon confetti + celebration music right as the carpet unrolls
     schedule(() => {
-      cancelConfettiRef.current?.();
-      cancelConfettiRef.current = fireYarnConfetti(isSpecial);
-      soundManager.playCelebrate(isSpecial);
-    }, 540);
+      setPhase("revealing");
+      cabinetRef.current?.setPhase("revealing", { isGrand: isSpecial });
+      setPendingCandidates(picked);
+      soundManager.playBallPop();
+
+      // Fire carpet ribbon confetti + celebration music right as the carpet unfurls
+      schedule(() => {
+        cancelConfettiRef.current?.();
+        cancelConfettiRef.current = fireYarnConfetti(isSpecial);
+        soundManager.playCelebrate(isSpecial);
+      }, 500);
+    }, trayPauseMs);
   }, [schedule]);
 
-  // 7-Stage Cryptographically Fair Draw Choreography
+  // Cryptographically Fair 5-Beat Theatrical Draw Choreography
   const handleStartDraw = useCallback(() => {
     if (phase !== "idle") return;
     if (!activePrize || remainingForPrize <= 0 || eligibleParticipants.length === 0) {
@@ -106,6 +125,7 @@ export function DrawPage() {
 
     clearSequenceTimers();
     cancelConfettiRef.current?.();
+    setDockedBalls([]);
 
     const drawCount = Math.min(
       state.settings.batchSize,
@@ -114,8 +134,8 @@ export function DrawPage() {
     );
 
     // FAIRNESS GUARANTEE:
-    // Cryptographically pick winner(s) BEFORE physics animation using crypto.getRandomValues()
-    // with unbiased rejection sampling. Physics NEVER decides who wins.
+    // Winner(s) are selected upfront with crypto.getRandomValues() + rejection sampling.
+    // Physics & spotlight never decide who wins.
     const chosenParticipants = drawSecureWinners(eligibleParticipants, drawCount);
     if (chosenParticipants.length === 0) return;
 
@@ -127,43 +147,47 @@ export function DrawPage() {
     }));
     pendingRef.current = candidates;
 
+    const winnerIds = candidates.map((c) => c.participant.id);
     const isGrand = activePrize.tier === "grand";
     const windMs = Math.round(
       Math.max(5, Math.min(8, state.settings.windDurationSec)) * 1000,
     );
+    const spotlightMs = isGrand ? 1850 : 1500;
 
     const startWindAndSpotlight = () => {
-      // Stage 2: Wind turbulence from carpet vents (5-8s) + Drumroll
+      // Beat 1: Two-Stage Wind (Burst Bounce -> Accelerating Cyclone Vortex) + Drumroll
       setPhase("agitating");
-      cabinetRef.current?.setPhase("agitating", { isGrand });
+      cabinetRef.current?.setPhase("agitating", {
+        isGrand,
+        windDurationMs: windMs,
+      });
       soundManager.playDrumroll();
 
-      // Stage 3: Wind gently subsides, silence/tension chime, golden spotlight sweeps down
+      // Beat 2: Hunting Spotlight sweeps across chamber and locks directly onto winner ball
       schedule(() => {
         setPhase("spotlight");
-        cabinetRef.current?.setPhase("spotlight", { isGrand });
+        cabinetRef.current?.setPhase("spotlight", {
+          isGrand,
+          targetWinnerIds: winnerIds,
+          spotlightDurationMs: spotlightMs,
+        });
         soundManager.fadeOutDrumroll(650);
         soundManager.playTension();
       }, windMs);
 
-      // Stage 4: Pre-selected winner ball(s) glow gold & ascend up the golden suction tube
+      // Beat 3 & 4: Mid-Air Number Tease (#252) -> High-Speed Glass Pneumatic Tube Suction
       schedule(() => {
         setPhase("ascending");
-        soundManager.playSuction();
-        cabinetRef.current?.startExtraction(
-          candidates.map((c) => c.participant.id),
-          isGrand,
-        );
-      }, windMs + 1380);
+        cabinetRef.current?.startExtraction(winnerIds, isGrand);
+      }, windMs + spotlightMs);
     };
 
-    // Stage 1: On first draw of session, cascade all 500 yarn balls down into the chamber
     if (!hasDroppedOnceRef.current) {
       hasDroppedOnceRef.current = true;
       setPhase("cascading");
       cabinetRef.current?.setPhase("cascading", { isGrand });
       cabinetRef.current?.triggerCascadeDrop();
-      schedule(startWindAndSpotlight, 1150);
+      schedule(startWindAndSpotlight, 1100);
     } else {
       startWindAndSpotlight();
     }
@@ -179,7 +203,6 @@ export function DrawPage() {
     schedule,
   ]);
 
-  // Stage 7A: Confirm winners (plus optionally mark absent people in batch mode)
   const handleConfirmAll = useCallback(
     (absentIds: ReadonlySet<string>) => {
       const current = pendingRef.current;
@@ -205,13 +228,13 @@ export function DrawPage() {
 
       pendingRef.current = [];
       setPendingCandidates([]);
+      setDockedBalls([]);
       setPhase("idle");
       cabinetRef.current?.setPhase("idle");
     },
     [clearSequenceTimers, commitDrawOutcomes],
   );
 
-  // Stage 7B: Re-draw (winner is absent — ball removed, logged as redrawn, prize count unchanged)
   const handleRedrawAll = useCallback(() => {
     const current = pendingRef.current;
     if (current.length === 0) return;
@@ -235,11 +258,11 @@ export function DrawPage() {
 
     pendingRef.current = [];
     setPendingCandidates([]);
+    setDockedBalls([]);
     setPhase("idle");
     cabinetRef.current?.setPhase("idle");
   }, [clearSequenceTimers, commitDrawOutcomes]);
 
-  // Keyboard shortcuts: Space = START / Confirm, F = Fullscreen, R = Re-draw, M = Mute
   useKeyboardShortcuts({
     onSpace: () => {
       if (phase === "idle") {
@@ -257,6 +280,9 @@ export function DrawPage() {
     onMuteToggle: () => updateSettings({ muted: !state.settings.muted }),
   });
 
+  // Auto-Cinema Focus: gently dim surrounding chrome during climax spotlight & tube extraction
+  const cinemaFocus = phase === "spotlight" || phase === "ascending";
+
   return (
     <div
       className={`mx-auto flex w-full max-w-[1880px] flex-1 flex-col gap-3 ${
@@ -271,39 +297,53 @@ export function DrawPage() {
             : "grid-cols-1 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_360px]"
         }`}
       >
-        {/* Centerpiece Atelier Display Vitrine with 500 Yarn Balls */}
+        {/* Centerpiece Atelier Display Vitrine with 534 Yarn Balls + Glass Suction Conduit */}
         <div className="flex min-h-[540px] flex-1 flex-col">
           <LoomCabinet
             ref={cabinetRef}
             eligibleParticipants={eligibleParticipants}
             goldenBallSet={goldenBallSet}
             phase={phase}
+            windDurationSec={state.settings.windDurationSec}
             isGrandPrize={activePrize?.tier === "grand"}
             bigScreenMode={bigScreenMode}
+            dockedBalls={dockedBalls}
+            onBallShootStart={handleBallShootStart}
+            onBallDocked={handleBallDocked}
             onExtractionComplete={handleExtractionComplete}
           />
         </div>
 
-        {/* Right Winner Ledger Sidebar (hidden in Big Screen mode) */}
+        {/* Right Winner Ledger Sidebar (dims smoothly during Auto-Cinema Focus) */}
         {!bigScreenMode && (
-          <div className="min-h-[360px] lg:max-h-[calc(100vh-180px)]">
+          <div
+            className={`min-h-[360px] transition-opacity duration-500 lg:max-h-[calc(100vh-180px)] ${
+              cinemaFocus ? "opacity-35" : "opacity-100"
+            }`}
+          >
             <WinnerSidebar />
           </div>
         )}
       </div>
 
-      {/* Bottom Stage Controls */}
-      <DrawControls
-        phase={phase}
-        activePrize={activePrize}
-        remainingForPrize={remainingForPrize}
-        eligibleCount={eligibleParticipants.length}
-        totalParticipants={state.participants.length}
-        effectiveBatchCount={effectiveBatchCount}
-        isFullscreen={isFullscreen}
-        onStartDraw={handleStartDraw}
-        onToggleFullscreen={() => void toggleFullscreen()}
-      />
+      {/* Bottom Stage Controls (dims smoothly during Auto-Cinema Focus) */}
+      <div
+        className={`transition-opacity duration-500 ${
+          cinemaFocus ? "opacity-40" : "opacity-100"
+        }`}
+      >
+        <DrawControls
+          phase={phase}
+          activePrize={activePrize}
+          remainingForPrize={remainingForPrize}
+          eligibleCount={eligibleParticipants.length}
+          totalParticipants={state.participants.length}
+          effectiveBatchCount={effectiveBatchCount}
+          isFullscreen={isFullscreen}
+          onStartDraw={handleStartDraw}
+          onToggleFullscreen={() => void toggleFullscreen()}
+        />
+      </div>
 
       {/* Full-Screen Yarn Expansion & Unrolling Carpet Winner Reveal */}
       <RevealOverlay
