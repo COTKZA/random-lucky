@@ -1,0 +1,3002 @@
+[
+  {
+    "id": "E001",
+    "name": "สมชาย ใจดี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E002",
+    "name": "สุนิสา เพชรรัตน์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E003",
+    "name": "สุรชัย ศรีวิไล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E004",
+    "name": "ดวงใจ นภาลัย",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E005",
+    "name": "พงษ์ศักดิ์ เกียรติไกร",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E006",
+    "name": "กมลชนก มั่งมี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E007",
+    "name": "ธวัชชัย รุ่งเรือง",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E008",
+    "name": "เบญจมาศ แสนสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E009",
+    "name": "พีรพล เปี่ยมสุข",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E010",
+    "name": "มยุรี มั่นคง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E011",
+    "name": "ศักดิ์ชัย ไชยชนะ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E012",
+    "name": "ปราณี รัตนโกสินทร์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E013",
+    "name": "ณัฐพล ธนทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E014",
+    "name": "วิภาวี วัฒนากูล",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E015",
+    "name": "ธีรพงษ์ วงศ์สวัสดิ์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E016",
+    "name": "นิภา บ้านไผ่",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E017",
+    "name": "เกรียงไกร โชคดี",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E018",
+    "name": "ชุติมา ศรีมงคล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E019",
+    "name": "บุญมี เรืองรอง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E020",
+    "name": "รุ่งทิวา แสงทอง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E021",
+    "name": "สุพจน์ พงศ์ไพบูลย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E022",
+    "name": "สาวิตรี อมรเทพ",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E023",
+    "name": "วีระพงษ์ สมบูรณทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E024",
+    "name": "สมหญิง ทองคำ",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E025",
+    "name": "วรพจน์ ขอนแก่น",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E026",
+    "name": "จันทร์เพ็ญ วรวิทย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E027",
+    "name": "เอกชัย วิเศษกุล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E028",
+    "name": "อรุณี ศรีสุวรรณ",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E029",
+    "name": "วัชรพงษ์ ทอฝัน",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E030",
+    "name": "จริยา สุวรรณภูมิ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E031",
+    "name": "ภูวดล ประดับเพชร",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E032",
+    "name": "สุกัญญา สุทธิสาร",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E033",
+    "name": "จิรวัฒน์ เจริญสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E034",
+    "name": "สุวรรณา กุลวงศ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E035",
+    "name": "ตะวัน กิตติคุณ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E036",
+    "name": "พรทิพย์ ปรีชาชาญ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E037",
+    "name": "อนุชา รักงาน",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E038",
+    "name": "ศิริพร พรมดี",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E039",
+    "name": "วิชัย พิทักษ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E040",
+    "name": "นงนุช จันทร์สว่าง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E041",
+    "name": "ศราวุธ ไพบูลย์สุข",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E042",
+    "name": "เสาวลักษณ์ สุขสันต์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E043",
+    "name": "นรินทร์ สว่างจิต",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E044",
+    "name": "ขนิษฐา สิงห์โต",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E045",
+    "name": "บรรจง เลิศล้ำ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E046",
+    "name": "ชลธิชา ใจดี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E047",
+    "name": "กิตติศักดิ์ เพชรรัตน์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E048",
+    "name": "กัญญารัตน์ ศรีวิไล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E049",
+    "name": "อภิชาติ นภาลัย",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E050",
+    "name": "มาลี เกียรติไกร",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E051",
+    "name": "นงนุช ไชยชนะ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E052",
+    "name": "ศราวุธ รัตนโกสินทร์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E053",
+    "name": "เสาวลักษณ์ ธนทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E054",
+    "name": "นรินทร์ วัฒนากูล",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E055",
+    "name": "ขนิษฐา วงศ์สวัสดิ์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E056",
+    "name": "บรรจง บ้านไผ่",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E057",
+    "name": "ชลธิชา โชคดี",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E058",
+    "name": "กิตติศักดิ์ ศรีมงคล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E059",
+    "name": "กัญญารัตน์ เรืองรอง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E060",
+    "name": "อภิชาติ แสงทอง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E061",
+    "name": "มาลี พงศ์ไพบูลย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E062",
+    "name": "มานพ อมรเทพ",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E063",
+    "name": "พิมพ์ชนก สมบูรณทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E064",
+    "name": "สิทธิชัย ทองคำ",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E065",
+    "name": "ทิพวรรณ ขอนแก่น",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E066",
+    "name": "เดชา อุดมทรัพย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E067",
+    "name": "กัลยา มหาศาล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E068",
+    "name": "ภาณุพงศ์ นวลจันทร์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E069",
+    "name": "อริสรา บุญเรือง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E070",
+    "name": "ธนกร อินทรีย์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E071",
+    "name": "ปิยะนุช วรวิทย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E072",
+    "name": "พิชัย วิเศษกุล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E073",
+    "name": "สุดารัตน์ ศรีสุวรรณ",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E074",
+    "name": "ทรงพล ทอฝัน",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E075",
+    "name": "ภัทรวดี สุวรรณภูมิ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E076",
+    "name": "ชัยวัฒน์ ปรีชาชาญ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E077",
+    "name": "ปวีณา รักงาน",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E078",
+    "name": "อดิศักดิ์ พรมดี",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E079",
+    "name": "อรพินท์ พิทักษ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E080",
+    "name": "กฤตภาส จันทร์สว่าง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E081",
+    "name": "นภัสสร ไพบูลย์สุข",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E082",
+    "name": "ประเสริฐ สุขสันต์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E083",
+    "name": "รัตนาภรณ์ สว่างจิต",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E084",
+    "name": "ชาญชัย สิงห์โต",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E085",
+    "name": "วรรณา เลิศล้ำ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E086",
+    "name": "ปฏิภาณ ใจดี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E087",
+    "name": "อัญชลี เพชรรัตน์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E088",
+    "name": "เจษฎา ศรีวิไล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E089",
+    "name": "ลัดดาวัลย์ นภาลัย",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E090",
+    "name": "นิติพงษ์ เกียรติไกร",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E091",
+    "name": "ณัฐธิดา มั่งมี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E092",
+    "name": "สมชาย รุ่งเรือง",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E093",
+    "name": "สุนิสา แสนสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E094",
+    "name": "สุรชัย เปี่ยมสุข",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E095",
+    "name": "ดวงใจ มั่นคง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E096",
+    "name": "พงษ์ศักดิ์ ไชยชนะ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E097",
+    "name": "กมลชนก รัตนโกสินทร์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E098",
+    "name": "ธวัชชัย ธนทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E099",
+    "name": "เบญจมาศ วัฒนากูล",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E100",
+    "name": "พีรพล วงศ์สวัสดิ์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E101",
+    "name": "นิติพงษ์ พงศ์ไพบูลย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E102",
+    "name": "ณัฐธิดา อมรเทพ",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E103",
+    "name": "สมชาย สมบูรณทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E104",
+    "name": "สุนิสา ทองคำ",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E105",
+    "name": "สุรชัย ขอนแก่น",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E106",
+    "name": "ดวงใจ อุดมทรัพย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E107",
+    "name": "พงษ์ศักดิ์ มหาศาล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E108",
+    "name": "กมลชนก นวลจันทร์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E109",
+    "name": "ธวัชชัย บุญเรือง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E110",
+    "name": "เบญจมาศ อินทรีย์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E111",
+    "name": "พีรพล วรวิทย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E112",
+    "name": "มยุรี วิเศษกุล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E113",
+    "name": "ศักดิ์ชัย ศรีสุวรรณ",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E114",
+    "name": "ปราณี ทอฝัน",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E115",
+    "name": "ณัฐพล สุวรรณภูมิ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E116",
+    "name": "วิภาวี ประดับเพชร",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E117",
+    "name": "ธีรพงษ์ สุทธิสาร",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E118",
+    "name": "นิภา เจริญสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E119",
+    "name": "เกรียงไกร กุลวงศ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E120",
+    "name": "ชุติมา กิตติคุณ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E121",
+    "name": "บุญมี ปรีชาชาญ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E122",
+    "name": "รุ่งทิวา รักงาน",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E123",
+    "name": "สุพจน์ พรมดี",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E124",
+    "name": "สาวิตรี พิทักษ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E125",
+    "name": "วีระพงษ์ จันทร์สว่าง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E126",
+    "name": "สมหญิง ใจดี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E127",
+    "name": "วรพจน์ เพชรรัตน์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E128",
+    "name": "จันทร์เพ็ญ ศรีวิไล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E129",
+    "name": "เอกชัย นภาลัย",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E130",
+    "name": "อรุณี เกียรติไกร",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E131",
+    "name": "วัชรพงษ์ มั่งมี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E132",
+    "name": "จริยา รุ่งเรือง",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E133",
+    "name": "ภูวดล แสนสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E134",
+    "name": "สุกัญญา เปี่ยมสุข",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E135",
+    "name": "จิรวัฒน์ มั่นคง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E136",
+    "name": "สุวรรณา ไชยชนะ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E137",
+    "name": "ตะวัน รัตนโกสินทร์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E138",
+    "name": "พรทิพย์ ธนทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E139",
+    "name": "อนุชา วัฒนากูล",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E140",
+    "name": "ศิริพร วงศ์สวัสดิ์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E141",
+    "name": "วิชัย บ้านไผ่",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E142",
+    "name": "นงนุช โชคดี",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E143",
+    "name": "ศราวุธ ศรีมงคล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E144",
+    "name": "เสาวลักษณ์ เรืองรอง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E145",
+    "name": "นรินทร์ แสงทอง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E146",
+    "name": "ขนิษฐา พงศ์ไพบูลย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E147",
+    "name": "บรรจง อมรเทพ",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E148",
+    "name": "ชลธิชา สมบูรณทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E149",
+    "name": "กิตติศักดิ์ ทองคำ",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E150",
+    "name": "กัญญารัตน์ ขอนแก่น",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E151",
+    "name": "ศิริพร วรวิทย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E152",
+    "name": "วิชัย วิเศษกุล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E153",
+    "name": "นงนุช ศรีสุวรรณ",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E154",
+    "name": "ศราวุธ ทอฝัน",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E155",
+    "name": "เสาวลักษณ์ สุวรรณภูมิ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E156",
+    "name": "นรินทร์ ประดับเพชร",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E157",
+    "name": "ขนิษฐา สุทธิสาร",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E158",
+    "name": "บรรจง เจริญสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E159",
+    "name": "ชลธิชา กุลวงศ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E160",
+    "name": "กิตติศักดิ์ กิตติคุณ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E161",
+    "name": "กัญญารัตน์ ปรีชาชาญ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E162",
+    "name": "อภิชาติ รักงาน",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E163",
+    "name": "มาลี พรมดี",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E164",
+    "name": "มานพ พิทักษ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E165",
+    "name": "พิมพ์ชนก จันทร์สว่าง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E166",
+    "name": "สิทธิชัย ไพบูลย์สุข",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E167",
+    "name": "ทิพวรรณ สุขสันต์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E168",
+    "name": "เดชา สว่างจิต",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E169",
+    "name": "กัลยา สิงห์โต",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E170",
+    "name": "ภาณุพงศ์ เลิศล้ำ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E171",
+    "name": "อริสรา ใจดี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E172",
+    "name": "ธนกร เพชรรัตน์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E173",
+    "name": "ปิยะนุช ศรีวิไล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E174",
+    "name": "พิชัย นภาลัย",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E175",
+    "name": "สุดารัตน์ เกียรติไกร",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E176",
+    "name": "ทรงพล ไชยชนะ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E177",
+    "name": "ภัทรวดี รัตนโกสินทร์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E178",
+    "name": "ชัยวัฒน์ ธนทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E179",
+    "name": "ปวีณา วัฒนากูล",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E180",
+    "name": "อดิศักดิ์ วงศ์สวัสดิ์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E181",
+    "name": "อรพินท์ บ้านไผ่",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E182",
+    "name": "กฤตภาส โชคดี",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E183",
+    "name": "นภัสสร ศรีมงคล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E184",
+    "name": "ประเสริฐ เรืองรอง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E185",
+    "name": "รัตนาภรณ์ แสงทอง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E186",
+    "name": "ชาญชัย พงศ์ไพบูลย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E187",
+    "name": "วรรณา อมรเทพ",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E188",
+    "name": "ปฏิภาณ สมบูรณทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E189",
+    "name": "อัญชลี ทองคำ",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E190",
+    "name": "เจษฎา ขอนแก่น",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E191",
+    "name": "ลัดดาวัลย์ อุดมทรัพย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E192",
+    "name": "นิติพงษ์ มหาศาล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E193",
+    "name": "ณัฐธิดา นวลจันทร์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E194",
+    "name": "สมชาย บุญเรือง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E195",
+    "name": "สุนิสา อินทรีย์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E196",
+    "name": "สุรชัย วรวิทย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E197",
+    "name": "ดวงใจ วิเศษกุล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E198",
+    "name": "พงษ์ศักดิ์ ศรีสุวรรณ",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E199",
+    "name": "กมลชนก ทอฝัน",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E200",
+    "name": "ธวัชชัย สุวรรณภูมิ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E201",
+    "name": "เจษฎา ปรีชาชาญ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E202",
+    "name": "ลัดดาวัลย์ รักงาน",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E203",
+    "name": "นิติพงษ์ พรมดี",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E204",
+    "name": "ณัฐธิดา พิทักษ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E205",
+    "name": "สมชาย จันทร์สว่าง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E206",
+    "name": "สุนิสา ไพบูลย์สุข",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E207",
+    "name": "สุรชัย สุขสันต์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E208",
+    "name": "ดวงใจ สว่างจิต",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E209",
+    "name": "พงษ์ศักดิ์ สิงห์โต",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E210",
+    "name": "กมลชนก เลิศล้ำ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E211",
+    "name": "ธวัชชัย ใจดี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E212",
+    "name": "เบญจมาศ เพชรรัตน์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E213",
+    "name": "พีรพล ศรีวิไล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E214",
+    "name": "มยุรี นภาลัย",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E215",
+    "name": "ศักดิ์ชัย เกียรติไกร",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E216",
+    "name": "ปราณี มั่งมี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E217",
+    "name": "ณัฐพล รุ่งเรือง",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E218",
+    "name": "วิภาวี แสนสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E219",
+    "name": "ธีรพงษ์ เปี่ยมสุข",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E220",
+    "name": "นิภา มั่นคง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E221",
+    "name": "เกรียงไกร ไชยชนะ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E222",
+    "name": "ชุติมา รัตนโกสินทร์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E223",
+    "name": "บุญมี ธนทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E224",
+    "name": "รุ่งทิวา วัฒนากูล",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E225",
+    "name": "สุพจน์ วงศ์สวัสดิ์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E226",
+    "name": "สาวิตรี พงศ์ไพบูลย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E227",
+    "name": "วีระพงษ์ อมรเทพ",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E228",
+    "name": "สมหญิง สมบูรณทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E229",
+    "name": "วรพจน์ ทองคำ",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E230",
+    "name": "จันทร์เพ็ญ ขอนแก่น",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E231",
+    "name": "เอกชัย อุดมทรัพย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E232",
+    "name": "อรุณี มหาศาล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E233",
+    "name": "วัชรพงษ์ นวลจันทร์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E234",
+    "name": "จริยา บุญเรือง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E235",
+    "name": "ภูวดล อินทรีย์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E236",
+    "name": "สุกัญญา วรวิทย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E237",
+    "name": "จิรวัฒน์ วิเศษกุล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E238",
+    "name": "สุวรรณา ศรีสุวรรณ",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E239",
+    "name": "ตะวัน ทอฝัน",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E240",
+    "name": "พรทิพย์ สุวรรณภูมิ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E241",
+    "name": "อนุชา ประดับเพชร",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E242",
+    "name": "ศิริพร สุทธิสาร",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E243",
+    "name": "วิชัย เจริญสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E244",
+    "name": "นงนุช กุลวงศ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E245",
+    "name": "ศราวุธ กิตติคุณ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E246",
+    "name": "เสาวลักษณ์ ปรีชาชาญ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E247",
+    "name": "นรินทร์ รักงาน",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E248",
+    "name": "ขนิษฐา พรมดี",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E249",
+    "name": "บรรจง พิทักษ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E250",
+    "name": "ชลธิชา จันทร์สว่าง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E251",
+    "name": "พรทิพย์ ใจดี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E252",
+    "name": "อนุชา เพชรรัตน์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E253",
+    "name": "ศิริพร ศรีวิไล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E254",
+    "name": "วิชัย นภาลัย",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E255",
+    "name": "นงนุช เกียรติไกร",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E256",
+    "name": "ศราวุธ มั่งมี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E257",
+    "name": "เสาวลักษณ์ รุ่งเรือง",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E258",
+    "name": "นรินทร์ แสนสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E259",
+    "name": "ขนิษฐา เปี่ยมสุข",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E260",
+    "name": "บรรจง มั่นคง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E261",
+    "name": "ชลธิชา ไชยชนะ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E262",
+    "name": "กิตติศักดิ์ รัตนโกสินทร์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E263",
+    "name": "กัญญารัตน์ ธนทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E264",
+    "name": "อภิชาติ วัฒนากูล",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E265",
+    "name": "มาลี วงศ์สวัสดิ์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E266",
+    "name": "มานพ บ้านไผ่",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E267",
+    "name": "พิมพ์ชนก โชคดี",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E268",
+    "name": "สิทธิชัย ศรีมงคล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E269",
+    "name": "ทิพวรรณ เรืองรอง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E270",
+    "name": "เดชา แสงทอง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E271",
+    "name": "กัลยา พงศ์ไพบูลย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E272",
+    "name": "ภาณุพงศ์ อมรเทพ",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E273",
+    "name": "อริสรา สมบูรณทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E274",
+    "name": "ธนกร ทองคำ",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E275",
+    "name": "ปิยะนุช ขอนแก่น",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E276",
+    "name": "พิชัย วรวิทย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E277",
+    "name": "สุดารัตน์ วิเศษกุล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E278",
+    "name": "ทรงพล ศรีสุวรรณ",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E279",
+    "name": "ภัทรวดี ทอฝัน",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E280",
+    "name": "ชัยวัฒน์ สุวรรณภูมิ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E281",
+    "name": "ปวีณา ประดับเพชร",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E282",
+    "name": "อดิศักดิ์ สุทธิสาร",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E283",
+    "name": "อรพินท์ เจริญสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E284",
+    "name": "กฤตภาส กุลวงศ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E285",
+    "name": "นภัสสร กิตติคุณ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E286",
+    "name": "ประเสริฐ ปรีชาชาญ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E287",
+    "name": "รัตนาภรณ์ รักงาน",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E288",
+    "name": "ชาญชัย พรมดี",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E289",
+    "name": "วรรณา พิทักษ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E290",
+    "name": "ปฏิภาณ จันทร์สว่าง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E291",
+    "name": "อัญชลี ไพบูลย์สุข",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E292",
+    "name": "เจษฎา สุขสันต์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E293",
+    "name": "ลัดดาวัลย์ สว่างจิต",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E294",
+    "name": "นิติพงษ์ สิงห์โต",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E295",
+    "name": "ณัฐธิดา เลิศล้ำ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E296",
+    "name": "สมชาย ใจดี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E297",
+    "name": "สุนิสา เพชรรัตน์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E298",
+    "name": "สุรชัย ศรีวิไล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E299",
+    "name": "ดวงใจ นภาลัย",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E300",
+    "name": "พงษ์ศักดิ์ เกียรติไกร",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E301",
+    "name": "ปฏิภาณ ไชยชนะ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E302",
+    "name": "อัญชลี รัตนโกสินทร์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E303",
+    "name": "เจษฎา ธนทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E304",
+    "name": "ลัดดาวัลย์ วัฒนากูล",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E305",
+    "name": "นิติพงษ์ วงศ์สวัสดิ์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E306",
+    "name": "ณัฐธิดา บ้านไผ่",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E307",
+    "name": "สมชาย โชคดี",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E308",
+    "name": "สุนิสา ศรีมงคล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E309",
+    "name": "สุรชัย เรืองรอง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E310",
+    "name": "ดวงใจ แสงทอง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E311",
+    "name": "พงษ์ศักดิ์ พงศ์ไพบูลย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E312",
+    "name": "กมลชนก อมรเทพ",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E313",
+    "name": "ธวัชชัย สมบูรณทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E314",
+    "name": "เบญจมาศ ทองคำ",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E315",
+    "name": "พีรพล ขอนแก่น",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E316",
+    "name": "มยุรี อุดมทรัพย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E317",
+    "name": "ศักดิ์ชัย มหาศาล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E318",
+    "name": "ปราณี นวลจันทร์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E319",
+    "name": "ณัฐพล บุญเรือง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E320",
+    "name": "วิภาวี อินทรีย์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E321",
+    "name": "ธีรพงษ์ วรวิทย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E322",
+    "name": "นิภา วิเศษกุล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E323",
+    "name": "เกรียงไกร ศรีสุวรรณ",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E324",
+    "name": "ชุติมา ทอฝัน",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E325",
+    "name": "บุญมี สุวรรณภูมิ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E326",
+    "name": "รุ่งทิวา ปรีชาชาญ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E327",
+    "name": "สุพจน์ รักงาน",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E328",
+    "name": "สาวิตรี พรมดี",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E329",
+    "name": "วีระพงษ์ พิทักษ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E330",
+    "name": "สมหญิง จันทร์สว่าง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E331",
+    "name": "วรพจน์ ไพบูลย์สุข",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E332",
+    "name": "จันทร์เพ็ญ สุขสันต์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E333",
+    "name": "เอกชัย สว่างจิต",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E334",
+    "name": "อรุณี สิงห์โต",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E335",
+    "name": "วัชรพงษ์ เลิศล้ำ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E336",
+    "name": "จริยา ใจดี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E337",
+    "name": "ภูวดล เพชรรัตน์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E338",
+    "name": "สุกัญญา ศรีวิไล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E339",
+    "name": "จิรวัฒน์ นภาลัย",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E340",
+    "name": "สุวรรณา เกียรติไกร",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E341",
+    "name": "ตะวัน มั่งมี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E342",
+    "name": "พรทิพย์ รุ่งเรือง",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E343",
+    "name": "อนุชา แสนสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E344",
+    "name": "ศิริพร เปี่ยมสุข",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E345",
+    "name": "วิชัย มั่นคง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E346",
+    "name": "นงนุช ไชยชนะ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E347",
+    "name": "ศราวุธ รัตนโกสินทร์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E348",
+    "name": "เสาวลักษณ์ ธนทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E349",
+    "name": "นรินทร์ วัฒนากูล",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E350",
+    "name": "ขนิษฐา วงศ์สวัสดิ์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E351",
+    "name": "สุวรรณา พงศ์ไพบูลย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E352",
+    "name": "ตะวัน อมรเทพ",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E353",
+    "name": "พรทิพย์ สมบูรณทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E354",
+    "name": "อนุชา ทองคำ",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E355",
+    "name": "ศิริพร ขอนแก่น",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E356",
+    "name": "วิชัย อุดมทรัพย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E357",
+    "name": "นงนุช มหาศาล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E358",
+    "name": "ศราวุธ นวลจันทร์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E359",
+    "name": "เสาวลักษณ์ บุญเรือง",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E360",
+    "name": "นรินทร์ อินทรีย์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E361",
+    "name": "ขนิษฐา วรวิทย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E362",
+    "name": "บรรจง วิเศษกุล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E363",
+    "name": "ชลธิชา ศรีสุวรรณ",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E364",
+    "name": "กิตติศักดิ์ ทอฝัน",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E365",
+    "name": "กัญญารัตน์ สุวรรณภูมิ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E366",
+    "name": "อภิชาติ ประดับเพชร",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E367",
+    "name": "มาลี สุทธิสาร",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E368",
+    "name": "มานพ เจริญสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E369",
+    "name": "พิมพ์ชนก กุลวงศ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E370",
+    "name": "สิทธิชัย กิตติคุณ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E371",
+    "name": "ทิพวรรณ ปรีชาชาญ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E372",
+    "name": "เดชา รักงาน",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E373",
+    "name": "กัลยา พรมดี",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E374",
+    "name": "ภาณุพงศ์ พิทักษ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E375",
+    "name": "อริสรา จันทร์สว่าง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E376",
+    "name": "ธนกร ใจดี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E377",
+    "name": "ปิยะนุช เพชรรัตน์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E378",
+    "name": "พิชัย ศรีวิไล",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E379",
+    "name": "สุดารัตน์ นภาลัย",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E380",
+    "name": "ทรงพล เกียรติไกร",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E381",
+    "name": "ภัทรวดี มั่งมี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E382",
+    "name": "ชัยวัฒน์ รุ่งเรือง",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E383",
+    "name": "ปวีณา แสนสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E384",
+    "name": "อดิศักดิ์ เปี่ยมสุข",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E385",
+    "name": "อรพินท์ มั่นคง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E386",
+    "name": "กฤตภาส ไชยชนะ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E387",
+    "name": "นภัสสร รัตนโกสินทร์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E388",
+    "name": "ประเสริฐ ธนทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E389",
+    "name": "รัตนาภรณ์ วัฒนากูล",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E390",
+    "name": "ชาญชัย วงศ์สวัสดิ์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E391",
+    "name": "วรรณา บ้านไผ่",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E392",
+    "name": "ปฏิภาณ โชคดี",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E393",
+    "name": "อัญชลี ศรีมงคล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E394",
+    "name": "เจษฎา เรืองรอง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E395",
+    "name": "ลัดดาวัลย์ แสงทอง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E396",
+    "name": "นิติพงษ์ พงศ์ไพบูลย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E397",
+    "name": "ณัฐธิดา อมรเทพ",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E398",
+    "name": "สมชาย สมบูรณทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E399",
+    "name": "สุนิสา ทองคำ",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E400",
+    "name": "สุรชัย ขอนแก่น",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E401",
+    "name": "ชาญชัย วรวิทย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E402",
+    "name": "วรรณา วิเศษกุล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E403",
+    "name": "ปฏิภาณ ศรีสุวรรณ",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E404",
+    "name": "อัญชลี ทอฝัน",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E405",
+    "name": "เจษฎา สุวรรณภูมิ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E406",
+    "name": "ลัดดาวัลย์ ประดับเพชร",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E407",
+    "name": "นิติพงษ์ สุทธิสาร",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E408",
+    "name": "ณัฐธิดา เจริญสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E409",
+    "name": "สมชาย กุลวงศ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E410",
+    "name": "สุนิสา กิตติคุณ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E411",
+    "name": "สุรชัย ปรีชาชาญ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E412",
+    "name": "ดวงใจ รักงาน",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E413",
+    "name": "พงษ์ศักดิ์ พรมดี",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E414",
+    "name": "กมลชนก พิทักษ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E415",
+    "name": "ธวัชชัย จันทร์สว่าง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E416",
+    "name": "เบญจมาศ ไพบูลย์สุข",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E417",
+    "name": "พีรพล สุขสันต์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E418",
+    "name": "มยุรี สว่างจิต",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E419",
+    "name": "ศักดิ์ชัย สิงห์โต",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E420",
+    "name": "ปราณี เลิศล้ำ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E421",
+    "name": "ณัฐพล ใจดี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E422",
+    "name": "วิภาวี เพชรรัตน์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E423",
+    "name": "ธีรพงษ์ ศรีวิไล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E424",
+    "name": "นิภา นภาลัย",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E425",
+    "name": "เกรียงไกร เกียรติไกร",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E426",
+    "name": "ชุติมา ไชยชนะ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E427",
+    "name": "บุญมี รัตนโกสินทร์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E428",
+    "name": "รุ่งทิวา ธนทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E429",
+    "name": "สุพจน์ วัฒนากูล",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E430",
+    "name": "สาวิตรี วงศ์สวัสดิ์",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E431",
+    "name": "วีระพงษ์ บ้านไผ่",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E432",
+    "name": "สมหญิง โชคดี",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E433",
+    "name": "วรพจน์ ศรีมงคล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E434",
+    "name": "จันทร์เพ็ญ เรืองรอง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E435",
+    "name": "เอกชัย แสงทอง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E436",
+    "name": "อรุณี พงศ์ไพบูลย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E437",
+    "name": "วัชรพงษ์ อมรเทพ",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E438",
+    "name": "จริยา สมบูรณทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E439",
+    "name": "ภูวดล ทองคำ",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E440",
+    "name": "สุกัญญา ขอนแก่น",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E441",
+    "name": "จิรวัฒน์ อุดมทรัพย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E442",
+    "name": "สุวรรณา มหาศาล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E443",
+    "name": "ตะวัน นวลจันทร์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E444",
+    "name": "พรทิพย์ บุญเรือง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E445",
+    "name": "อนุชา อินทรีย์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E446",
+    "name": "ศิริพร วรวิทย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E447",
+    "name": "วิชัย วิเศษกุล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E448",
+    "name": "นงนุช ศรีสุวรรณ",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E449",
+    "name": "ศราวุธ ทอฝัน",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E450",
+    "name": "เสาวลักษณ์ สุวรรณภูมิ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E451",
+    "name": "สุกัญญา ปรีชาชาญ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E452",
+    "name": "จิรวัฒน์ รักงาน",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E453",
+    "name": "สุวรรณา พรมดี",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E454",
+    "name": "ตะวัน พิทักษ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E455",
+    "name": "พรทิพย์ จันทร์สว่าง",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E456",
+    "name": "อนุชา ไพบูลย์สุข",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E457",
+    "name": "ศิริพร สุขสันต์",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E458",
+    "name": "วิชัย สว่างจิต",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E459",
+    "name": "นงนุช สิงห์โต",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E460",
+    "name": "ศราวุธ เลิศล้ำ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E461",
+    "name": "เสาวลักษณ์ ใจดี",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E462",
+    "name": "นรินทร์ เพชรรัตน์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E463",
+    "name": "ขนิษฐา ศรีวิไล",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E464",
+    "name": "บรรจง นภาลัย",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E465",
+    "name": "ชลธิชา เกียรติไกร",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E466",
+    "name": "กิตติศักดิ์ มั่งมี",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E467",
+    "name": "กัญญารัตน์ รุ่งเรือง",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E468",
+    "name": "อภิชาติ แสนสุข",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E469",
+    "name": "มาลี เปี่ยมสุข",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E470",
+    "name": "มานพ มั่นคง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E471",
+    "name": "พิมพ์ชนก ไชยชนะ",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E472",
+    "name": "สิทธิชัย รัตนโกสินทร์",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E473",
+    "name": "ทิพวรรณ ธนทรัพย์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E474",
+    "name": "เดชา วัฒนากูล",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E475",
+    "name": "กัลยา วงศ์สวัสดิ์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E476",
+    "name": "ภาณุพงศ์ พงศ์ไพบูลย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E477",
+    "name": "อริสรา อมรเทพ",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E478",
+    "name": "ธนกร สมบูรณทรัพย์",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E479",
+    "name": "ปิยะนุช ทองคำ",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E480",
+    "name": "พิชัย ขอนแก่น",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E481",
+    "name": "สุดารัตน์ อุดมทรัพย์",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E482",
+    "name": "ทรงพล มหาศาล",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E483",
+    "name": "ภัทรวดี นวลจันทร์",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E484",
+    "name": "ชัยวัฒน์ บุญเรือง",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E485",
+    "name": "ปวีณา อินทรีย์",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E486",
+    "name": "อดิศักดิ์ วรวิทย์",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E487",
+    "name": "อรพินท์ วิเศษกุล",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E488",
+    "name": "กฤตภาส ศรีสุวรรณ",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E489",
+    "name": "นภัสสร ทอฝัน",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E490",
+    "name": "ประเสริฐ สุวรรณภูมิ",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  },
+  {
+    "id": "E491",
+    "name": "รัตนาภรณ์ ประดับเพชร",
+    "department": "ฝ่ายทอพรม Hand-Tufting",
+    "present": true
+  },
+  {
+    "id": "E492",
+    "name": "ชาญชัย สุทธิสาร",
+    "department": "ฝ่ายออกแบบและลายพรม",
+    "present": true
+  },
+  {
+    "id": "E493",
+    "name": "วรรณา เจริญสุข",
+    "department": "ฝ่ายย้อมสีและเส้นด้าย",
+    "present": true
+  },
+  {
+    "id": "E494",
+    "name": "ปฏิภาณ กุลวงศ์",
+    "department": "ฝ่ายตกแต่งและตัดแต่งพรม",
+    "present": true
+  },
+  {
+    "id": "E495",
+    "name": "อัญชลี กิตติคุณ",
+    "department": "ฝ่ายควบคุมคุณภาพ (QC)",
+    "present": true
+  },
+  {
+    "id": "E496",
+    "name": "เจษฎา ปรีชาชาญ",
+    "department": "ฝ่ายวางแผนผลิตและคลังสินค้า",
+    "present": true
+  },
+  {
+    "id": "E497",
+    "name": "ลัดดาวัลย์ รักงาน",
+    "department": "ฝ่ายวิศวกรรมและซ่อมบำรุง",
+    "present": true
+  },
+  {
+    "id": "E498",
+    "name": "นิติพงษ์ พรมดี",
+    "department": "ฝ่ายขายและการตลาด",
+    "present": true
+  },
+  {
+    "id": "E499",
+    "name": "ณัฐธิดา พิทักษ์",
+    "department": "ฝ่ายทรัพยากรบุคคลและธุรการ",
+    "present": true
+  },
+  {
+    "id": "E500",
+    "name": "สมชาย จันทร์สว่าง",
+    "department": "ฝ่ายบัญชีและการเงิน",
+    "present": true
+  }
+]

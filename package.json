@@ -1,16 +1,25 @@
 {
-  "name": "random-lucky",
+  "name": "weave-of-luck",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node --test scripts/test-core.ts",
     "preview": "vite preview"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/howler": "^2.2.13",
+    "@types/matter-js": "^0.20.2",
+    "canvas-confetti": "^1.9.4",
+    "framer-motion": "^14.14.0",
+    "howler": "^2.2.4",
+    "lucide-react": "^1.79.0",
+    "matter-js": "^0.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3",
