@@ -3,6 +3,7 @@ import {
   BrandCarpetEmblem,
   CameraResetIcon,
   ExitFullscreenIcon,
+  FilterIcon,
   FullscreenIcon,
   SettingsIcon,
   TrophyIcon,
@@ -18,6 +19,7 @@ interface StageHudProps {
   remainingCount: number;
   totalCount: number;
   totalWinnersCount: number;
+  selectedDepartmentCount: number;
   soundEnabled: boolean;
   isFullscreen: boolean;
   isDrawing: boolean;
@@ -34,6 +36,7 @@ export const StageHud = memo(function StageHud({
   remainingCount,
   totalCount,
   totalWinnersCount,
+  selectedDepartmentCount,
   soundEnabled,
   isFullscreen,
   isDrawing,
@@ -112,6 +115,13 @@ export const StageHud = memo(function StageHud({
                   / {totalCount.toLocaleString("th-TH")} คน
                 </span>
               </span>
+
+              {selectedDepartmentCount > 0 ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#D4C39A]/45 bg-[#363A55]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#EFE6CE]">
+                  <FilterIcon className="h-3 w-3 text-[#D4C39A]" />
+                  <span>กรอง {selectedDepartmentCount} แผนก</span>
+                </span>
+              ) : null}
             </div>
           </div>
         </div>

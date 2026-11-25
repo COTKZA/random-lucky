@@ -1,4 +1,7 @@
-import { SAMPLE_DEPARTMENTS } from "@/constants/brand";
+import {
+  SAMPLE_DEPARTMENTS,
+  UNASSIGNED_DEPARTMENT_LABEL,
+} from "@/constants/brand";
 import defaultEmployees from "@/data/employees.json";
 import type { Participant } from "@/types/luckyDraw";
 
@@ -326,4 +329,63 @@ export function parseParticipantText(text: string): string[] {
   }
 
   return result;
+}
+
+export interface DepartmentStat {
+  name: string;
+  total: number;
+  eligible: number;
+}
+
+/**
+ * Returns a participant's normalized department label, falling back to "ไม่ระบุแผนก".
+ */
+export function getParticipantDepartmentLabel(participant: Participant): string {
+  const dept = participant.department.trim();
+  return dept.length > 0 ? dept : UNASSIGNED_DEPARTMENT_LABEL;
+}
+
+/**
+ * Filters raw participant strings by selected departments (empty selection returns all).
+ */
+export function filterParticipantsByDepartments(
+  participants: readonly string[],
+  selectedDepartments: readonly string[],
+): string[] {
+  if (selectedDepartments.length === 0) {
+    return [...participants];
+  }
+  const allowed = new Set(selectedDepartments);
+  return participants.filter((raw) =>
+    allowed.has(getParticipantDepartmentLabel(parseParticipant(raw))),
+  );
+}
+
+/**
+ * Aggregates total and eligible headcount per department in Thai alphabetical order.
+ */
+export function getDepartmentStats(
+  participants: readonly string[],
+  eligibleSet: ReadonlySet<string>,
+): DepartmentStat[] {
+  const map = new Map<string, DepartmentStat>();
+
+  for (const raw of participants) {
+    const label = getParticipantDepartmentLabel(parseParticipant(raw));
+    let entry = map.get(label);
+    if (!entry) {
+      entry = { name: label, total: 0, eligible: 0 };
+      map.set(label, entry);
+    }
+    entry.total += 1;
+    if (eligibleSet.has(raw)) {
+      entry.eligible += 1;
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => {
+    if (a.name === UNASSIGNED_DEPARTMENT_LABEL) return 1;
+    if (b.name === UNASSIGNED_DEPARTMENT_LABEL) return -1;
+    return a.name.localeCompare(b.name, "th");
+  });
 }

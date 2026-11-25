@@ -196,6 +196,87 @@ export class SoundEngine {
   }
 
   /**
+   * Suspenseful rising-pitch capsule wobble sound (step 1..N).
+   */
+  public playCapsuleShake(step: number): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const baseFreq = 310 + Math.min(step, 6) * 55;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.08);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+
+    const rattle = ctx.createBufferSource();
+    rattle.buffer = this.getNoiseBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1250 + step * 180, now);
+    filter.Q.setValueAtTime(4.2, now);
+
+    const rGain = ctx.createGain();
+    rGain.gain.setValueAtTime(0.08, now);
+    rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+
+    rattle.connect(filter);
+    filter.connect(rGain);
+    rGain.connect(ctx.destination);
+    rattle.start(now, 0, 0.075);
+  }
+
+  /**
+   * Crisp pop & golden sparkle chime when the hero capsule splits open.
+   */
+  public playCapsuleOpen(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+
+    const pop = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    pop.type = "sine";
+    pop.frequency.setValueAtTime(360, now);
+    pop.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+
+    popGain.gain.setValueAtTime(0.18, now);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+    pop.connect(popGain);
+    popGain.connect(ctx.destination);
+    pop.start(now);
+    pop.stop(now + 0.16);
+
+    const chimes = [1318.5, 1760.0, 2093.0];
+    chimes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + 0.03 + i * 0.035);
+      g.gain.setValueAtTime(0.0001, now + 0.03 + i * 0.035);
+      g.gain.linearRampToValueAtTime(0.08, now + 0.045 + i * 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28 + i * 0.035);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + 0.03 + i * 0.035);
+      osc.stop(now + 0.3 + i * 0.035);
+    });
+  }
+
+  /**
    * Celebratory champagne-gold brass & bell fanfare for winners.
    */
   public playFanfare(): void {

@@ -1,4 +1,13 @@
-export type DrawCount = 1 | 3 | 5 | 10;
+export type DrawCount = number;
+
+export type AnimationSpeed = "slow" | "normal" | "fast";
+
+export type CapsuleShakeCount = 0 | 3 | 5;
+
+export interface DrawSequenceOptions {
+  shakeCount: CapsuleShakeCount;
+  speed: AnimationSpeed;
+}
 
 export interface Participant {
   raw: string;
@@ -26,12 +35,17 @@ export interface LuckyDrawSettings {
   drawCount: DrawCount;
   noRepeat: boolean;
   soundEnabled: boolean;
+  selectedDepartments: string[];
+  autoAdvancePrize: boolean;
+  capsuleShakeCount: CapsuleShakeCount;
+  animationSpeed: AnimationSpeed;
 }
 
 export interface PersistedLuckyDrawState {
   version: number;
   participants: string[];
   history: DrawRecord[];
+  excludedParticipants: string[];
   settings: LuckyDrawSettings;
 }
 

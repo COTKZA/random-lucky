@@ -1,5 +1,6 @@
 import {
   CloseIcon,
+  RefreshIcon,
   SparklesIcon,
   TrophyIcon,
 } from "@/components/icons/Icons";
@@ -13,6 +14,7 @@ interface WinnerModalProps {
   prizeTotal: number | null;
   onClose: () => void;
   onSpinAgain: () => void;
+  onRerollWinner: (recordId: string, winnerIndex: number) => void;
 }
 
 export function WinnerModal({
@@ -22,13 +24,13 @@ export function WinnerModal({
   prizeTotal,
   onClose,
   onSpinAgain,
+  onRerollWinner,
 }: WinnerModalProps) {
   if (!record) {
     return null;
   }
 
   const prizeExhausted = prizeRemaining !== null && prizeRemaining <= 0;
-
   const isSingle = record.winners.length === 1;
   const gridColsClass =
     record.winners.length <= 3
@@ -102,6 +104,18 @@ export function WinnerModal({
                   </span>
                 </p>
               ) : null}
+
+              <div className="mt-6">
+                <button
+                  type="button"
+                  disabled={remainingCount === 0}
+                  onClick={() => onRerollWinner(record.id, 0)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/12 px-4 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <RefreshIcon className="h-3.5 w-3.5" />
+                  <span>สละสิทธิ์ / สุ่มคนใหม่แทน</span>
+                </button>
+              </div>
             </div>
           ) : (
             <div className={`grid gap-3.5 py-2 ${gridColsClass}`}>
@@ -125,11 +139,22 @@ export function WinnerModal({
                     </p>
                   </div>
 
-                  {winner.department ? (
-                    <p className="mt-3 truncate rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-[#D4C39A]">
-                      {winner.department}
-                    </p>
-                  ) : null}
+                  <div className="mt-3 space-y-2">
+                    {winner.department ? (
+                      <p className="truncate rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-[#D4C39A]">
+                        {winner.department}
+                      </p>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={remainingCount === 0}
+                      onClick={() => onRerollWinner(record.id, index)}
+                      className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-amber-400/25 bg-amber-500/10 py-1 text-[11px] font-medium text-amber-200/90 transition hover:bg-amber-500/22 disabled:cursor-not-allowed disabled:opacity-35"
+                    >
+                      <RefreshIcon className="h-3 w-3" />
+                      <span>สละสิทธิ์ / สุ่มแทน</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

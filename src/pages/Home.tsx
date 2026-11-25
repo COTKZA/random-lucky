@@ -55,7 +55,9 @@ export default function Home() {
   const {
     participants,
     history,
+    excludedParticipants,
     settings,
+    departmentStats,
     remainingCount,
     totalCount,
     totalWinnersCount,
@@ -72,6 +74,12 @@ export default function Home() {
     addPrizePreset,
     updatePrizePreset,
     deletePrizePreset,
+    reorderPrizePreset,
+    selectNextAvailablePrize,
+    rerollWinner,
+    undoLastRound,
+    restoreExcludedParticipant,
+    clearExcludedParticipants,
     replaceParticipants,
     resetToSampleParticipants,
     clearHistory,
@@ -145,7 +153,9 @@ export default function Home() {
 
     if (remainingCount === 0) {
       addToast(
-        "ไม่มีผู้มีสิทธิ์คงเหลือ กรุณาเพิ่มรายชื่อหรือล้างประวัติการสุ่ม",
+        settings.selectedDepartments.length > 0
+          ? "ไม่มีผู้มีสิทธิ์คงเหลือในแผนกที่เลือก กรุณาปรับตัวกรองแผนก"
+          : "ไม่มีผู้มีสิทธิ์คงเหลือ กรุณาเพิ่มรายชื่อหรือล้างประวัติการสุ่ม",
         "warning",
       );
       return;
@@ -160,28 +170,42 @@ export default function Home() {
     try {
       const sound = soundRef.current;
       if (sceneRef.current && sound) {
-        await sceneRef.current.playDrawSequence(sound);
+        await sceneRef.current.playDrawSequence(sound, {
+          shakeCount: settings.capsuleShakeCount,
+          speed: settings.animationSpeed,
+        });
       }
 
-      const record = commitDrawWinners();
-      if (!record) {
+      const outcome = commitDrawWinners();
+      if (!outcome) {
         addToast("ไม่สามารถสุ่มผู้โชคดีได้ กรุณาตรวจสอบรายชื่อ", "warning");
         return;
       }
 
-      confettiRef.current?.burst(record.winners.length > 1 ? 1.25 : 1);
+      confettiRef.current?.burst(outcome.record.winners.length > 1 ? 1.25 : 1);
       soundRef.current?.playFanfare();
+
+      if (outcome.autoAdvancedTo) {
+        addToast(
+          `รางวัลนี้แจกครบแล้ว เลื่อนไป "${outcome.autoAdvancedTo}" อัตโนมัติ`,
+          "info",
+          4500,
+        );
+      }
     } finally {
       unlockDraw();
     }
   }, [
+    activePrizeRemaining,
     addToast,
     closeWinnerModal,
     commitDrawWinners,
     lockDraw,
     remainingCount,
-    activePrizeRemaining,
+    settings.animationSpeed,
+    settings.capsuleShakeCount,
     settings.prizeName,
+    settings.selectedDepartments.length,
     unlockDraw,
   ]);
 
@@ -276,6 +300,67 @@ export default function Home() {
       },
     });
   }, [addToast, clearHistory]);
+
+  const handleRequestUndoLastRound = useCallback(() => {
+    if (history.length === 0) return;
+    const latest = history[0];
+    setConfirmDialog({
+      title: `ยกเลิกผลการสุ่มรอบที่ ${latest.round}?`,
+      message: `รายชื่อผู้โชคดีในรอบที่ ${latest.round} (${latest.winners.length} คน) จะถูกคืนสิทธิ์กลับเข้าสู่ตู้กาชาปอง`,
+      confirmLabel: "ยืนยันย้อนกลับรอบล่าสุด",
+      tone: "gold",
+      onConfirm: () => {
+        const undone = undoLastRound();
+        if (undone) {
+          sceneRef.current?.resetHeroCapsule();
+          addToast(
+            `ยกเลิกผลการสุ่มรอบที่ ${undone.round} แล้ว`,
+            "info",
+          );
+        }
+      },
+    });
+  }, [addToast, history, undoLastRound]);
+
+  const handleRerollWinner = useCallback(
+    (recordId: string, winnerIndex: number) => {
+      const res = rerollWinner(recordId, winnerIndex, true);
+      if (!res.ok || !res.replacement || !res.absent) {
+        addToast("ไม่มีผู้มีสิทธิ์คงเหลือสำหรับสุ่มแทน", "warning");
+        return;
+      }
+      soundRef.current?.playFanfare();
+      confettiRef.current?.burst(0.75);
+      addToast(
+        `สละสิทธิ์ "${res.absent.name}" → สุ่มได้ "${res.replacement.name}" แทนแล้ว`,
+        "success",
+        4500,
+      );
+    },
+    [addToast, rerollWinner],
+  );
+
+  const handleSelectNextPrize = useCallback(() => {
+    const next = selectNextAvailablePrize();
+    if (!next) {
+      addToast("ทุกรางวัลในคิวแจกครบจำนวนแล้ว", "warning");
+      return;
+    }
+    addToast(`เปลี่ยนเป็นรางวัล "${next}" แล้ว`, "success");
+  }, [addToast, selectNextAvailablePrize]);
+
+  const handleRestoreExcluded = useCallback(
+    (raw: string) => {
+      restoreExcludedParticipant(raw);
+      addToast("คืนสิทธิ์ผู้มีสิทธิ์เข้าสู่การสุ่มแล้ว", "info");
+    },
+    [addToast, restoreExcludedParticipant],
+  );
+
+  const handleClearExcluded = useCallback(() => {
+    clearExcludedParticipants();
+    addToast("คืนสิทธิ์ผู้สละสิทธิ์ทั้งหมดเรียบร้อยแล้ว", "success");
+  }, [addToast, clearExcludedParticipants]);
 
   const handleExportCsv = useCallback(() => {
     exportHistoryCsv();
@@ -414,6 +499,7 @@ export default function Home() {
         remainingCount={remainingCount}
         totalCount={totalCount}
         totalWinnersCount={totalWinnersCount}
+        selectedDepartmentCount={settings.selectedDepartments.length}
         soundEnabled={settings.soundEnabled}
         isFullscreen={isFullscreen}
         isDrawing={isDrawing}
@@ -433,6 +519,7 @@ export default function Home() {
             prizeTotal={activePrizeTotal}
             onClose={handleCloseWinnerModal}
             onSpinAgain={handleSpinAgain}
+            onRerollWinner={handleRerollWinner}
           />
         </Suspense>
       ) : null}
@@ -444,6 +531,8 @@ export default function Home() {
             open={adminOpen}
             participants={participants}
             history={history}
+            excludedParticipants={excludedParticipants}
+            departmentStats={departmentStats}
             settings={settings}
             totalCount={totalCount}
             remainingCount={remainingCount}
@@ -455,6 +544,12 @@ export default function Home() {
             onAddPrizePreset={handleAddPrizePreset}
             onUpdatePrizePreset={handleUpdatePrizePreset}
             onDeletePrizePreset={handleDeletePrizePreset}
+            onReorderPrizePreset={reorderPrizePreset}
+            onSelectNextPrize={handleSelectNextPrize}
+            onRequestUndoLastRound={handleRequestUndoLastRound}
+            onRerollWinner={handleRerollWinner}
+            onRestoreExcluded={handleRestoreExcluded}
+            onClearExcluded={handleClearExcluded}
             onSaveParticipants={handleSaveParticipants}
             onRequestResetSample={handleRequestResetSample}
             onRequestClearHistory={handleRequestClearHistory}

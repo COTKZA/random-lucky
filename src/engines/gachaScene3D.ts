@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { BRAND_COLORS } from "@/constants/brand";
+import { ANIMATION_SPEED_OPTIONS, BRAND_COLORS } from "@/constants/brand";
 import {
   createEditionSideTexture,
   createKnobFaceTexture,
@@ -14,7 +14,10 @@ import {
   type RedrawableTexture,
 } from "@/engines/machineTextures";
 import type { SoundEngine } from "@/engines/soundEngine";
-import type { MachineHudSnapshot } from "@/types/luckyDraw";
+import type {
+  DrawSequenceOptions,
+  MachineHudSnapshot,
+} from "@/types/luckyDraw";
 
 interface CapsuleBody {
   colorGroupIdx: number;
@@ -105,6 +108,12 @@ export class GachaScene3D {
   private statusLedMaterial: THREE.MeshStandardMaterial;
   private chamberLight: THREE.PointLight;
   private heroCapsule: THREE.Group;
+  private heroShakePivot: THREE.Group;
+  private heroTopGroup: THREE.Group;
+  private heroBottomGroup: THREE.Group;
+  private heroCoreFlash: THREE.Mesh;
+  private heroCoreFlashMat: THREE.MeshBasicMaterial;
+  private heroGlow: THREE.PointLight;
 
   private capsules: CapsuleBody[];
   private topCapsuleMeshes: THREE.InstancedMesh[];
@@ -296,6 +305,23 @@ export class GachaScene3D {
     );
     this.knobHitMesh = new THREE.Mesh();
     this.heroCapsule = new THREE.Group();
+    this.heroShakePivot = new THREE.Group();
+    this.heroTopGroup = new THREE.Group();
+    this.heroBottomGroup = new THREE.Group();
+    this.heroCoreFlashMat = new THREE.MeshBasicMaterial({
+      color: BRAND_COLORS.hex.goldChampagne,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.heroCoreFlash = new THREE.Mesh();
+    this.heroGlow = new THREE.PointLight(
+      BRAND_COLORS.hex.goldChampagne,
+      2.4,
+      4.2,
+      1.8,
+    );
 
     this.buildMachine();
     this.buildCapsules();
@@ -1015,6 +1041,8 @@ export class GachaScene3D {
       ),
     );
     const ringGeo = this.track(new THREE.TorusGeometry(r * 1.01, 0.016, 10, 28));
+    const coreGeo = this.track(new THREE.SphereGeometry(r * 0.72, 20, 14));
+    this.track(this.heroCoreFlashMat);
 
     const goldTopMat = this.track(
       new THREE.MeshPhysicalMaterial({
@@ -1046,20 +1074,22 @@ export class GachaScene3D {
       }),
     );
 
-    this.heroCapsule.add(new THREE.Mesh(topGeo, goldTopMat));
-    this.heroCapsule.add(new THREE.Mesh(botGeo, pearlBotMat));
+    this.heroTopGroup.add(new THREE.Mesh(topGeo, goldTopMat));
     const seam = new THREE.Mesh(ringGeo, ringMat);
     seam.rotation.x = Math.PI / 2;
-    this.heroCapsule.add(seam);
+    this.heroTopGroup.add(seam);
 
-    const heroGlow = new THREE.PointLight(
-      BRAND_COLORS.hex.goldChampagne,
-      2.4,
-      3.5,
-      2,
-    );
-    this.heroCapsule.add(heroGlow);
+    this.heroBottomGroup.add(new THREE.Mesh(botGeo, pearlBotMat));
 
+    this.heroCoreFlash = new THREE.Mesh(coreGeo, this.heroCoreFlashMat);
+    this.heroCoreFlash.scale.setScalar(0.15);
+
+    this.heroShakePivot.add(this.heroTopGroup);
+    this.heroShakePivot.add(this.heroBottomGroup);
+    this.heroShakePivot.add(this.heroCoreFlash);
+    this.heroShakePivot.add(this.heroGlow);
+
+    this.heroCapsule.add(this.heroShakePivot);
     this.heroCapsule.visible = false;
     this.scene.add(this.heroCapsule);
   }
@@ -1103,6 +1133,15 @@ export class GachaScene3D {
   public resetHeroCapsule(): void {
     this.activeHeroTween.active = false;
     this.heroCapsule.visible = false;
+    this.heroShakePivot.position.set(0, 0, 0);
+    this.heroShakePivot.rotation.set(0, 0, 0);
+    this.heroTopGroup.position.set(0, 0, 0);
+    this.heroTopGroup.rotation.set(0, 0, 0);
+    this.heroBottomGroup.position.set(0, 0, 0);
+    this.heroBottomGroup.rotation.set(0, 0, 0);
+    this.heroCoreFlash.scale.setScalar(0.15);
+    this.heroCoreFlashMat.opacity = 0;
+    this.heroGlow.intensity = 2.4;
     this.flapAngle = 0;
     this.flapPivot.rotation.x = 0;
   }
@@ -1110,30 +1149,55 @@ export class GachaScene3D {
   /**
    * Executes the full choreographed 3D draw animation sequence:
    * 1) Smooth camera front-view + coin chime
-   * 2) 360-degree knob rotation + ratchet clicks + machine shake + 3D vortex capsule spin (~1.75s)
+   * 2) 360-degree knob rotation + ratchet clicks + machine shake + 3D vortex capsule spin
    * 3) Hinged PUSH flap opens + glowing gold hero capsule launches along Quadratic Bezier
+   * 4) Hero capsule suspensefully shakes N times (default 3x) with rising glow & pitch
+   * 5) Hero capsule splits open with golden core flash before revealing winners
    */
-  public playDrawSequence(sound: SoundEngine): Promise<void> {
+  public playDrawSequence(
+    sound: SoundEngine,
+    options?: DrawSequenceOptions,
+  ): Promise<void> {
     if (this.disposed || this.isDrawingSequence) {
       return Promise.resolve();
     }
 
+    const shakeCount = options?.shakeCount ?? 3;
+    const speedKey = options?.speed ?? "normal";
+    const speedFactor =
+      ANIMATION_SPEED_OPTIONS.find((opt) => opt.value === speedKey)
+        ?.multiplier ?? 1.0;
+
     this.isDrawingSequence = true;
     this.wakePhysics();
     this.resetHeroCapsule();
-    this.focusFrontView(0.45);
+    this.focusFrontView(0.45 * speedFactor);
     sound.playCoin();
 
     return new Promise((resolve) => {
       const startTimestamp = performance.now();
-      const knobTurnDelay = 220;
-      const spinDuration = 1750;
-      const launchDuration = 720;
-      const totalDuration = knobTurnDelay + spinDuration + launchDuration;
+      const knobTurnDelay = 220 * speedFactor;
+      const spinDuration = 1750 * speedFactor;
+      const launchDuration = 640 * speedFactor;
+      const shakeLeadIn = (shakeCount > 0 ? 150 : 0) * speedFactor;
+      const singleShakeDuration = 420 * speedFactor;
+      const shakePhaseDuration =
+        shakeLeadIn + shakeCount * singleShakeDuration;
+      const openPhaseDuration = 380 * speedFactor;
+
+      const spinEnd = knobTurnDelay + spinDuration;
+      const launchEnd = spinEnd + launchDuration;
+      const shakeEnd = launchEnd + shakePhaseDuration;
+      const totalDuration = shakeEnd + openPhaseDuration;
 
       let ratchetCount = 0;
       let lastRattleAt = 0;
       let launched = false;
+      let shakesTriggered = 0;
+      let opened = false;
+      let alignStartRotX = 0;
+      let alignStartRotY = 0;
+      let capturedAlignStart = false;
       const startKnobAngle = this.knobAngle;
 
       const step = () => {
@@ -1147,7 +1211,7 @@ export class GachaScene3D {
         if (elapsed < knobTurnDelay) {
           this.vortexIntensity = (elapsed / knobTurnDelay) * 0.25;
           this.shakeIntensity = 0.008;
-        } else if (elapsed < knobTurnDelay + spinDuration) {
+        } else if (elapsed < spinEnd) {
           const spinT = (elapsed - knobTurnDelay) / spinDuration;
           const easedTurn = easeInOutCubic(spinT);
           this.knobAngle = startKnobAngle - easedTurn * Math.PI * 2;
@@ -1162,28 +1226,94 @@ export class GachaScene3D {
             sound.playRatchet();
           }
 
-          if (elapsed - lastRattleAt > 125) {
+          if (elapsed - lastRattleAt > 125 * speedFactor) {
             lastRattleAt = elapsed;
             sound.playRattle();
           }
-        } else {
+        } else if (elapsed < launchEnd) {
           if (!launched) {
             launched = true;
             this.vortexIntensity = 0;
             this.shakeIntensity = 0;
+            this.machineGroup.position.set(0, 0, 0);
             sound.playChuteDrop();
             this.launchHeroCapsule(launchDuration / 1000);
           }
 
-          const postT = Math.min(
-            1,
-            (elapsed - knobTurnDelay - spinDuration) / launchDuration,
-          );
+          const postT = Math.min(1, (elapsed - spinEnd) / launchDuration);
           this.flapAngle =
             postT < 0.45
               ? -1.25 * easeOutCubic(postT / 0.45)
               : -1.25 * (1 - easeInOutCubic((postT - 0.45) / 0.55) * 0.45);
           this.flapPivot.rotation.x = this.flapAngle;
+        } else if (elapsed < shakeEnd) {
+          this.flapAngle = 0;
+          this.flapPivot.rotation.x = 0;
+
+          if (!capturedAlignStart) {
+            capturedAlignStart = true;
+            alignStartRotX = this.heroShakePivot.rotation.x % (Math.PI * 2);
+            alignStartRotY = this.heroShakePivot.rotation.y % (Math.PI * 2);
+            if (alignStartRotX > Math.PI) alignStartRotX -= Math.PI * 2;
+            if (alignStartRotY > Math.PI) alignStartRotY -= Math.PI * 2;
+          }
+
+          const shakeElapsed = elapsed - launchEnd;
+          if (shakeLeadIn > 0 && shakeElapsed < shakeLeadIn) {
+            const alignT = easeOutCubic(shakeElapsed / shakeLeadIn);
+            this.heroShakePivot.rotation.x = alignStartRotX * (1 - alignT);
+            this.heroShakePivot.rotation.y = alignStartRotY * (1 - alignT);
+          } else if (shakeCount > 0) {
+            this.heroShakePivot.rotation.x = 0;
+            this.heroShakePivot.rotation.y = 0;
+            const activeShakeTime = shakeElapsed - shakeLeadIn;
+            const currentShakeIdx = Math.min(
+              shakeCount - 1,
+              Math.floor(activeShakeTime / singleShakeDuration),
+            );
+            const shakeLocalT =
+              (activeShakeTime - currentShakeIdx * singleShakeDuration) /
+              singleShakeDuration;
+
+            if (currentShakeIdx + 1 > shakesTriggered) {
+              shakesTriggered = currentShakeIdx + 1;
+              sound.playCapsuleShake(shakesTriggered);
+            }
+
+            // Damped left-right wobble + micro-hop + pulsing glow
+            const wobbleEnv = Math.sin(shakeLocalT * Math.PI);
+            const wobble =
+              Math.sin(shakeLocalT * Math.PI * 4) *
+              (0.24 + currentShakeIdx * 0.04) *
+              wobbleEnv;
+            this.heroShakePivot.rotation.z = wobble;
+            this.heroShakePivot.position.y = wobbleEnv * 0.06;
+            this.heroGlow.intensity = 2.6 + (currentShakeIdx + wobbleEnv) * 0.9;
+            this.heroCoreFlash.scale.setScalar(0.35 + wobbleEnv * 0.45);
+            this.heroCoreFlashMat.opacity = 0.12 + wobbleEnv * 0.25;
+          }
+        } else {
+          if (!opened) {
+            opened = true;
+            this.heroShakePivot.rotation.set(0, 0, 0);
+            this.heroShakePivot.position.set(0, 0, 0);
+            sound.playCapsuleOpen();
+          }
+
+          const openT = Math.min(1, (elapsed - shakeEnd) / openPhaseDuration);
+          const easedOpen = easeOutCubic(openT);
+
+          this.heroTopGroup.position.y = easedOpen * 0.34;
+          this.heroTopGroup.rotation.x = -easedOpen * 0.68;
+          this.heroBottomGroup.position.y = -easedOpen * 0.22;
+          this.heroBottomGroup.rotation.x = easedOpen * 0.26;
+
+          this.heroCoreFlash.scale.setScalar(0.35 + easedOpen * 2.5);
+          this.heroCoreFlashMat.opacity =
+            openT < 0.35
+              ? 0.35 + (openT / 0.35) * 0.6
+              : Math.max(0, 0.95 * (1 - (openT - 0.35) / 0.65));
+          this.heroGlow.intensity = 4.8 - easedOpen * 1.4;
         }
 
         if (elapsed >= totalDuration) {
@@ -1405,8 +1535,8 @@ export class GachaScene3D {
         oneMinusT * oneMinusT * p0.z + 2 * oneMinusT * t * p1.z + t * t * p2.z,
       );
       this.heroCapsule.scale.setScalar(0.55 + t * 0.95);
-      this.heroCapsule.rotation.y += dt * 7.5;
-      this.heroCapsule.rotation.x += dt * 4.2;
+      this.heroShakePivot.rotation.y += dt * 7.5;
+      this.heroShakePivot.rotation.x += dt * 4.2;
 
       if (rawT >= 1) {
         this.activeHeroTween.active = false;

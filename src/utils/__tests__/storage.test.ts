@@ -33,10 +33,10 @@ describe("storage utilities", () => {
     vi.unstubAllGlobals();
   });
 
-  it("saves, loads, and clears Lucky Draw state with prize quantities", () => {
+  it("saves, loads, and clears Lucky Draw state with draw management fields", () => {
     const saved = saveLuckyDrawState({
       version: STORAGE_VERSION,
-      participants: ["TCM-001 สมชาย ใจดี | ฝ่ายผลิต"],
+      participants: ["6850001 สักกฉัฐ ศิวะบวร | CEO Office"],
       history: [
         {
           id: "r1",
@@ -45,47 +45,57 @@ describe("storage utilities", () => {
           prizeName: "รางวัลใหญ่",
           winners: [
             {
-              raw: "TCM-001 สมชาย ใจดี | ฝ่ายผลิต",
-              code: "TCM-001",
-              name: "สมชาย ใจดี",
-              department: "ฝ่ายผลิต",
+              raw: "6850001 สักกฉัฐ ศิวะบวร | CEO Office",
+              code: "6850001",
+              name: "สักกฉัฐ ศิวะบวร",
+              department: "CEO Office",
             },
           ],
         },
       ],
+      excludedParticipants: ["6730063 พิมพ์กมล จุลบาท"],
       settings: {
         prizeName: "รางวัลใหญ่",
         prizePresets: [
           { name: "รางวัลใหญ่", quantity: 2 },
           { name: "รางวัลเสริม", quantity: 15 },
         ],
-        drawCount: 3,
+        drawCount: 7,
         noRepeat: true,
         soundEnabled: false,
+        selectedDepartments: ["CEO Office", "ทอ"],
+        autoAdvancePrize: true,
+        capsuleShakeCount: 5,
+        animationSpeed: "fast",
       },
     });
 
     expect(saved).toBe(true);
     const loaded = loadLuckyDrawState();
     expect(loaded).not.toBeNull();
-    expect(loaded?.participants).toEqual(["TCM-001 สมชาย ใจดี | ฝ่ายผลิต"]);
-    expect(loaded?.settings.drawCount).toBe(3);
+    expect(loaded?.participants).toEqual(["6850001 สักกฉัฐ ศิวะบวร | CEO Office"]);
+    expect(loaded?.excludedParticipants).toEqual(["6730063 พิมพ์กมล จุลบาท"]);
+    expect(loaded?.settings.drawCount).toBe(7);
+    expect(loaded?.settings.selectedDepartments).toEqual(["CEO Office", "ทอ"]);
+    expect(loaded?.settings.autoAdvancePrize).toBe(true);
+    expect(loaded?.settings.capsuleShakeCount).toBe(5);
+    expect(loaded?.settings.animationSpeed).toBe("fast");
     expect(loaded?.settings.prizePresets).toEqual([
       { name: "รางวัลใหญ่", quantity: 2 },
       { name: "รางวัลเสริม", quantity: 15 },
     ]);
-    expect(loaded?.history[0].winners[0].department).toBe("ฝ่ายผลิต");
+    expect(loaded?.history[0].winners[0].department).toBe("CEO Office");
 
     clearLuckyDrawState();
     expect(loadLuckyDrawState()).toBeNull();
   });
 
-  it("migrates legacy string[] prizePresets, clamps invalid quantities, and falls back when omitted", () => {
+  it("migrates legacy string[] prizePresets, clamps invalid quantities, and falls back for new settings", () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         version: STORAGE_VERSION,
-        participants: ["TCM-001 สมชาย ใจดี | ฝ่ายผลิต"],
+        participants: ["6850001 สักกฉัฐ ศิวะบวร | CEO Office"],
         history: [],
         settings: {
           prizeName: "รางวัลเดิม",
@@ -101,17 +111,24 @@ describe("storage utilities", () => {
       { name: "รางวัลใหญ่ Grand Prize 2027", quantity: 1 },
       { name: "รางวัลกำหนดเอง", quantity: 1 },
     ]);
+    expect(migrated?.settings.capsuleShakeCount).toBe(3);
+    expect(migrated?.settings.animationSpeed).toBe("normal");
+    expect(migrated?.settings.selectedDepartments).toEqual([]);
+    expect(migrated?.settings.autoAdvancePrize).toBe(false);
+    expect(migrated?.excludedParticipants).toEqual([]);
 
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         version: STORAGE_VERSION,
-        participants: ["TCM-001 สมชาย ใจดี | ฝ่ายผลิต"],
+        participants: ["6850001 สักกฉัฐ ศิวะบวร | CEO Office"],
         history: [],
         settings: {
           prizeName: "รางวัลเดิม",
           prizePresets: [{ name: "รางวัลทดสอบ", quantity: -5 }],
-          drawCount: 1,
+          drawCount: 999,
+          capsuleShakeCount: 99,
+          animationSpeed: "turbo",
           noRepeat: true,
           soundEnabled: true,
         },
@@ -121,12 +138,15 @@ describe("storage utilities", () => {
     expect(clamped?.settings.prizePresets).toEqual([
       { name: "รางวัลทดสอบ", quantity: 1 },
     ]);
+    expect(clamped?.settings.drawCount).toBe(50);
+    expect(clamped?.settings.capsuleShakeCount).toBe(3);
+    expect(clamped?.settings.animationSpeed).toBe("normal");
 
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         version: STORAGE_VERSION,
-        participants: ["TCM-001 สมชาย ใจดี | ฝ่ายผลิต"],
+        participants: ["6850001 สักกฉัฐ ศิวะบวร | CEO Office"],
         history: [],
         settings: {
           prizeName: "รางวัลเดิม",

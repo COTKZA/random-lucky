@@ -1,10 +1,16 @@
 import { memo, useEffect, useImperativeHandle, useRef } from "react";
 import { GachaScene3D } from "@/engines/gachaScene3D";
 import type { SoundEngine } from "@/engines/soundEngine";
-import type { MachineHudSnapshot } from "@/types/luckyDraw";
+import type {
+  DrawSequenceOptions,
+  MachineHudSnapshot,
+} from "@/types/luckyDraw";
 
 export interface Scene3DCanvasHandle {
-  playDrawSequence: (sound: SoundEngine) => Promise<void>;
+  playDrawSequence: (
+    sound: SoundEngine,
+    options?: DrawSequenceOptions,
+  ) => Promise<void>;
   resetCamera: () => void;
   resetHeroCapsule: () => void;
 }
@@ -52,11 +58,14 @@ export const Scene3DCanvas = memo(function Scene3DCanvas({
   useImperativeHandle(
     ref,
     () => ({
-      playDrawSequence: (sound: SoundEngine) => {
+      playDrawSequence: (
+        sound: SoundEngine,
+        options?: DrawSequenceOptions,
+      ) => {
         if (!sceneRef.current) {
           return Promise.resolve();
         }
-        return sceneRef.current.playDrawSequence(sound);
+        return sceneRef.current.playDrawSequence(sound, options);
       },
       resetCamera: () => {
         sceneRef.current?.resetCamera();

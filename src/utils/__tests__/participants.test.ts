@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import defaultEmployees from "@/data/employees.json";
 import {
+  filterParticipantsByDepartments,
   generateSampleParticipants,
   getDefaultParticipants,
+  getDepartmentStats,
+  getParticipantDepartmentLabel,
   parseParticipant,
   parseParticipantText,
 } from "@/utils/participants";
@@ -96,5 +99,37 @@ describe("participants utilities", () => {
       "6720025 อภิเดช บัวสุข | ประกันคุณภาพ QA (ต่างประเทศ)",
       "6666666 วลัยลักษณ์ เดือนกอง | ทอ",
     ]);
+  });
+
+  it("filters by department and computes department headcount statistics", () => {
+    const pool = [
+      "6730063 พิมพ์กมล จุลบาท",
+      "6910002 ฉายกริช หุ่นจำลอง | Carpet Studio",
+      "6850001 สักกฉัฐ ศิวะบวร | CEO Office",
+      "3420025 ประยูร แก้วน้อย | ทอ",
+    ];
+
+    expect(
+      getParticipantDepartmentLabel(parseParticipant(pool[0])),
+    ).toBe("ไม่ระบุแผนก");
+
+    expect(filterParticipantsByDepartments(pool, [])).toEqual(pool);
+    expect(filterParticipantsByDepartments(pool, ["ทอ", "ไม่ระบุแผนก"])).toEqual([
+      "6730063 พิมพ์กมล จุลบาท",
+      "3420025 ประยูร แก้วน้อย | ทอ",
+    ]);
+
+    const eligibleSet = new Set([pool[0], pool[1], pool[3]]);
+    const stats = getDepartmentStats(pool, eligibleSet);
+    expect(stats[stats.length - 1]).toEqual({
+      name: "ไม่ระบุแผนก",
+      total: 1,
+      eligible: 1,
+    });
+    expect(stats.find((d) => d.name === "CEO Office")).toEqual({
+      name: "CEO Office",
+      total: 1,
+      eligible: 0,
+    });
   });
 });

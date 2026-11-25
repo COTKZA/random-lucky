@@ -1,11 +1,12 @@
 import {
   DEFAULT_PRIZE_NAME,
-  DRAW_COUNT_OPTIONS,
   PRIZE_PRESETS,
   STORAGE_KEY,
   STORAGE_VERSION,
 } from "@/constants/brand";
 import type {
+  AnimationSpeed,
+  CapsuleShakeCount,
   DrawCount,
   DrawRecord,
   LuckyDrawSettings,
@@ -24,11 +25,43 @@ function isLegacyPlaceholderList(participants: readonly string[]): boolean {
   );
 }
 
-function isDrawCount(value: unknown): value is DrawCount {
-  return (
-    typeof value === "number" &&
-    (DRAW_COUNT_OPTIONS as readonly number[]).includes(value)
-  );
+function normalizeDrawCount(value: unknown): DrawCount {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return 1;
+  }
+  return Math.max(1, Math.min(50, Math.floor(value)));
+}
+
+function normalizeSelectedDepartments(input: unknown): string[] {
+  if (!Array.isArray(input)) {
+    return [];
+  }
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of input) {
+    if (typeof item === "string") {
+      const trimmed = item.trim();
+      if (trimmed.length > 0 && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        result.push(trimmed);
+      }
+    }
+  }
+  return result;
+}
+
+function normalizeShakeCount(value: unknown): CapsuleShakeCount {
+  if (value === 0 || value === 3 || value === 5) {
+    return value;
+  }
+  return 3;
+}
+
+function normalizeAnimationSpeed(value: unknown): AnimationSpeed {
+  if (value === "slow" || value === "normal" || value === "fast") {
+    return value;
+  }
+  return "normal";
 }
 
 function normalizeWinner(input: unknown): Participant | null {
@@ -133,10 +166,15 @@ function normalizeSettings(input: unknown): LuckyDrawSettings {
         ? obj.prizeName
         : DEFAULT_PRIZE_NAME,
     prizePresets: normalizePrizePresets(obj.prizePresets),
-    drawCount: isDrawCount(obj.drawCount) ? obj.drawCount : 1,
+    drawCount: normalizeDrawCount(obj.drawCount),
     noRepeat: typeof obj.noRepeat === "boolean" ? obj.noRepeat : true,
     soundEnabled:
       typeof obj.soundEnabled === "boolean" ? obj.soundEnabled : true,
+    selectedDepartments: normalizeSelectedDepartments(obj.selectedDepartments),
+    autoAdvancePrize:
+      typeof obj.autoAdvancePrize === "boolean" ? obj.autoAdvancePrize : false,
+    capsuleShakeCount: normalizeShakeCount(obj.capsuleShakeCount),
+    animationSpeed: normalizeAnimationSpeed(obj.animationSpeed),
   };
 }
 
@@ -183,10 +221,19 @@ export function loadLuckyDrawState(): PersistedLuckyDrawState | null {
       }
     }
 
+    const excludedParticipants =
+      !migratedFromLegacy && Array.isArray(obj.excludedParticipants)
+        ? obj.excludedParticipants.filter(
+            (item): item is string =>
+              typeof item === "string" && item.trim().length > 0,
+          )
+        : [];
+
     return {
       version: STORAGE_VERSION,
       participants,
       history,
+      excludedParticipants,
       settings: normalizeSettings(obj.settings),
     };
   } catch {

@@ -1,4 +1,8 @@
-import type { PrizeItem } from "@/types/luckyDraw";
+import type {
+  AnimationSpeed,
+  CapsuleShakeCount,
+  PrizeItem,
+} from "@/types/luckyDraw";
 
 export const BRAND_COLORS = {
   navyDeepest: "#191C2C",
@@ -66,6 +70,17 @@ export const SAMPLE_DEPARTMENTS: readonly string[] = [
 ];
 
 export const DRAW_COUNT_OPTIONS = [1, 3, 5, 10] as const;
+export const SHAKE_COUNT_OPTIONS: readonly CapsuleShakeCount[] = [0, 3, 5];
+export const ANIMATION_SPEED_OPTIONS: ReadonlyArray<{
+  value: AnimationSpeed;
+  label: string;
+  multiplier: number;
+}> = [
+  { value: "slow", label: "ช้า", multiplier: 1.35 },
+  { value: "normal", label: "ปกติ", multiplier: 1.0 },
+  { value: "fast", label: "เร็ว", multiplier: 0.58 },
+];
+export const UNASSIGNED_DEPARTMENT_LABEL = "ไม่ระบุแผนก";
 export const DEFAULT_SAMPLE_COUNT = 600;
 export const STORAGE_KEY = "tcm_lucky_draw_2027_v1";
 export const STORAGE_VERSION = 1;
