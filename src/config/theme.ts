@@ -19,6 +19,8 @@ export interface AppThemeConfig {
   eventSubtitle: string;
   companyName: string;
   companyTagline: string;
+  heritageMilestone: string;
+  brandEthos: string;
   celebrationWish: string;
   /** Company logo shown on Welcome, Loom header plaque, and Reveal card */
   logoUrl: string;
@@ -68,6 +70,8 @@ export const THEME_CONFIG: AppThemeConfig = {
   eventSubtitle: "ยินต้อนรับปีใหม่ 2027",
   companyName: "The Carpet Maker (Thailand) Co., Ltd.",
   companyTagline: "Luxury Handcrafted Carpets • Est. 1986 • Ban Phai, Khon Kaen",
+  heritageMilestone: "Est. 1986 · 41st Year · Ban Phai, Khon Kaen",
+  brandEthos: "Better Carpet for Better Planet",
   celebrationWish: "ขอให้โชคดีตลอดปี 2027",
   logoUrl: companyLogo,
   backgroundImageUrl: "",

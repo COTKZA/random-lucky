@@ -12,11 +12,11 @@ export function WelcomePage() {
   const isLight = state.settings.themeMode === "light";
 
   const yarnSwatches = [
-    { name: "Cream", hex: THEME_CONFIG.yarnBalls.regularColors[0] },
-    { name: "Sage", hex: THEME_CONFIG.yarnBalls.regularColors[1] },
-    { name: "Terracotta", hex: THEME_CONFIG.yarnBalls.regularColors[2] },
+    { name: "NZ Wool", hex: THEME_CONFIG.yarnBalls.regularColors[0] },
+    { name: "Botanical", hex: THEME_CONFIG.yarnBalls.regularColors[1] },
+    { name: "Isan Clay", hex: THEME_CONFIG.yarnBalls.regularColors[2] },
     { name: "Indigo", hex: THEME_CONFIG.yarnBalls.regularColors[3] },
-    { name: "Brass", hex: THEME_CONFIG.yarnBalls.goldColor },
+    { name: "MonSilk™", hex: THEME_CONFIG.yarnBalls.goldColor },
   ];
 
   return (
@@ -28,7 +28,9 @@ export function WelcomePage() {
             {THEME_CONFIG.companyName}
           </span>
           <span className="hidden h-3 w-px bg-[var(--wl-border-strong)] md:inline-block" />
-          <span className="hidden md:inline">Est. 1986 · Ban Phai, Khon Kaen</span>
+          <span className="hidden md:inline">
+            {THEME_CONFIG.heritageMilestone}
+          </span>
         </div>
 
         <button
@@ -187,12 +189,12 @@ export function WelcomePage() {
               </div>
             </dl>
 
-            {/* Authentic Carpet Maker Yarn Dye Swatches */}
+            {/* Authentic Carpet Maker Material & Dye Swatches */}
             <div className="mt-5 border-t border-[var(--wl-border)] pt-5">
               <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-[var(--wl-text-muted)]">
-                <span>Yarn Dye Palette</span>
+                <span>Bespoke Yarn Palette</span>
                 <span className="tabular-nums">
-                  {THEME_CONFIG.yarnBalls.goldBallCount} Golden Balls
+                  {THEME_CONFIG.yarnBalls.goldBallCount} MonSilk™ Gold
                 </span>
               </div>
               <div className="grid grid-cols-5 gap-2">
@@ -203,11 +205,14 @@ export function WelcomePage() {
                       style={{ backgroundColor: swatch.hex }}
                       title={`${swatch.name} (${swatch.hex})`}
                     />
-                    <div className="text-[10px] tracking-wide text-[var(--wl-text-muted)]">
+                    <div className="truncate text-[10px] tracking-wide text-[var(--wl-text-muted)]">
                       {swatch.name}
                     </div>
                   </div>
                 ))}
+              </div>
+              <div className="mt-4 border-t border-[var(--wl-border)] pt-3 text-center font-display text-xs italic tracking-wide text-[var(--wl-accent-light)]">
+                &ldquo;{THEME_CONFIG.brandEthos}&rdquo;
               </div>
             </div>
           </div>

@@ -65,23 +65,40 @@ html[data-theme="light"] {
   font-variant-numeric: tabular-nums;
 }
 
+/* Organic hand-carved sculpted carpet relief contour waves (inspired by The Carpet Maker bespoke rugs) */
+.atelier-relief-surface {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' viewBox='0 0 320 160'%3E%3Cg fill='none' stroke='%23af9c71' stroke-width='0.9'%3E%3Cpath d='M0 24 C80 4, 160 44, 240 24 C280 14, 300 18, 320 24' opacity='0.34'/%3E%3Cpath d='M0 52 C70 72, 150 32, 230 52 C275 63, 300 58, 320 52' opacity='0.26'/%3E%3Cpath d='M0 84 C90 62, 170 106, 250 84 C285 74, 305 78, 320 84' opacity='0.36'/%3E%3Cpath d='M0 114 C75 134, 165 94, 245 114 C282 123, 302 119, 320 114' opacity='0.24'/%3E%3Cpath d='M0 144 C85 126, 165 162, 245 144 C284 135, 304 140, 320 144' opacity='0.3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 320px 160px;
+}
+
 /* Fine woven warp-and-weft linen texture — quiet tactile craft, never loud wallpaper */
 .atelier-weave-surface {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%23af9c71' stroke-width='0.6' opacity='0.22'%3E%3Cpath d='M0 8 H32 M0 24 H32 M8 0 V32 M24 0 V32'/%3E%3Cpath d='M8 8 L16 16 L8 24 M24 8 L16 16 L24 24' opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 32px 32px;
 }
 
-/* Tailored woven carpet runner inside the bottom of the vitrine */
+/* Tailored hand-tufted cut-and-loop carpet runner inside the bottom of the vitrine */
 .loom-carpet-base {
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(175, 156, 113, 0.28) 0px,
-      rgba(175, 156, 113, 0.28) 2px,
+      rgba(175, 156, 113, 0.34) 0px,
+      rgba(175, 156, 113, 0.34) 2px,
       transparent 2px,
-      transparent 14px
+      transparent 9px,
+      rgba(223, 210, 178, 0.14) 9px,
+      rgba(223, 210, 178, 0.14) 11px,
+      transparent 11px,
+      transparent 18px
     ),
-    linear-gradient(180deg, #3c4160 0%, #2d314a 60%, #24273c 100%);
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(180deg, #404666 0%, #30344f 54%, #23263b 100%);
 }
 
 /* Subtle fine woven texture on the unrolling winner carpet */

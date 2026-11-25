@@ -83,6 +83,7 @@ export function RulesPanel() {
           </h3>
         </div>
 
+        {/* Theme Mode */}
         <div className="px-6 py-5">
           <div className="mb-3 text-sm font-semibold text-[var(--wl-text)]">
             ธีมหน้าจอเวที
@@ -115,6 +116,7 @@ export function RulesPanel() {
           </div>
         </div>
 
+        {/* Audio Volume */}
         <div className="px-6 py-5">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-[var(--wl-text)]">
@@ -141,6 +143,7 @@ export function RulesPanel() {
           />
         </div>
 
+        {/* Reset localStorage */}
         <div className="px-6 py-5">
           <div className="font-thai text-sm font-semibold text-[var(--wl-text)]">
             รีเซ็ตข้อมูลและผลการจับรางวัลทั้งหมด

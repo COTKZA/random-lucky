@@ -153,6 +153,11 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                   {THEME_CONFIG.eventYear}
                 </span>
               </div>
+              {isGrandPrize && (
+                <span className="hidden items-center border border-[#dfd2b2]/70 bg-[#af9c71]/25 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#fbf3dc] sm:inline-flex">
+                  MONSILK™ GRAND EDITION
+                </span>
+              )}
             </div>
 
             {/* Center: Live Stage Choreography Status during active draw */}
@@ -267,6 +272,24 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                 aria-label="ตู้จับรางวัลลูกบอลไหมพรม 534 ลูก พร้อมท่อแก้วดูดลม"
               />
 
+              {/* Architectural Brass Corner Brackets (Hand-Tufting Atelier Frame) */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 left-2.5 z-10 h-3.5 w-3.5 border-t border-l border-[#dfd2b2]/75 [html[data-theme='light']_&]:border-[#af9c71]/90"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-2.5 right-2.5 z-10 h-3.5 w-3.5 border-t border-r border-[#dfd2b2]/75 [html[data-theme='light']_&]:border-[#af9c71]/90"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 h-3.5 w-3.5 border-b border-l border-[#dfd2b2]/75 [html[data-theme='light']_&]:border-[#af9c71]/90"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 bottom-2.5 z-10 h-3.5 w-3.5 border-b border-r border-[#dfd2b2]/75 [html[data-theme='light']_&]:border-[#af9c71]/90"
+              />
+
               {eligibleParticipants.length === 0 && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#23263b]/85 p-6 text-center [html[data-theme='light']_&]:bg-[#f7f5ef]/92">
                   <div className="font-thai text-xl font-semibold text-white [html[data-theme='light']_&]:text-[#363a55]">
@@ -279,13 +302,17 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
               )}
             </div>
 
-            {/* Woven Tapestry Carpet Runner Base with Recessed Air Vents */}
-            <div className="loom-carpet-base relative h-7 w-full shrink-0 border-t border-[#af9c71]/75">
+            {/* Hand-Tufted Cut & Loop Carpet Runner Base with Recessed Air Vents */}
+            <div className="loom-carpet-base relative h-8 w-full shrink-0 border-t-2 border-[#af9c71]/85">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-[2px] h-px bg-[#dfd2b2]/45"
+              />
               <div className="flex h-full items-center justify-around px-12">
                 {[0, 1, 2].map((nozzle) => (
                   <div
                     key={nozzle}
-                    className={`h-1.5 w-16 border border-[#af9c71]/70 transition-colors duration-300 ${
+                    className={`h-1.5 w-16 border border-[#af9c71]/80 transition-colors duration-300 ${
                       windActive ? "bg-[#efe5ce]" : "bg-[#1f2235]"
                     }`}
                   />

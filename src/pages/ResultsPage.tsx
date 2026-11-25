@@ -9,9 +9,49 @@ import {
 } from "@/lib/exportCsv";
 import type { WinnerRecord } from "@/types/lottery";
 
+function normalizeDeptKey(department: string): string {
+  const clean = department.trim();
+  if (!clean) return "__unassigned__";
+  return clean
+    .replace(/\s*&\s*/g, "&")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+function formatDeptLabel(department: string): string {
+  const clean = department.trim();
+  if (!clean) return "ไม่ระบุแผนก";
+  return clean.startsWith("แผนก") ? clean : `แผนก ${clean}`;
+}
+
 export function ResultsPage() {
   const { state } = useLottery();
   const [activeTab, setActiveTab] = useState<"winners" | "logs">("winners");
+
+  const winnersByDepartment = useMemo(() => {
+    const counts = new Map<string, { key: string; label: string; count: number }>();
+
+    for (const w of state.winners) {
+      const key = normalizeDeptKey(w.department);
+      const existing = counts.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(key, {
+          key,
+          label: formatDeptLabel(w.department),
+          count: 1,
+        });
+      }
+    }
+
+    return Array.from(counts.values()).sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.label.localeCompare(b.label, "th");
+    });
+  }, [state.winners]);
+
+  const maxDepartmentCount = winnersByDepartment[0]?.count ?? 1;
 
   const winnersByPrize = useMemo(() => {
     const groups = new Map<
@@ -158,9 +198,66 @@ export function ResultsPage() {
         </button>
       </div>
 
-      {/* Tab 1: Winners Grouped by Prize */}
+      {/* Tab 1: Department Tally + Winners Grouped by Prize */}
       {activeTab === "winners" && (
         <div className="space-y-5">
+          {winnersByDepartment.length > 0 && (
+            <section className="border border-[var(--wl-border)] bg-[var(--wl-surface)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--wl-border)] px-5 py-3.5">
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <h2 className="font-thai text-base font-semibold text-[var(--wl-text)]">
+                    สถิติผู้โชคดีตามแผนก
+                  </h2>
+                  <span className="tabular-nums text-xs text-[var(--wl-text-muted)]">
+                    ({winnersByDepartment.length} แผนก)
+                  </span>
+                </div>
+                {winnersByDepartment[0] && (
+                  <span className="tabular-nums text-xs font-medium text-[var(--wl-accent-light)]">
+                    นำอันดับ 1 · {winnersByDepartment[0].label} (
+                    {winnersByDepartment[0].count} คน)
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-px bg-[var(--wl-border)] sm:grid-cols-2 lg:grid-cols-3">
+                {winnersByDepartment.map((dept, idx) => {
+                  const pct = Math.max(
+                    8,
+                    Math.round((dept.count / maxDepartmentCount) * 100),
+                  );
+                  return (
+                    <div
+                      key={dept.key}
+                      className="bg-[var(--wl-surface)] px-4 py-3"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="tabular-nums shrink-0 font-mono text-[11px] text-[var(--wl-text-muted)]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <span className="font-thai truncate text-sm font-medium text-[var(--wl-text)]">
+                            {dept.label}
+                          </span>
+                        </div>
+                        <span className="tabular-nums font-thai shrink-0 text-sm font-semibold text-[var(--wl-accent-light)]">
+                          {dept.count} คน
+                        </span>
+                      </div>
+
+                      <div className="mt-2 h-1 w-full bg-[var(--wl-bg-secondary)]">
+                        <div
+                          className="h-full bg-[#af9c71] transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {winnersByPrize.map(([prizeId, group]) => (
             <section
               key={prizeId}

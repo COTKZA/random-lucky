@@ -130,8 +130,37 @@ function RevealModalContent({
                 : "border-[#af9c71] bg-[#2e324a]"
             }`}
           >
-            {/* Single crisp architectural inner border keyline */}
-            <div className="pointer-events-none absolute inset-4 border border-[#af9c71]/35" />
+            {/* Architectural inner border keyline + 4 sculpted woven corner frets */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-4 border border-[#af9c71]/35"
+            >
+              {/* Top-Left Woven Fret */}
+              <span className="absolute -top-px -left-px h-5 w-5 border-t-2 border-l-2 border-[#dfd2b2]/75" />
+              <span className="absolute top-1.5 left-1.5 h-2.5 w-2.5 border-t border-l border-[#af9c71]/60" />
+              {/* Top-Right Woven Fret */}
+              <span className="absolute -top-px -right-px h-5 w-5 border-t-2 border-r-2 border-[#dfd2b2]/75" />
+              <span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 border-t border-r border-[#af9c71]/60" />
+              {/* Bottom-Left Woven Fret */}
+              <span className="absolute -bottom-px -left-px h-5 w-5 border-b-2 border-l-2 border-[#dfd2b2]/75" />
+              <span className="absolute bottom-1.5 left-1.5 h-2.5 w-2.5 border-b border-l border-[#af9c71]/60" />
+              {/* Bottom-Right Woven Fret */}
+              <span className="absolute -right-px -bottom-px h-5 w-5 border-r-2 border-b-2 border-[#dfd2b2]/75" />
+              <span className="absolute right-1.5 bottom-1.5 h-2.5 w-2.5 border-r border-b border-[#af9c71]/60" />
+            </div>
+
+            {/* Woven Heritage Back-Stamp Seal (authentic bespoke carpet cloth label) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-7 bottom-6 hidden border border-dashed border-[#af9c71]/45 bg-[#23263b]/60 px-3 py-1.5 text-right leading-tight lg:block"
+            >
+              <div className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#dfd2b2]/75">
+                THE CARPET MAKER
+              </div>
+              <div className="mt-0.5 text-[9px] tracking-[0.16em] uppercase text-[#af9c71]/75">
+                BAN PHAI · EST. 1986
+              </div>
+            </div>
 
             {/* Top Crest: Logo + Prize Name */}
             <motion.div
