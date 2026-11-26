@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --wl-bg: #363a55;
+  --wl-bg: #343b53;
   --wl-bg-secondary: #2a2d43;
   --wl-surface: #3d4260;
   --wl-surface-elevated: #474d6e;
@@ -45,7 +45,7 @@ html[data-theme="light"] {
   }
 
   html[data-theme="light"] ::selection {
-    background-color: #363a55;
+    background-color: #343b53;
     color: #ffffff;
   }
 
@@ -156,9 +156,9 @@ html[data-theme="light"] {
 }
 
 html[data-theme="light"] .btn-atelier-primary {
-  background-color: #363a55;
+  background-color: #343b53;
   color: #ffffff;
-  border: 1px solid #363a55;
+  border: 1px solid #343b53;
   box-shadow: 0 10px 22px -12px rgba(54, 58, 85, 0.45);
 }
 

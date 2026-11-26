@@ -217,7 +217,7 @@ function RevealModalContent({
           <div
             className={`carpet-reveal-fabric relative flex flex-1 flex-col items-center justify-between border-y-2 px-8 py-10 text-center shadow-[0_32px_90px_rgba(8,10,20,0.75)] sm:px-14 sm:py-12 ${
               isGrand
-                ? "border-[#dfd2b2] bg-[#363a55]"
+                ? "border-[#dfd2b2] bg-[#343b53]"
                 : "border-[#af9c71] bg-[#2e324a]"
             }`}
           >

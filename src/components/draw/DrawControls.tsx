@@ -143,7 +143,7 @@ export function DrawControls({
                   onClick={() => updateSettings({ batchSize: qty })}
                   className={`tabular-nums cursor-pointer px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                     active
-                      ? "bg-[var(--wl-accent)] text-[#1f2235] [html[data-theme='light']_&]:bg-[#363a55] [html[data-theme='light']_&]:text-white"
+                      ? "bg-[var(--wl-accent)] text-[#1f2235] [html[data-theme='light']_&]:bg-[#343b53] [html[data-theme='light']_&]:text-white"
                       : "text-[var(--wl-text-muted)] hover:bg-[var(--wl-accent)]/12 hover:text-[var(--wl-text)]"
                   }`}
                 >
@@ -227,7 +227,7 @@ export function DrawControls({
             title={bigScreenMode ? "แสดงเมนูทั้งหมด" : "โหมดจอใหญ่ (ซ่อนเมนูทั้งหมด)"}
             className={`flex h-10 cursor-pointer items-center gap-1.5 px-3 text-xs font-medium transition-colors ${
               bigScreenMode
-                ? "bg-[var(--wl-accent)] text-[#1f2235] [html[data-theme='light']_&]:bg-[#363a55] [html[data-theme='light']_&]:text-white"
+                ? "bg-[var(--wl-accent)] text-[#1f2235] [html[data-theme='light']_&]:bg-[#343b53] [html[data-theme='light']_&]:text-white"
                 : "text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
             }`}
           >

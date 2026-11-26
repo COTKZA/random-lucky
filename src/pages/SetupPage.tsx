@@ -18,7 +18,7 @@ export function SetupPage() {
   const tabClass = (tab: SetupTab) =>
     `cursor-pointer border-b-2 px-1 pb-3 font-thai text-sm font-medium transition-colors ${
       activeTab === tab
-        ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#363a55]"
+        ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#343b53]"
         : "border-transparent text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
     }`;
 

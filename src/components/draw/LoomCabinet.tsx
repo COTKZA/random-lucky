@@ -134,7 +134,7 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
           }}
         >
           {/* Integrated Vitrine Header Plaque */}
-          <div className="relative flex items-center justify-between gap-4 border-b border-[#af9c71]/45 bg-[#363a55] px-5 py-3">
+          <div className="relative flex items-center justify-between gap-4 border-b border-[#af9c71]/45 bg-[#343b53] px-5 py-3">
             {/* Left: Brand Identity */}
             <div className="flex items-center gap-3">
               <div className="flex items-baseline gap-2 leading-none">
@@ -227,7 +227,7 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
                       className={`tabular-nums flex items-center gap-1.5 border px-3 py-1 font-mono text-sm font-semibold ${
                         isGrandPrize
                           ? "border-[#efe5ce] bg-[#af9c71] text-[#1f2235]"
-                          : "border-[#af9c71]/70 bg-[#363a55] text-white"
+                          : "border-[#af9c71]/70 bg-[#343b53] text-white"
                       }`}
                     >
                       <span>#{ball.ballLabel}</span>
@@ -280,7 +280,7 @@ export const LoomCabinet = forwardRef<LoomCabinetHandle, LoomCabinetProps>(
 
               {eligibleParticipants.length === 0 && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#23263b]/85 p-6 text-center [html[data-theme='light']_&]:bg-[#f7f5ef]/92">
-                  <div className="font-thai text-xl font-semibold text-white [html[data-theme='light']_&]:text-[#363a55]">
+                  <div className="font-thai text-xl font-semibold text-white [html[data-theme='light']_&]:text-[#343b53]">
                     ไม่มีลูกบอลที่พร้อมสุ่มในตู้
                   </div>
                   <p className="text-sm text-[#c8cde0] [html[data-theme='light']_&]:text-[#5c6180]">

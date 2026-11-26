@@ -45,7 +45,7 @@ export function WinnerSidebar() {
             onClick={() => setFilterMode("all")}
             className={`cursor-pointer border-b-2 pb-2.5 transition-colors ${
               filterMode === "all"
-                ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#363a55]"
+                ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#343b53]"
                 : "border-transparent text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
             }`}
           >
@@ -58,7 +58,7 @@ export function WinnerSidebar() {
             onClick={() => setFilterMode("current")}
             className={`cursor-pointer border-b-2 pb-2.5 transition-colors ${
               filterMode === "current"
-                ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#363a55]"
+                ? "border-[var(--wl-accent)] text-[var(--wl-text)] [html[data-theme='light']_&]:border-[#343b53]"
                 : "border-transparent text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
             }`}
           >

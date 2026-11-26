@@ -158,24 +158,24 @@ export function RulesPanel() {
               onClick={() => updateSettings({ themeMode: "dark" })}
               className={`flex cursor-pointer items-center justify-center gap-2 border py-2.5 text-xs font-semibold transition-colors ${
                 state.settings.themeMode === "dark"
-                  ? "border-[#af9c71] bg-[#363a55] text-white"
+                  ? "border-[#af9c71] bg-[#343b53] text-white"
                   : "border-[var(--wl-border)] text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
               }`}
             >
               <Moon className="h-3.5 w-3.5" />
-              <span>ธีมเข้ม (#363a55)</span>
+              <span>ธีมเข้ม (#343b53)</span>
             </button>
             <button
               type="button"
               onClick={() => updateSettings({ themeMode: "light" })}
               className={`flex cursor-pointer items-center justify-center gap-2 border py-2.5 text-xs font-semibold transition-colors ${
                 state.settings.themeMode === "light"
-                  ? "border-[#363a55] bg-[#f7f6f2] text-[#363a55]"
+                  ? "border-[#343b53] bg-[#f7f6f2] text-[#343b53]"
                   : "border-[var(--wl-border)] text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
               }`}
             >
               <Sun className="h-3.5 w-3.5 text-[#af9c71]" />
-              <span>ธีมสว่าง (#363a55 / #af9c71)</span>
+              <span>ธีมสว่าง (#343b53 / #af9c71)</span>
             </button>
           </div>
         </div>

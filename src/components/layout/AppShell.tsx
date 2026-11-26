@@ -50,7 +50,7 @@ export function AppShell() {
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `relative flex h-14 items-center gap-1.5 px-2.5 sm:px-4 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
       isActive
-        ? "text-[var(--wl-text)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--wl-accent)] [html[data-theme='light']_&]:after:bg-[#363a55]"
+        ? "text-[var(--wl-text)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--wl-accent)] [html[data-theme='light']_&]:after:bg-[#343b53]"
         : "text-[var(--wl-text-muted)] hover:text-[var(--wl-text)]"
     }`;
 

@@ -85,7 +85,7 @@ export const THEME_CONFIG: AppThemeConfig = {
   },
   palettes: {
     dark: {
-      bg: "#363a55",
+      bg: "#343b53",
       bgSecondary: "#282b40",
       surface: "#3f4463",
       surfaceElevated: "#4b5175",
@@ -101,9 +101,9 @@ export const THEME_CONFIG: AppThemeConfig = {
       bgSecondary: "#ece9e0",
       surface: "#ffffff",
       surfaceElevated: "#f2efe8",
-      text: "#363a55",
+      text: "#343b53",
       textMuted: "#5c6180",
-      accentLight: "#363a55",
+      accentLight: "#343b53",
       accentText: "#7a673e",
       border: "rgba(175, 156, 113, 0.42)",
       borderStrong: "#af9c71",
@@ -114,7 +114,7 @@ export const THEME_CONFIG: AppThemeConfig = {
   },
   cabinet: {
     woodOuter: "#26293d",
-    woodInner: "#363a55",
+    woodInner: "#343b53",
     brassLight: "#dfd2b2",
     brassMid: "#af9c71",
     brassDark: "#7b6b48",
